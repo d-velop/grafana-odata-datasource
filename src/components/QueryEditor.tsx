@@ -131,7 +131,7 @@ export class QueryEditor extends PureComponent<Props, State> {
 
   addProperty = () => {
     const properties = [...(this.props.query.properties ?? []), { name: '', type: '' }];
-    this.update({ ...this.props.query, properties });
+    this.props.onChange({ ...this.props.query, properties });
   };
 
   removeProperty = (index: number) => {
@@ -145,7 +145,7 @@ export class QueryEditor extends PureComponent<Props, State> {
       ...(this.props.query.filterConditions ?? []),
       { property: { name: '', type: '' }, operator: '', value: '' },
     ];
-    this.update({ ...this.props.query, filterConditions });
+    this.props.onChange({ ...this.props.query, filterConditions });
   };
 
   removeFilterCondition = (index: number) => {
@@ -202,9 +202,9 @@ export class QueryEditor extends PureComponent<Props, State> {
             value={allProperties.find((item) => item.value?.name === this.props.query.properties?.[index].name)}
             isClearable={true}
             placeholder="(Property)"
+            aria-label="Select property"
             onChange={(item) => this.onPropertyChange(item, index)}
             options={allProperties}
-            isSearchable={false}
           />
           <Button variant={'secondary'} onClick={() => this.removeProperty(index)}>
             -
@@ -223,9 +223,9 @@ export class QueryEditor extends PureComponent<Props, State> {
               )}
               isClearable={true}
               placeholder="(Property)"
+              aria-label="Filter property"
               onChange={(item) => this.onFilterPropertyChange(item, index)}
               options={allProperties}
-              isSearchable={false}
             />
             <Select
               value={
@@ -235,15 +235,16 @@ export class QueryEditor extends PureComponent<Props, State> {
               }
               isClearable={true}
               placeholder="(Operator)"
+              aria-label="Filter operator"
               onChange={(item) => this.onFilterOperatorChange(item, index)}
               options={filterOperators}
-              isSearchable={false}
             />
             <Input
               required={true}
               value={filterCondition.value}
               type="text"
               placeholder="(value)"
+              aria-label="Filter value"
               onChange={(item) => this.onFilterValueChange(item.currentTarget.value, index)}
               onBlur={this.props.onRunQuery}
             />
@@ -264,9 +265,9 @@ export class QueryEditor extends PureComponent<Props, State> {
               value={entitySets.find((o) => o.value?.name === this.props.query.entitySet?.name)}
               isClearable={true}
               placeholder="(Entity set)"
+              aria-label="Entity set"
               onChange={this.onEntitySetChange}
               options={entitySets}
-              isSearchable={false}
             />
             <InlineFormLabel width={8} tooltip="Time property">
               Time property
@@ -275,9 +276,9 @@ export class QueryEditor extends PureComponent<Props, State> {
               value={timeProperties.find((o) => o.value?.name === this.props.query.timeProperty?.name)}
               isClearable={true}
               placeholder="(Property)"
+              aria-label="Time property"
               onChange={this.onTimePropertyChange}
               options={timeProperties}
-              isSearchable={false}
             />
           </div>
         </div>

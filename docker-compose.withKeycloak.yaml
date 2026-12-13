@@ -1,7 +1,7 @@
 # This docker compose file is intended to be used for testing the `oauthPassThru` (Forward OAuth Identity) feature of the plugin
 services:
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0.4
+    image: quay.io/keycloak/keycloak:26.8.0
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ./integration/keycloak/realm.json:/opt/keycloak/data/import/realm.json
@@ -18,11 +18,11 @@ services:
       KC_HEALTH_ENABLED: true
       KC_HOSTNAME_STRICT: false
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '200 OK'"]
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080 && echo -e 'GET /realms/grafana/.well-known/openid-configuration HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '200 OK'"]
       interval: 5s
       timeout: 5s
-      retries: 5
-      start_period: 5s
+      retries: 10
+      start_period: 10s
   grafana:
     extends:
       file: .config/docker-compose-base.yaml
@@ -31,6 +31,9 @@ services:
       - "dockerhost:host-gateway"
     volumes:
       - ./integration/keycloak/grafana.ini:/etc/grafana/grafana.ini
+    depends_on:
+      test-server:
+        condition: service_healthy
   test-server:
     build: test-server
     ports:
@@ -42,3 +45,10 @@ services:
     depends_on:
       keycloak:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:4004/odata/v4/test/$$metadata"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
