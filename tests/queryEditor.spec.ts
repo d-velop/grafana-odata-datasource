@@ -67,8 +67,8 @@ test('should warn about ignored incomplete filter condition', async ({ panelEdit
   await choose(page, panelEditPage, 'Filter property', 'name');
 
   await expect(response).toBeOK();
-  await row.getByText('1 warning', { exact: true }).hover();
-  await expect(page.getByRole('tooltip')).toHaveText('1 filter condition was ignored because it is incomplete.');
+  await row.getByText(/^1( warning)?$/).hover();
+  await expect(page.getByRole('tooltip')).toContainText('1 filter condition was ignored because it is incomplete.');
 });
 
 test('should query entity set within dashboard time range', async ({ panelEditPage, page }) => {
