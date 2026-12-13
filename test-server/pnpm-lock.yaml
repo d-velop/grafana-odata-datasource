@@ -51,8 +51,8 @@ importers:
         specifier: ^14.0.3
         version: 14.0.3
       xmlbuilder2:
-        specifier: ^4.0.3
-        version: 4.0.3
+        specifier: ^5.0.0
+        version: 5.0.0
     devDependencies:
       '@sap/cds-dk':
         specifier: ^10.2.1
@@ -107,21 +107,21 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@oozcitak/dom@2.0.2':
-    resolution: {integrity: sha512-GjpKhkSYC3Mj4+lfwEyI1dqnsKTgwGy48ytZEhm4A/xnH/8z9M3ZVXKr/YGQi3uCLs1AEBS+x5T2JPiueEDW8w==}
-    engines: {node: '>=20.0'}
+  '@oozcitak/dom@4.0.0':
+    resolution: {integrity: sha512-WRSdWhf8/9Do92M0BM4YJscvLcUGQnMGEJzGGLh33QmMCFDrT92R4hQzfu07fswvD3QD9a+cXOxyVEcpOERRfA==}
+    engines: {node: '>=22.0'}
 
-  '@oozcitak/infra@2.0.2':
-    resolution: {integrity: sha512-2g+E7hoE2dgCz/APPOEK5s3rMhJvNxSMBrP+U+j1OWsIbtSpWxxlUjq1lU8RIsFJNYv7NMlnVsCuHcUzJW+8vA==}
-    engines: {node: '>=20.0'}
+  '@oozcitak/infra@4.0.0':
+    resolution: {integrity: sha512-xf/RoZybE6vEsgrydGDl4aQAPJs3H1KwaSjxQgmE8RlG98MITutgshmRZjBj8SQSKiVjcP08+ME38Da69xCh0Q==}
+    engines: {node: '>=22.0'}
 
-  '@oozcitak/url@3.0.0':
-    resolution: {integrity: sha512-ZKfET8Ak1wsLAiLWNfFkZc/BraDccuTJKR6svTYc7sVjbR+Iu0vtXdiDMY4o6jaFl5TW2TlS7jbLl4VovtAJWQ==}
-    engines: {node: '>=20.0'}
+  '@oozcitak/url@5.0.0':
+    resolution: {integrity: sha512-UikMp1+299NXI8i5a2UdvvExxdBhxqlj3gIN85/2Mc07CvjKVLso3ccXUftS8ZqcEdAZswi7RAVti09WW7spZA==}
+    engines: {node: '>=22.0'}
 
-  '@oozcitak/util@10.0.0':
-    resolution: {integrity: sha512-hAX0pT/73190NLqBPPWSdBVGtbY6VOhWYK3qqHqtXQ1gK7kS2yz4+ivsN07hpJ6I3aeMtKP6J6npsEKOAzuTLA==}
-    engines: {node: '>=20.0'}
+  '@oozcitak/util@12.0.0':
+    resolution: {integrity: sha512-DuAesQc8X0LtEiKF6/rOozub1GZtV8Ml5rQ37TjwpnZHSYKMkIGonZZgCBMGWAxyxbGvtoaTMGmWhqUnqe1tsQ==}
+    engines: {node: '>=22.0'}
 
   '@sap/cds-compiler@7.1.1':
     resolution: {integrity: sha512-ep7rzRJgZtDBs9vVcXyxLVy/q4p+K+a1Q+yq1qn1mb7dYHyH7m88K+Pn761Ofnf7HXXbTo/FKpM1z/kPTbwy3w==}
@@ -689,9 +689,9 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  xmlbuilder2@4.0.3:
-    resolution: {integrity: sha512-bx8Q1STctnNaaDymWnkfQLKofs0mGNN7rLLapJlGuV3VlvegD7Ls4ggMjE3aUSWItCCzU0PEv45lI87iSigiCA==}
-    engines: {node: '>=20.0'}
+  xmlbuilder2@5.0.0:
+    resolution: {integrity: sha512-kMxoRddrHHBQfKm1Tk7Ig7xikNcSChCqZoJE/su0dPyxK/e0pL7vOfHbGBKKDHONaYnLnityU2ChKvOxB1RrUQ==}
+    engines: {node: '>=22.0'}
 
   yaml@2.9.1:
     resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
@@ -734,22 +734,22 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@oozcitak/dom@2.0.2':
+  '@oozcitak/dom@4.0.0':
     dependencies:
-      '@oozcitak/infra': 2.0.2
-      '@oozcitak/url': 3.0.0
-      '@oozcitak/util': 10.0.0
+      '@oozcitak/infra': 4.0.0
+      '@oozcitak/url': 5.0.0
+      '@oozcitak/util': 12.0.0
 
-  '@oozcitak/infra@2.0.2':
+  '@oozcitak/infra@4.0.0':
     dependencies:
-      '@oozcitak/util': 10.0.0
+      '@oozcitak/util': 12.0.0
 
-  '@oozcitak/url@3.0.0':
+  '@oozcitak/url@5.0.0':
     dependencies:
-      '@oozcitak/infra': 2.0.2
-      '@oozcitak/util': 10.0.0
+      '@oozcitak/infra': 4.0.0
+      '@oozcitak/util': 12.0.0
 
-  '@oozcitak/util@10.0.0': {}
+  '@oozcitak/util@12.0.0': {}
 
   '@sap/cds-compiler@7.1.1': {}
 
@@ -1230,11 +1230,12 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  xmlbuilder2@4.0.3:
+  xmlbuilder2@5.0.0:
     dependencies:
-      '@oozcitak/dom': 2.0.2
-      '@oozcitak/infra': 2.0.2
-      '@oozcitak/util': 10.0.0
+      '@oozcitak/dom': 4.0.0
+      '@oozcitak/infra': 4.0.0
+      '@oozcitak/url': 5.0.0
+      '@oozcitak/util': 12.0.0
       js-yaml: 4.3.2
 
   yaml@2.9.1: {}
