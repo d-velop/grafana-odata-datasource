@@ -22,7 +22,7 @@
     "prettier": "^3.10.2",
     "typescript": "5.9.3",
     "uuid": "^14.0.3",
-    "xmlbuilder2": "^4.0.3"
+    "xmlbuilder2": "^5.0.0"
   },
   "devDependencies": {
     "@sap/cds-dk": "^10.2.1",
