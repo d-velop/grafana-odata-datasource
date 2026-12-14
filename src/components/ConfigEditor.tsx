@@ -1,8 +1,9 @@
 import {
   DataSourcePluginOptionsEditorProps,
+  InternalTimeZones,
   SelectableValue
 } from '@grafana/data';
-import {DataSourceHttpSettings, FieldSet, InlineField, InlineFieldRow, Select} from '@grafana/ui';
+import {DataSourceHttpSettings, FieldSet, InlineField, InlineFieldRow, Select, TimeZonePicker} from '@grafana/ui';
 import React, {ComponentType, useCallback} from 'react';
 import {ODataOptions, URLSpaceEncoding, ODataVersion} from '../types';
 
@@ -29,7 +30,17 @@ export const ConfigEditor: ComponentType<Props> = ({ options, onOptionsChange })
       ...options,
       jsonData: {
         ...options.jsonData,
-        odataVersion: odataVersion || 'Auto',
+        odataVersion: odataVersion || ODataVersion.Auto,
+      },
+    });
+  }, [onOptionsChange, options]);
+
+  const onDateTimeTimezoneChange = useCallback((dateTimeTimezone?: string) => {
+    onOptionsChange({
+      ...options,
+      jsonData: {
+        ...options.jsonData,
+        dateTimeTimezone,
       },
     });
   }, [onOptionsChange, options]);
@@ -50,21 +61,39 @@ export const ConfigEditor: ComponentType<Props> = ({ options, onOptionsChange })
         <FieldSet>
           <InlineFieldRow>
             <InlineField
-              label='OData Version'
+              label='OData version'
               labelWidth={26}
               tooltip={
                 <p>
-                  Select the OData version, currently V2, V3 and V4 are supported. The plugin currently only supports
-                  XML format for metadata (`$metadata`) and JSON format for payload data for both OData versions.
+                  <i>Auto</i> detects the OData version from the responses of the service. Select a version if the
+                  detection does not work for your service.
                 </p>
               }>
               <Select
+                inputId='config-odata-version'
                 options={odataVersions}
-                value={options.jsonData.odataVersion?.length > 0
-                  ? odataVersions.find((type) => type.value === options.jsonData.odataVersion)
-                  : ODataVersion.Auto}
+                value={options.jsonData.odataVersion || ODataVersion.Auto}
                 className='width-10'
                 onChange={onODataVersionChange}
+              />
+            </InlineField>
+          </InlineFieldRow>
+          <InlineFieldRow>
+            <InlineField
+              label='Time zone of Edm.DateTime'
+              labelWidth={26}
+              tooltip={
+                <p>
+                  Values of type <code>Edm.DateTime</code> in OData V2 and V3 do not contain a time zone. Select the
+                  time zone in which the service stores them.
+                </p>
+              }>
+              <TimeZonePicker
+                inputId='config-date-time-timezone'
+                includeInternal={[InternalTimeZones.utc]}
+                value={options.jsonData.dateTimeTimezone || InternalTimeZones.utc}
+                width={40}
+                onChange={onDateTimeTimezoneChange}
               />
             </InlineField>
           </InlineFieldRow>

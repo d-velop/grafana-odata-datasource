@@ -14,7 +14,7 @@ import (
 func TestMapFilter(t *testing.T) {
 	tables := []struct {
 		name             string
-		version          string
+		protocol         odata.Protocol
 		filterConditions []filterCondition
 		expected         string
 	}{
@@ -51,51 +51,51 @@ func TestMapFilter(t *testing.T) {
 		},
 		// --- V2 behavior ---
 		{
-			name:    "V2: DateTimeOffset wraps with datetimeoffset prefix",
-			version: "V2",
+			name:     "V2: DateTimeOffset wraps with datetimeoffset prefix",
+			protocol: odata.ProtocolLegacy,
 			filterConditions: someFilterConditions(
 				withFilterCondition(timeProp, "ge", "2022-04-21T12:30:50Z"),
 				withFilterCondition(timeProp, "le", "2022-04-21T12:30:50Z")),
 			expected: "time ge datetimeoffset'2022-04-21T12:30:50Z' and time le datetimeoffset'2022-04-21T12:30:50Z'",
 		},
 		{
-			name:    "V2: DateTime wraps with datetime prefix and strips timezone",
-			version: "V2",
+			name:     "V2: DateTime wraps with datetime prefix and strips timezone",
+			protocol: odata.ProtocolLegacy,
 			filterConditions: someFilterConditions(
 				withFilterCondition(func(p *property) { p.Name = "ts"; p.Type = odata.EdmDateTime }, "ge", "2022-04-21T12:30:50Z")),
 			expected: "ts ge datetime'2022-04-21T12:30:50'",
 		},
 		{
-			name:    "V2: Int64 gets L suffix",
-			version: "V2",
+			name:     "V2: Int64 gets L suffix",
+			protocol: odata.ProtocolLegacy,
 			filterConditions: someFilterConditions(
 				withFilterCondition(func(p *property) { p.Name = "count"; p.Type = odata.EdmInt64 }, "eq", "42")),
 			expected: "count eq 42L",
 		},
 		{
-			name:    "V2: Decimal gets M suffix",
-			version: "V2",
+			name:     "V2: Decimal gets M suffix",
+			protocol: odata.ProtocolLegacy,
 			filterConditions: someFilterConditions(
 				withFilterCondition(func(p *property) { p.Name = "amount"; p.Type = odata.EdmDecimal }, "eq", "12.34")),
 			expected: "amount eq 12.34M",
 		},
 		{
-			name:    "V2: Single gets f suffix",
-			version: "V2",
+			name:     "V2: Single gets f suffix",
+			protocol: odata.ProtocolLegacy,
 			filterConditions: someFilterConditions(
 				withFilterCondition(func(p *property) { p.Name = "discount"; p.Type = odata.EdmSingle }, "gt", "0")),
 			expected: "discount gt 0f",
 		},
 		{
-			name:    "V2: Double gets d suffix",
-			version: "V2",
+			name:     "V2: Double gets d suffix",
+			protocol: odata.ProtocolLegacy,
 			filterConditions: someFilterConditions(
 				withFilterCondition(func(p *property) { p.Name = "ratio"; p.Type = odata.EdmDouble }, "gt", "1.5")),
 			expected: "ratio gt 1.5d",
 		},
 		{
-			name:    "V2: Guid gets guid prefix",
-			version: "V2",
+			name:     "V2: Guid gets guid prefix",
+			protocol: odata.ProtocolLegacy,
 			filterConditions: someFilterConditions(
 				withFilterCondition(func(p *property) { p.Name = "id"; p.Type = odata.EdmGuid }, "eq", "12345678-1234-1234-1234-123456789abc")),
 			expected: "id eq guid'12345678-1234-1234-1234-123456789abc'",
@@ -105,7 +105,7 @@ func TestMapFilter(t *testing.T) {
 	for _, table := range tables {
 		t.Run(table.name, func(t *testing.T) {
 			// Act
-			var filterString = mapFilter(table.filterConditions, table.version)
+			var filterString = mapFilter(table.filterConditions, odata.FilterSyntax{Protocol: table.protocol, DateTimeLocation: time.UTC})
 
 			// Assert
 			assert.Equal(t, table.expected, filterString)
@@ -140,7 +140,7 @@ func TestBuildQueryUrl(t *testing.T) {
 	for _, table := range tables {
 		t.Run(table.name, func(t *testing.T) {
 			// Act
-			var builtUrl, err = buildQueryUrl(table.baseUrl, table.entitySet, table.properties, table.filterConditions, "+", "")
+			var builtUrl, err = buildQueryUrl(table.baseUrl, table.entitySet, table.properties, table.filterConditions, "+", odata.FilterSyntax{})
 
 			// Assert
 			assert.NoError(t, err)
@@ -191,7 +191,7 @@ func TestGetEntities(t *testing.T) {
 			// Assert
 			if table.expectedError == nil {
 				assert.NoError(t, err)
-				assert.Equal(t, table.expectedRespCode, resp.StatusCode)
+				assert.Equal(t, table.expectedRespCode, resp.statusCode)
 			} else {
 				assert.Error(t, err)
 				assert.IsType(t, table.expectedError, err)

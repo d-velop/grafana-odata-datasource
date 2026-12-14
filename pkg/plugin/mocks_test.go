@@ -5,7 +5,9 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"time"
 
+	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/instancemgmt"
 	"github.com/stretchr/testify/mock"
@@ -26,13 +28,16 @@ type callResourceResponseSenderMock struct {
 	csr *backend.CallResourceResponse
 }
 
-func (client *clientMock) ODataVersion() string {
-	return "Auto"
+func (client *clientMock) GetServiceRoot(_ context.Context) (*queryResponse, error) {
+	return &queryResponse{statusCode: client.statusCode, body: client.body}, client.err
 }
 
-func (client *clientMock) GetServiceRoot(_ context.Context) (*http.Response, error) {
-	return &http.Response{StatusCode: client.statusCode,
-		Body: io.NopCloser(bytes.NewReader(client.body))}, client.err
+func (client *clientMock) DateTimeLocation() *time.Location {
+	return time.UTC
+}
+
+func (client *clientMock) InspectProtocol(_ *queryResponse) (configured odata.Protocol, detected odata.Protocol) {
+	return odata.ProtocolUnknown, odata.ProtocolUnknown
 }
 
 func (client *clientMock) GetMetadata(_ context.Context) (*http.Response, error) {
@@ -40,9 +45,8 @@ func (client *clientMock) GetMetadata(_ context.Context) (*http.Response, error)
 		Body: io.NopCloser(bytes.NewReader(client.body))}, client.err
 }
 
-func (client *clientMock) Get(_ context.Context, _ string, _ []property, _ []filterCondition) (*http.Response, error) {
-	return &http.Response{StatusCode: client.statusCode,
-		Body: io.NopCloser(bytes.NewReader(client.body))}, client.err
+func (client *clientMock) Get(_ context.Context, _ string, _ []property, _ []filterCondition) (*queryResponse, error) {
+	return &queryResponse{statusCode: client.statusCode, body: client.body}, client.err
 }
 
 func (im *managerMock) Get(ctx context.Context, pluginContext backend.PluginContext) (instancemgmt.Instance, error) {

@@ -150,8 +150,8 @@ func newIntegrationClient(rs referenceSystem) *ODataClientImpl {
 	return &ODataClientImpl{
 		httpClient:       &http.Client{Timeout: 30 * time.Second},
 		baseUrl:          rs.baseURL,
-		odataVersion:     rs.version,
 		urlSpaceEncoding: "%20",
+		compatibility:    compatibility{configured: protocolOfVersion(rs.version)},
 	}
 }
 
@@ -174,7 +174,7 @@ func TestIntegration_ServiceRoot(t *testing.T) {
 			client := newIntegrationClient(rs)
 			resp, err := client.GetServiceRoot(context.Background())
 			require.NoError(t, err)
-			assert.Equal(t, http.StatusOK, resp.StatusCode)
+			assert.Equal(t, http.StatusOK, resp.statusCode)
 		})
 	}
 }
@@ -217,26 +217,31 @@ func TestIntegration_QueryWithFilter(t *testing.T) {
 			if rs.requiresLocalServer && !isPortOpen("localhost", "4004") {
 				t.Skip("local test server not running — start with: cd test-server && pnpm start")
 			}
-			client := newIntegrationClient(rs)
-			types := fetchPropertyTypes(t, client)
+			types := fetchPropertyTypes(t, newIntegrationClient(rs))
+			autoDetected := rs
+			autoDetected.version = "Auto"
 
 			for _, tc := range rs.filterTests {
 				tc := tc
 				t.Run(tc.name, func(t *testing.T) {
 					props, conds := withResolvedTypes(types, tc.entitySet, tc.properties, tc.filterConditions)
 
-					resp, err := client.Get(context.Background(), tc.entitySet, props, conds)
+					autoResp, err := newIntegrationClient(autoDetected).Get(context.Background(), tc.entitySet, props, conds)
 					require.NoError(t, err)
-					require.Equal(t, http.StatusOK, resp.StatusCode,
+					require.Equal(t, http.StatusOK, autoResp.statusCode, "server rejected filter of the auto mode")
+
+					resp, err := newIntegrationClient(rs).Get(context.Background(), tc.entitySet, props, conds)
+					require.NoError(t, err)
+					require.Equal(t, http.StatusOK, resp.statusCode,
 						"server rejected filter — check filter syntax for version %s", rs.version)
 
-					body, err := io.ReadAll(resp.Body)
-					require.NoError(t, err)
-					defer resp.Body.Close()
-
-					entries, err := odata.MapToResponse(body)
+					entries, err := odata.MapToResponse(resp.body)
 					require.NoError(t, err)
 					assert.Equal(t, tc.expectedResults, len(entries))
+
+					autoEntries, err := odata.MapToResponse(autoResp.body)
+					require.NoError(t, err)
+					assert.Equal(t, entries, autoEntries)
 
 					unfilteredTotal := fetchUnfilteredCount(t, rs, tc.entitySet)
 					assert.Greater(t, unfilteredTotal, len(entries),
@@ -245,5 +250,31 @@ func TestIntegration_QueryWithFilter(t *testing.T) {
 				})
 			}
 		})
+	}
+}
+
+func TestIntegration_TimeZoneOfDateTime(t *testing.T) {
+	location, err := time.LoadLocation("Europe/Zurich")
+	require.NoError(t, err)
+	client := newIntegrationClient(referenceSystem{baseURL: "https://ws.parlament.ch/odata.svc", version: "Auto"})
+	client.dateTimeLocation = location
+	start := property{Name: "Start", Type: odata.EdmDateTime}
+	startWithOffset := property{Name: "StartTimeWithTimezone", Type: odata.EdmDateTimeOffset}
+
+	resp, err := client.Get(context.Background(), "Transcript", []property{start, startWithOffset}, []filterCondition{
+		{Property: start, Operator: "ge", Value: "2020-06-02T12:30:00Z"},
+		{Property: start, Operator: "le", Value: "2020-06-02T12:32:00Z"},
+	})
+	require.NoError(t, err)
+	require.Equal(t, http.StatusOK, resp.statusCode)
+	entries, err := odata.MapToResponse(resp.body)
+	require.NoError(t, err)
+	require.NotEmpty(t, entries)
+
+	for _, entry := range entries {
+		object := entry.(map[string]interface{})
+		local := odata.MapValue(object[start.Name], start.Type, location).(*time.Time)
+		withOffset := odata.MapValue(object[startWithOffset.Name], startWithOffset.Type, location).(*time.Time)
+		assert.WithinDuration(t, *withOffset, *local, time.Second)
 	}
 }

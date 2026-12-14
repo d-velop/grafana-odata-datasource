@@ -16,6 +16,10 @@ Enter `OData` into the filter input field and select the OData Data Source.
 
 Provide the URL of your OData Service Root and click `Save & test` to test the connection.
 
+The `OData version` setting defines how the plugin communicates with the service. `Auto` is the default and detects the
+version from the responses of the service. The result is shown after clicking `Save & test`. If the detection does not
+work for your service, select `V2`, `V3` or `V4` explicitly.
+
 The `URL space encoding` setting can be used to specify the encoding of spaces in URLs. `Percent` uses `%20` (see RFC
 3986), while `Plus` uses `+` (used in form data). E.g. `$filter=value%20EQ%201` vs. `$filter=value+EQ+1`.
 
@@ -27,6 +31,12 @@ To use the data source, create a new query and select the newly created OData da
 
 Choose an entity set, an appropriate time property, and the metric you want to view.
 Now you should be able to see data for the selected time frame.
+
+### Time properties in OData V2 and V3
+Values of type `Edm.DateTime` do not contain a time zone, the plugin interprets them as UTC by default. If your service
+stores local times in such properties, select its time zone in the data source setting `Time zone of Edm.DateTime`. The
+setting applies to the displayed values and to the time range of the dashboard. Filter values which are entered without
+a time zone are sent unchanged.
 
 ## Related Links
 * [Grafana](https://grafana.com) - the open source analytics & monitoring solution for many data sources

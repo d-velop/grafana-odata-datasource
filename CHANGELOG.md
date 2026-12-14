@@ -1,5 +1,29 @@
 # Change Log
 
+## [1.3.0] Unreleased
+
+### Features
+- Support for OData V2 and V3 services in addition to V4
+- New data source setting `OData version`. The default `Auto` detects the version from the responses of the service,
+  existing data sources use it without any changes to their configuration. Select `V4` to keep the filter syntax of
+  previous releases
+- New data source setting `Time zone of Edm.DateTime` for OData V2 and V3 services which store local times
+- `Save & test` reports the detected OData version and warns if the configured version does not match the service
+- Properties of type `Edm.DateTime` and `Edm.Date` can be used as time property
+- Services which return JSON only if `$format=json` is set are supported
+- Entity sets, properties and operators can be searched in the query editor
+- Show a warning if incomplete filter conditions are ignored or if a response does not contain a list of entities
+- Show the error message of the OData service if a query fails
+
+### Bug Fixes
+- [#68](https://github.com/d-velop/grafana-odata-datasource/issues/68): Handle the special number values `INF`, `-INF`
+  and `NaN`
+- Show values of type `Edm.Date`, which have been empty before
+- Return values of type `Edm.DateTime` as time instead of text. They are interpreted as UTC unless another time zone is
+  configured
+- Support numbers which are returned as strings, e.g. `Edm.Int64` and `Edm.Decimal`
+- Skip incomplete properties and filter conditions instead of sending invalid queries
+
 ## [1.2.1] 2026-03-04
 
 ### Bug Fixes

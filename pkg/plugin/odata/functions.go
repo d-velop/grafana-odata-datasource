@@ -3,12 +3,17 @@ package odata
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
 )
 
 const DateTimeWithoutTZ = "2006-01-02T15:04:05"
+
+var v2TimePattern = regexp.MustCompile(`^/Date\((-?\d+)([+-]\d+)?\)/$`)
 
 // ToArray maps OData property types to Grafana Field type
 func ToArray(propertyType string) interface{} {
@@ -38,59 +43,34 @@ func ToArray(propertyType string) interface{} {
 	}
 }
 
-func parseOffset(s string, sign int) (int, error) {
-	offset, err := strconv.Atoi(s)
-	if err != nil {
-		return 0, err
+func parseV2Time(timeString string, location *time.Location) (time.Time, error) {
+	parts := v2TimePattern.FindStringSubmatch(timeString)
+	if parts == nil {
+		return time.Time{}, fmt.Errorf("not a V2 date: %s", timeString)
 	}
-	return sign * offset * 60, nil
-}
-
-func localOffset() int {
-	currentTime := time.Now()
-	_, offset := currentTime.Zone()
-	return offset
-}
-
-func parseV2Time(timeString string) (time.Time, error) {
-	trimmed := strings.TrimSuffix(strings.TrimPrefix(timeString, "/Date("), ")/")
-	var err error
-	var parts []string
-	var offset int
-	if strings.Contains(trimmed, "+") {
-		parts = strings.Split(trimmed, "+")
-		offset, err = parseOffset(parts[1], 1)
-	} else if strings.Contains(trimmed, "-") {
-		parts = strings.Split(trimmed, "-")
-		offset, err = parseOffset(parts[1], -1)
-	} else {
-		parts = []string{trimmed}
-	}
+	localMillis, err := strconv.ParseInt(parts[1], 10, 64)
 	if err != nil {
 		return time.Time{}, err
 	}
-	ms, err := strconv.ParseInt(parts[0], 10, 64)
+	if parts[2] == "" {
+		return inLocation(time.UnixMilli(localMillis).UTC(), location), nil
+	}
+	offsetMinutes, err := strconv.ParseInt(parts[2], 10, 32)
 	if err != nil {
 		return time.Time{}, err
 	}
-	seconds := ms / 1000
-	nanoseconds := (ms % 1000) * 1000000
-	result := time.Unix(seconds, nanoseconds).Add(time.Duration(offset) * time.Second)
-	var loc *time.Location
-	if localOffset() == offset {
-		loc = time.Local
-	} else {
-		loc = time.FixedZone("", offset)
-	}
-	return result.In(loc), nil
+	offset := time.Duration(offsetMinutes) * time.Minute
+	return time.UnixMilli(localMillis).Add(-offset).In(time.FixedZone("", int(offset.Seconds()))), nil
 }
 
-func parseTime(timeString string) (time.Time, error) {
+func inLocation(local time.Time, location *time.Location) time.Time {
+	return time.Date(local.Year(), local.Month(), local.Day(), local.Hour(), local.Minute(), local.Second(),
+		local.Nanosecond(), location)
+}
+
+func parseTime(timeString string, location *time.Location) (time.Time, error) {
 	if strings.HasPrefix(timeString, "/") {
-		ts, err := parseV2Time(timeString)
-		if err == nil && !ts.IsZero() {
-			return ts, nil
-		}
+		return parseV2Time(timeString, location)
 	}
 	formats := []string{
 		time.RFC3339Nano,
@@ -99,27 +79,36 @@ func parseTime(timeString string) (time.Time, error) {
 	var ts time.Time
 	var err error
 	for _, format := range formats {
-		ts, err = time.Parse(format, timeString)
+		ts, err = time.ParseInLocation(format, timeString, location)
 		if err == nil && !ts.IsZero() {
 			return ts, nil
 		}
 	}
-	return time.ParseInLocation(DateTimeWithoutTZ, timeString, time.UTC)
+	return time.ParseInLocation(DateTimeWithoutTZ, timeString, location)
 }
 
-// MapValue maps OData values to Grafana (Go) values
-func MapValue(value interface{}, propertyType string) interface{} {
+// MapValue maps OData values to Grafana (Go) values, dateTimeLocation is the time zone of Edm.DateTime values
+func MapValue(value interface{}, propertyType string, dateTimeLocation *time.Location) interface{} {
 	if value == nil {
 		return nil
 	}
 	switch propertyType {
 	case EdmBoolean:
-		boolValue := value.(bool)
+		boolValue, err := strconv.ParseBool(fmt.Sprint(value))
+		if err != nil {
+			log.DefaultLogger.Debug("Expected a boolean", "value", value)
+			return nil
+		}
 		return &boolValue
 	case EdmSingle, EdmDecimal, EdmDouble, EdmSByte, EdmByte, EdmInt16, EdmInt32, EdmInt64:
+		if text, ok := value.(string); ok && propertyType == EdmInt64 {
+			if intValue, err := strconv.ParseInt(text, 10, 64); err == nil {
+				return &intValue
+			}
+		}
 		floatValue, err := toFloat64(value)
 		if err != nil {
-			fmt.Printf("ERROR: Expected a numeric type but got %T with value %v\n", value, value)
+			log.DefaultLogger.Debug("Expected a number", "value", value)
 			return nil
 		}
 		result, err := mapNumber(floatValue, propertyType)
@@ -128,7 +117,11 @@ func MapValue(value interface{}, propertyType string) interface{} {
 		}
 		return result
 	case EdmDateTimeOffset, EdmDateTime, EdmDate:
-		if timeValue, err := parseTime(fmt.Sprint(value)); err == nil {
+		location := time.UTC
+		if propertyType == EdmDateTime {
+			location = dateTimeLocation
+		}
+		if timeValue, err := parseTime(fmt.Sprint(value), location); err == nil {
 			return &timeValue
 		} else {
 			return nil
@@ -191,7 +184,7 @@ func mapNumber(value float64, propertyType string) (interface{}, error) {
 
 func MapToResponse(bodyBytes []byte) ([]interface{}, error) {
 	var response Response
-	err := json.Unmarshal(bodyBytes, &response)
+	err := json.Unmarshal(trimStart(bodyBytes), &response)
 	if err != nil {
 		return nil, err
 	}
@@ -206,8 +199,8 @@ func MapToResponse(bodyBytes []byte) ([]interface{}, error) {
 		case []interface{}:
 			return d, nil
 		}
-	} else if response.Results != nil {
-		return response.Results, nil
+	} else if results, ok := response.Results.([]interface{}); ok {
+		return results, nil
 	}
 	return nil, nil
 }

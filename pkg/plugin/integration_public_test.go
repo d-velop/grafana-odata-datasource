@@ -74,10 +74,26 @@ var usgsFilterTests = []filterTestCase{
 			{Name: "SiteTypeCode"},
 		},
 		filterConditions: []filterCondition{
-			{Property: property{Name: "SiteID"}, Operator: "ge", Value: "1"},
-			{Property: property{Name: "SiteID"}, Operator: "le", Value: "100"},
+			{Property: property{Name: "SiteID"}, Operator: "ge", Value: "1020000"},
+			{Property: property{Name: "SiteID"}, Operator: "le", Value: "1020100"},
 		},
-		expectedResults: 89,
+		expectedResults: 101,
+	},
+}
+
+var tweedeKamerFilterTests = []filterTestCase{
+	{
+		name:      "date range on Persoon.Geboortedatum",
+		entitySet: "Persoon",
+		properties: []property{
+			{Name: "Id"},
+			{Name: "Geboortedatum"},
+		},
+		filterConditions: []filterCondition{
+			{Property: property{Name: "Geboortedatum"}, Operator: "ge", Value: "1931-01-01"},
+			{Property: property{Name: "Geboortedatum"}, Operator: "le", Value: "1935-12-31"},
+		},
+		expectedResults: 99,
 	},
 }
 
@@ -182,6 +198,12 @@ func init() {
 			baseURL:     "https://dashboard.waterdata.usgs.gov/service/cwis/1.0/odata",
 			version:     "V4",
 			filterTests: usgsFilterTests,
+		},
+		referenceSystem{
+			name:        "Dutch Parliament V4 (tweedekamer.nl)",
+			baseURL:     "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0",
+			version:     "V4",
+			filterTests: tweedeKamerFilterTests,
 		},
 	)
 }

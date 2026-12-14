@@ -15,6 +15,7 @@ import (
 // Default configures the default target.
 var Default = build.BuildAll
 
+// TestIntegration runs integration tests against real OData endpoints
 func TestIntegration() error {
 	timeout := "120s"
 	if t := os.Getenv("TEST_INTEGRATION_TIMEOUT"); t != "" {

@@ -88,13 +88,20 @@ mage test
 ### Integration Tests
 
 Integration tests run against real OData endpoints to verify that filter expressions, metadata parsing, and response
-handling work correctly across OData versions (V2, V3, V4).
+handling work correctly across OData versions (V2, V3, V4). See [COMPATIBILITY.md](COMPATIBILITY.md) for the differences
+between the versions and the peculiarities of the services.
 
-| File                                    | Description                                                             |
-|-----------------------------------------|-------------------------------------------------------------------------|
-| `pkg/plugin/integration_test.go`        | Shared infrastructure: types, helpers, test runner                      |
-| `pkg/plugin/integration_public_test.go` | Public internet services (Northwind, OData.svc, Swiss Parliament, USGS) |
-| `pkg/plugin/integration_local_test.go`  | Local test server (V4 and V2 via OData V2 adapter)                      |
+| File                                    | Description                                                                               |
+|-----------------------------------------|-------------------------------------------------------------------------------------------|
+| `pkg/plugin/integration_test.go`        | Shared infrastructure: types, helpers, test runner                                        |
+| `pkg/plugin/integration_public_test.go` | Public internet services (Northwind, OData.svc, Swiss Parliament, Dutch Parliament, USGS) |
+| `pkg/plugin/integration_local_test.go`  | Local test server (V4 and V2 via OData V2 adapter)                                        |
+
+Each filter runs with the version of the service set explicitly and with `Auto`. The expected results depend on the data
+of the public services, so a failing test can also be caused by changed data.
+
+The V2 endpoint of the local test server also accepts filters in V4 syntax. Use the tests with strict mock services in
+`pkg/plugin/compatibility_test.go` to verify the filter syntax.
 
 #### Run all integration tests
 

@@ -22,13 +22,14 @@ const (
 	Metadata = "$metadata"
 	Filter   = "$filter"
 	Select   = "$select"
+	Format   = "$format"
 )
 
 // Response represents different response formats from OData V2 to V4 and different implementations. It is used to
 // autodetect and extract the right payload.
 type Response struct {
 	D       interface{}   `json:"d"`
-	Results []interface{} `json:"results"`
+	Results interface{}   `json:"results"`
 	Value   []interface{} `json:"value"`
 }
 

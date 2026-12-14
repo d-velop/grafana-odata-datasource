@@ -1,9 +1,11 @@
 package odata
 
 import (
-	"github.com/stretchr/testify/require"
+	"math"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestParseTime(t *testing.T) {
@@ -22,12 +24,32 @@ func TestParseTime(t *testing.T) {
 		{
 			name:         "OData V2 with positive offset minutes",
 			input:        "/Date(1672531200000+0060)/",
-			expectedTime: defaultTime.Add(1 * time.Hour),
+			expectedTime: defaultTime.Add(-1 * time.Hour),
 		},
 		{
 			name:         "OData V2 with negative offset minutes",
 			input:        "/Date(1672531200000-0060)/",
-			expectedTime: defaultTime.Add(-1 * time.Hour),
+			expectedTime: defaultTime.Add(1 * time.Hour),
+		},
+		{
+			name:         "OData V2 of a real service (Atom shows 2020-06-02T14:30:37.97+02:00)",
+			input:        "/Date(1591108237970+0120)/",
+			expectedTime: time.Date(2020, time.June, 2, 12, 30, 37, 970000000, time.UTC),
+		},
+		{
+			name:         "OData V2 before 1970",
+			input:        "/Date(-664761600000)/",
+			expectedTime: time.Date(1948, time.December, 8, 0, 0, 0, 0, time.UTC),
+		},
+		{
+			name:         "OData V2 before 1970 with offset",
+			input:        "/Date(-664761600000-0120)/",
+			expectedTime: time.Date(1948, time.December, 8, 2, 0, 0, 0, time.UTC),
+		},
+		{
+			name:         "OData V3 without time zone but with fractional second",
+			input:        "2014-09-30T14:56:24.6733333",
+			expectedTime: time.Date(2014, time.September, 30, 14, 56, 24, 673333300, time.UTC),
 		},
 		{
 			name:         "RFC3389 base",
@@ -62,7 +84,7 @@ func TestParseTime(t *testing.T) {
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name+": "+tc.input, func(t *testing.T) {
-			ts, err := parseTime(tc.input)
+			ts, err := parseTime(tc.input, time.UTC)
 			require.NoError(t, err)
 			require.Equal(t, tc.expectedTime.UTC(), ts.UTC())
 		})
@@ -118,6 +140,95 @@ func TestResponseMapping(t *testing.T) {
 				require.Equal(t, true, ok)
 				require.Equal(t, "test", object["test"])
 			}
+		})
+	}
+}
+
+func TestParseTime_InvalidValues(t *testing.T) {
+	for _, input := range []string{"", "null", "/Date()/", "/Date(abc)/", "/Date(1672531200000+)/", "/Date(99999999999999999999)/"} {
+		t.Run(input, func(t *testing.T) {
+			_, err := parseTime(input, time.UTC)
+			require.Error(t, err)
+		})
+	}
+}
+
+func TestMapValue(t *testing.T) {
+	pointer := func(value interface{}) interface{} {
+		switch v := value.(type) {
+		case bool:
+			return &v
+		case float64:
+			return &v
+		case float32:
+			return &v
+		case int64:
+			return &v
+		case int32:
+			return &v
+		case string:
+			return &v
+		default:
+			t.Fatalf("unexpected type %T", value)
+			return nil
+		}
+	}
+	testCases := []struct {
+		name         string
+		propertyType string
+		value        interface{}
+		expected     interface{}
+	}{
+		{"boolean", EdmBoolean, true, pointer(true)},
+		{"boolean as text", EdmBoolean, "false", pointer(false)},
+		{"invalid boolean", EdmBoolean, 5.0, nil},
+		{"int32", EdmInt32, 5.0, pointer(int32(5))},
+		{"int64 as number", EdmInt64, 42.0, pointer(int64(42))},
+		{"int64 as text keeps every digit", EdmInt64, "9007199254740993", pointer(int64(9007199254740993))},
+		{"decimal as text", EdmDecimal, "148.3300", pointer(148.33)},
+		{"double as text", EdmDouble, "0.3090169943749474", pointer(0.3090169943749474)},
+		{"positive infinity", EdmDouble, "INF", pointer(math.Inf(1))},
+		{"negative infinity", EdmDouble, "-INF", pointer(math.Inf(-1))},
+		{"invalid number", EdmDecimal, "many", nil},
+		{"string", EdmString, "Hello", pointer("Hello")},
+		{"null", EdmInt32, nil, nil},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.expected, MapValue(tc.value, tc.propertyType, time.UTC))
+		})
+	}
+}
+
+func TestMapValue_NotANumber(t *testing.T) {
+	value := MapValue("NaN", EdmDouble, time.UTC).(*float64)
+	require.True(t, math.IsNaN(*value))
+}
+
+func TestMapValue_TimeZoneOfDateTime(t *testing.T) {
+	zurich, err := time.LoadLocation("Europe/Zurich")
+	require.NoError(t, err)
+	testCases := []struct {
+		name         string
+		propertyType string
+		value        string
+		expected     time.Time
+	}{
+		{"V2 in summer", EdmDateTime, "/Date(1591108237971)/", time.Date(2020, time.June, 2, 12, 30, 37, 971000000, time.UTC)},
+		{"V2 in winter", EdmDateTime, "/Date(1580653837000)/", time.Date(2020, time.February, 2, 13, 30, 37, 0, time.UTC)},
+		{"V3 in summer", EdmDateTime, "2020-06-02T14:30:37.971", time.Date(2020, time.June, 2, 12, 30, 37, 971000000, time.UTC)},
+		{"V3 in winter", EdmDateTime, "2020-02-02T14:30:37", time.Date(2020, time.February, 2, 13, 30, 37, 0, time.UTC)},
+		{"date only", EdmDateTime, "2020-06-02", time.Date(2020, time.June, 1, 22, 0, 0, 0, time.UTC)},
+		{"explicit UTC", EdmDateTime, "2020-06-02T14:30:37Z", time.Date(2020, time.June, 2, 14, 30, 37, 0, time.UTC)},
+		{"explicit offset", EdmDateTime, "/Date(1591108237970+0120)/", time.Date(2020, time.June, 2, 12, 30, 37, 970000000, time.UTC)},
+		{"DateTimeOffset", EdmDateTimeOffset, "/Date(1591108237970+0120)/", time.Date(2020, time.June, 2, 12, 30, 37, 970000000, time.UTC)},
+		{"DateTimeOffset without offset", EdmDateTimeOffset, "/Date(1591108237970)/", time.Date(2020, time.June, 2, 14, 30, 37, 970000000, time.UTC)},
+		{"Date", EdmDate, "2020-06-02", time.Date(2020, time.June, 2, 0, 0, 0, 0, time.UTC)},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			value := MapValue(tc.value, tc.propertyType, zurich).(*time.Time)
+			require.Equal(t, tc.expected, value.UTC())
 		})
 	}
 }
