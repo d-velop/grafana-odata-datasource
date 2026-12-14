@@ -76,11 +76,8 @@ func parseTime(timeString string, location *time.Location) (time.Time, error) {
 		time.RFC3339Nano,
 		time.DateOnly,
 	}
-	var ts time.Time
-	var err error
 	for _, format := range formats {
-		ts, err = time.ParseInLocation(format, timeString, location)
-		if err == nil && !ts.IsZero() {
+		if ts, err := time.ParseInLocation(format, timeString, location); err == nil {
 			return ts, nil
 		}
 	}

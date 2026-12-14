@@ -2,14 +2,17 @@ package plugin
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
+	"github.com/grafana/grafana-plugin-sdk-go/backend/httpclient"
 	"github.com/stretchr/testify/require"
 )
 
@@ -35,11 +38,14 @@ type answer struct {
 }
 
 type fakeService struct {
+	mutex    sync.Mutex
 	requests []string
 	answer   func(filter string, r *http.Request) answer
 }
 
 func (service *fakeService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
 	entry := r.URL.Path
 	for _, parameter := range []string{odata.Filter, odata.Format} {
 		if value := r.URL.Query().Get(parameter); value != "" {
@@ -439,4 +445,131 @@ func TestNewDatasourceInstance_RejectsUnknownTimeZone(t *testing.T) {
 		JSONData: []byte(`{"dateTimeTimezone":"Europe/Nowhere"}`),
 	})
 	require.EqualError(t, err, "invalid time zone of Edm.DateTime: unknown time zone Europe/Nowhere")
+}
+
+func silentLegacyService(filter string, r *http.Request) answer {
+	switch {
+	case r.URL.Path == "/":
+		return answer{body: `{"d":{"EntitySets":["Temperatures"]}}`}
+	case strings.Contains(filter, "ge 2022"):
+		return answer{status: http.StatusBadRequest}
+	case r.URL.Query().Get(odata.Format) != "json":
+		return answer{body: atomResult}
+	default:
+		return answer{body: verboseResult}
+	}
+}
+
+func TestCompatibility_CombinesAllFallbacks(t *testing.T) {
+	// Arrange
+	service := &fakeService{answer: silentLegacyService}
+	server := httptest.NewServer(service)
+	t.Cleanup(server.Close)
+	ds := aDatasourceFor(t, server.URL, `{}`)
+	request := aQueryDataRequest(withDataQuery("A", withQueryModel(timeRangeQuery()...)), withDataQuery("B", withQueryModel(timeRangeQuery()...)))
+
+	// Act
+	result, err := ds.QueryData(context.Background(), &request)
+
+	// Assert
+	require.NoError(t, err)
+	requireSingleValue(t, result.Responses["A"])
+	requireSingleValue(t, result.Responses["B"])
+	require.Equal(t, []string{
+		"/Temperatures | " + plainTimeRange,
+		"/",
+		"/Temperatures | " + legacyTimeRange,
+		"/Temperatures | " + legacyTimeRange + " | json",
+		"/Temperatures | " + legacyTimeRange + " | json",
+	}, service.requests)
+}
+
+func TestCompatibility_ParallelQueriesShareTheDetection(t *testing.T) {
+	// Arrange
+	const parallelQueries = 50
+	service := &fakeService{answer: silentLegacyService}
+	server := httptest.NewServer(service)
+	t.Cleanup(server.Close)
+	ds := aDatasourceFor(t, server.URL, `{}`)
+	errs := make(chan error, parallelQueries)
+
+	// Act
+	for range parallelQueries {
+		go func() {
+			request := aQueryDataRequest(withDataQuery("A", withQueryModel(timeRangeQuery()...)))
+			result, err := ds.QueryData(context.Background(), &request)
+			if err == nil {
+				err = result.Responses["A"].Error
+			}
+			errs <- err
+		}()
+	}
+
+	// Assert
+	for range parallelQueries {
+		require.NoError(t, <-errs)
+	}
+	serviceRootRequests := 0
+	for _, request := range service.requests {
+		if request == "/" {
+			serviceRootRequests++
+		}
+	}
+	require.Equal(t, 1, serviceRootRequests)
+}
+
+func withMiddleware(roundTrip func(r *http.Request, next http.RoundTripper) (*http.Response, error)) context.Context {
+	return httpclient.WithContextualMiddleware(context.Background(),
+		httpclient.MiddlewareFunc(func(_ httpclient.Options, next http.RoundTripper) http.RoundTripper {
+			return httpclient.RoundTripperFunc(func(r *http.Request) (*http.Response, error) {
+				return roundTrip(r, next)
+			})
+		}))
+}
+
+func TestCompatibility_UnavailableServiceRootIsRequestedAgain(t *testing.T) {
+	// Arrange
+	server := httptest.NewServer(&fakeService{answer: silentLegacyService})
+	t.Cleanup(server.Close)
+	ds := aDatasourceFor(t, server.URL, `{}`)
+	request := aQueryDataRequest(withDataQuery("A", withQueryModel(timeRangeQuery()...)))
+	unavailableServiceRoot := withMiddleware(func(r *http.Request, next http.RoundTripper) (*http.Response, error) {
+		if r.URL.Path == "" || r.URL.Path == "/" {
+			return nil, errors.New("connection refused")
+		}
+		return next.RoundTrip(r)
+	})
+
+	// Act
+	first, err := ds.QueryData(unavailableServiceRoot, &request)
+	require.NoError(t, err)
+	second, err := ds.QueryData(context.Background(), &request)
+	require.NoError(t, err)
+
+	// Assert
+	require.EqualError(t, first.Responses["A"].Error, "get failed with status code 400")
+	requireSingleValue(t, second.Responses["A"])
+}
+
+func TestCompatibility_RepeatedRequestsKeepForwardedHeaders(t *testing.T) {
+	// Arrange
+	const token = "Bearer forwarded"
+	var tokens []string
+	service := &fakeService{answer: func(filter string, r *http.Request) answer {
+		tokens = append(tokens, r.Header.Get("Authorization"))
+		return silentLegacyService(filter, r)
+	}}
+	server := httptest.NewServer(service)
+	t.Cleanup(server.Close)
+	ds := aDatasourceFor(t, server.URL, `{"oauthPassThru":true}`)
+	request := aQueryDataRequest(withDataQuery("A", withQueryModel(timeRangeQuery()...)))
+	ctx := withForwardedIdentity(context.Background(), token)
+
+	// Act
+	result, err := ds.QueryData(ctx, &request)
+
+	// Assert
+	require.NoError(t, err)
+	requireSingleValue(t, result.Responses["A"])
+	require.Equal(t, []string{token, token, token, token}, tokens)
 }

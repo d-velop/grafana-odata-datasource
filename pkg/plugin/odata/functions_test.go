@@ -52,6 +52,16 @@ func TestParseTime(t *testing.T) {
 			expectedTime: time.Date(2014, time.September, 30, 14, 56, 24, 673333300, time.UTC),
 		},
 		{
+			name:         "minimum date of .NET services",
+			input:        "0001-01-01T00:00:00Z",
+			expectedTime: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+		},
+		{
+			name:         "OData V2 minimum date of .NET services",
+			input:        "/Date(-62135596800000)/",
+			expectedTime: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+		},
+		{
 			name:         "RFC3389 base",
 			input:        "2023-01-01T00:00:00Z",
 			expectedTime: defaultTime,
@@ -166,6 +176,12 @@ func TestMapValue(t *testing.T) {
 			return &v
 		case int32:
 			return &v
+		case int16:
+			return &v
+		case int8:
+			return &v
+		case uint8:
+			return &v
 		case string:
 			return &v
 		default:
@@ -183,6 +199,11 @@ func TestMapValue(t *testing.T) {
 		{"boolean as text", EdmBoolean, "false", pointer(false)},
 		{"invalid boolean", EdmBoolean, 5.0, nil},
 		{"int32", EdmInt32, 5.0, pointer(int32(5))},
+		{"int16", EdmInt16, -5.0, pointer(int16(-5))},
+		{"byte", EdmByte, 200.0, pointer(uint8(200))},
+		{"signed byte", EdmSByte, -5.0, pointer(int8(-5))},
+		{"single", EdmSingle, 0.15, pointer(float32(0.15))},
+		{"decimal", EdmDecimal, 12.5, pointer(12.5)},
 		{"int64 as number", EdmInt64, 42.0, pointer(int64(42))},
 		{"int64 as text keeps every digit", EdmInt64, "9007199254740993", pointer(int64(9007199254740993))},
 		{"decimal as text", EdmDecimal, "148.3300", pointer(148.33)},

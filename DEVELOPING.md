@@ -85,6 +85,37 @@ Run all backend test by executing the following command:
 mage test
 ```
 
+Run all frontend unit tests by executing the following command:
+
+```bash
+pnpm run test:ci
+```
+
+### Compatibility with Previous Releases
+
+Existing dashboards and data sources have to work without any changes after an update of the plugin. The test
+`pkg/plugin/release_compatibility_test.go` replays stored queries and settings and compares the requests and results
+with those of release 1.2.1. The files are located in `pkg/plugin/testdata/compatibility`:
+
+| File                       | Description                                                                       |
+|----------------------------|-----------------------------------------------------------------------------------|
+| `cases.json`               | Stored queries and settings as raw JSON together with the response of the service |
+| `release-1.2.1.json`       | Requests and results recorded with release 1.2.1, must not be changed             |
+| `changes-since-1.2.1.json` | Intended differences to release 1.2.1 with their reason and the new result        |
+
+A failing test means that existing installations would behave differently. If this is intended, add the difference to
+`changes-since-1.2.1.json` and describe it in the [CHANGELOG](CHANGELOG.md).
+
+New cases have to be recorded with the code of the release. Copy the test and `cases.json` to a checkout of the tag and
+execute the following command there:
+
+```bash
+RECORD_COMPATIBILITY=/tmp/release-1.2.1.json go test -run TestCompatibilityWithRelease121 ./pkg/plugin/
+```
+
+The end-to-end test `tests/releaseCompatibility.spec.ts` uses the dashboard and the data sources of release 1.2.1. They
+are stored as `release_1_2_1_*` in the folder [`provisioning`](provisioning) and must not be changed either.
+
 ### Integration Tests
 
 Integration tests run against real OData endpoints to verify that filter expressions, metadata parsing, and response

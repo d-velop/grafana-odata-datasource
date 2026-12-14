@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
@@ -14,8 +15,9 @@ import (
 type compatibility struct {
 	configured           odata.Protocol
 	detected             atomic.Int32
-	serviceRootConsulted atomic.Bool
 	formatRequired       atomic.Bool
+	serviceRootMutex     sync.Mutex
+	serviceRootConsulted bool
 }
 
 type urlBuilder func(protocol odata.Protocol) (*url.URL, error)
@@ -108,16 +110,19 @@ func (c *compatibility) remember(detected odata.Protocol) {
 }
 
 func (c *compatibility) consultServiceRoot(ctx context.Context, client *ODataClientImpl) odata.Protocol {
-	if c.serviceRootConsulted.Load() {
-		return odata.ProtocolUnknown
+	c.serviceRootMutex.Lock()
+	defer c.serviceRootMutex.Unlock()
+	if c.serviceRootConsulted {
+		return c.protocol()
 	}
 	response, err := client.GetServiceRoot(ctx)
 	if err != nil {
 		log.DefaultLogger.Debug("Service root not available for protocol detection", "err", err)
-		return odata.ProtocolUnknown
+		return c.protocol()
 	}
-	c.serviceRootConsulted.Store(true)
-	return odata.DetectProtocol(response.header, response.body)
+	c.serviceRootConsulted = true
+	c.inspect(response)
+	return c.protocol()
 }
 
 func revealsProtocol(statusCode int) bool {
