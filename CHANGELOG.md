@@ -1,5 +1,10 @@
 # Change Log
 
+## Unreleased
+
+### Bug Fixes
+- Forward the cookies listed in `Allowed cookies` to the OData service also without `Forward OAuth Identity`
+
 ## [1.2.1] 2026-03-04
 
 ### Bug Fixes

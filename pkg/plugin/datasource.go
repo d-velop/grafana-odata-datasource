@@ -29,8 +29,9 @@ type ODataSource struct {
 }
 
 type DatasourceSettings struct {
-	URLSpaceEncoding string `json:"urlSpaceEncoding"`
-	OauthPassThru    bool   `json:"oauthPassThru"`
+	URLSpaceEncoding string   `json:"urlSpaceEncoding"`
+	OauthPassThru    bool     `json:"oauthPassThru"`
+	KeepCookies      []string `json:"keepCookies"`
 }
 
 func newDatasourceInstance(ctx context.Context, settings backend.DataSourceInstanceSettings) (instancemgmt.Instance, error) {
@@ -46,7 +47,7 @@ func newDatasourceInstance(ctx context.Context, settings backend.DataSourceInsta
 		return nil, err
 	}
 
-	if dsSettings.OauthPassThru {
+	if dsSettings.OauthPassThru || len(dsSettings.KeepCookies) > 0 {
 		clientOptions.ForwardHTTPHeaders = true
 	}
 
