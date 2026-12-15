@@ -135,6 +135,30 @@
       ]
     }
   },
+  "values of Edm.DateTimeOffset": {
+    "reason": "Times which cannot be transferred to Grafana are empty, release 1.2.1 showed a wrong date",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24select=value | Accept: application/json",
+        "GET /odata/Things?%24select=value | Accept: application/json"
+      ],
+      "fields": [
+        {
+          "name": "value",
+          "type": "[]*time.Time",
+          "values": [
+            "2022-04-21T12:30:50Z",
+            "2022-04-21T10:30:50.1234567Z",
+            "1960-05-05T00:00:00Z",
+            "null",
+            "null",
+            "null",
+            "null"
+          ]
+        }
+      ]
+    }
+  },
   "values of Edm.Decimal as text": {
     "reason": "Numbers which are returned as text no longer cause a panic",
     "outcome": {

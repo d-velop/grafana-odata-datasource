@@ -21,6 +21,8 @@
 - Show values of type `Edm.Date`, which have been empty before
 - Return values of type `Edm.DateTime` as time instead of text. They are interpreted as UTC unless another time zone is
   configured
+- Show times before 1677-09-21 and after 2262-04-11 as empty values instead of a wrong date, e.g. `9999-12-31`. Grafana
+  cannot transfer them
 - Support numbers which are returned as strings, e.g. `Edm.Int64` and `Edm.Decimal`
 - Skip incomplete properties and filter conditions instead of sending invalid queries
 

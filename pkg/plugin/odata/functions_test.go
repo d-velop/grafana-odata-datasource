@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/grafana/grafana-plugin-sdk-go/data"
 	"github.com/stretchr/testify/require"
 )
 
@@ -250,6 +251,51 @@ func TestMapValue_TimeZoneOfDateTime(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			value := MapValue(tc.value, tc.propertyType, zurich).(*time.Time)
 			require.Equal(t, tc.expected, value.UTC())
+		})
+	}
+}
+
+func TestMapValue_TimesAfterTransferToGrafana(t *testing.T) {
+	testCases := []struct {
+		name         string
+		propertyType string
+		value        string
+		expected     string
+	}{
+		{"V2 maximum date", EdmDateTime, "/Date(253402214400000)/", ""},
+		{"V2 minimum date", EdmDateTime, "/Date(-62135596800000)/", ""},
+		{"V3 maximum date", EdmDateTime, "9999-12-31T23:59:59.9999999", ""},
+		{"V3 minimum date", EdmDateTime, "0001-01-01T00:00:00", ""},
+		{"maximum Date", EdmDate, "9999-12-31", ""},
+		{"minimum Date", EdmDate, "0001-01-01", ""},
+		{"maximum DateTimeOffset", EdmDateTimeOffset, "9999-12-31T23:59:59.9999999Z", ""},
+		{"minimum DateTimeOffset", EdmDateTimeOffset, "0001-01-01T00:00:00Z", ""},
+		{"before the first supported time", EdmDateTimeOffset, "1677-09-21T00:12:43.145224191Z", ""},
+		{"first supported time", EdmDateTimeOffset, "1677-09-21T00:12:43.145224192Z", "1677-09-21T00:12:43.145224192Z"},
+		{"last supported time", EdmDateTimeOffset, "2262-04-11T23:47:16.854775807Z", "2262-04-11T23:47:16.854775807Z"},
+		{"after the last supported time", EdmDateTimeOffset, "2262-04-11T23:47:16.854775808Z", ""},
+		{"usual time", EdmDateTime, "2022-04-21T12:30:50", "2022-04-21T12:30:50Z"},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			// Arrange
+			frame := data.NewFrame("response", data.NewField("time", nil, ToArray(tc.propertyType)))
+			frame.AppendRow(MapValue(tc.value, tc.propertyType, time.UTC))
+
+			// Act
+			content, err := frame.MarshalArrow()
+			require.NoError(t, err)
+			transferred, err := data.UnmarshalArrowFrame(content)
+			require.NoError(t, err)
+
+			// Assert
+			value := transferred.Fields[0].At(0).(*time.Time)
+			if tc.expected == "" {
+				require.Nil(t, value)
+				return
+			}
+			require.NotNil(t, value)
+			require.Equal(t, tc.expected, value.UTC().Format(time.RFC3339Nano))
 		})
 	}
 }

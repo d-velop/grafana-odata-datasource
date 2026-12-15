@@ -3,6 +3,7 @@ package odata
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -13,7 +14,12 @@ import (
 
 const DateTimeWithoutTZ = "2006-01-02T15:04:05"
 
-var v2TimePattern = regexp.MustCompile(`^/Date\((-?\d+)([+-]\d+)?\)/$`)
+var (
+	v2TimePattern = regexp.MustCompile(`^/Date\((-?\d+)([+-]\d+)?\)/$`)
+
+	firstTransferableTime = time.Unix(0, math.MinInt64)
+	lastTransferableTime  = time.Unix(0, math.MaxInt64)
+)
 
 // ToArray maps OData property types to Grafana Field type
 func ToArray(propertyType string) interface{} {
@@ -118,15 +124,19 @@ func MapValue(value interface{}, propertyType string, dateTimeLocation *time.Loc
 		if propertyType == EdmDateTime {
 			location = dateTimeLocation
 		}
-		if timeValue, err := parseTime(fmt.Sprint(value), location); err == nil {
-			return &timeValue
-		} else {
+		timeValue, err := parseTime(fmt.Sprint(value), location)
+		if err != nil || !isTransferable(timeValue) {
 			return nil
 		}
+		return &timeValue
 	default:
 		x := fmt.Sprint(value)
 		return &x
 	}
+}
+
+func isTransferable(timeValue time.Time) bool {
+	return !timeValue.Before(firstTransferableTime) && !timeValue.After(lastTransferableTime)
 }
 
 func toFloat64(value interface{}) (float64, error) {

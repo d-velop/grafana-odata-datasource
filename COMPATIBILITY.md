@@ -72,7 +72,10 @@ The prefixes and suffixes matter. Northwind V3 rejects `Freight gt 100.5` and si
 - `Edm.DateTime` contains no time zone and is interpreted as UTC unless another time zone is configured. Values which
   state a time zone anyway are not affected by this setting.
 - When daylight saving time ends, one hour occurs twice. `Edm.DateTime` values in this hour are ambiguous and are
-  assigned to one of both possible times.
+  assigned to one of both possible times. Queries whose time range starts or ends in this hour can miss rows, and time
+  ranges of less than an hour can return nothing at all.
+- Grafana transfers times as nanoseconds in 64 bits, which covers 1677-09-21 to 2262-04-11. Times outside this range are
+  shown as empty values, e.g. the placeholders `9999-12-31` and `0001-01-01`.
 - V2 returns `Edm.Int64`, `Edm.Decimal` and `Edm.Double` as strings, some V4 services do this as well.
 - Types without special handling are shown as text, e.g. `Edm.Binary`, `Edm.Duration`, `Edm.Time`, `Edm.TimeOfDay`,
   `Edm.Stream` and geographic types.
