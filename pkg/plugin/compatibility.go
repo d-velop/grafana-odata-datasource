@@ -120,6 +120,9 @@ func (c *compatibility) consultServiceRoot(ctx context.Context, client *ODataCli
 		log.DefaultLogger.Debug("Service root not available for protocol detection", "err", err)
 		return c.protocol()
 	}
+	if !revealsProtocol(response.statusCode) {
+		return c.protocol()
+	}
 	c.serviceRootConsulted = true
 	c.inspect(response)
 	return c.protocol()

@@ -551,6 +551,38 @@ func TestCompatibility_UnavailableServiceRootIsRequestedAgain(t *testing.T) {
 	requireSingleValue(t, second.Responses["A"])
 }
 
+func TestCompatibility_ServiceRootIsRequestedAgainAfterGatewayError(t *testing.T) {
+	for name, gatewayError := range map[string]answer{
+		"unauthorized":        {status: http.StatusUnauthorized, body: `{"error":{"message":"Unauthorized"}}`},
+		"service unavailable": {status: http.StatusServiceUnavailable},
+	} {
+		t.Run(name, func(t *testing.T) {
+			// Arrange
+			gatewayFails := true
+			server := httptest.NewServer(&fakeService{answer: func(filter string, r *http.Request) answer {
+				if r.URL.Path == "/" && gatewayFails {
+					gatewayFails = false
+					return gatewayError
+				}
+				return silentLegacyService(filter, r)
+			}})
+			t.Cleanup(server.Close)
+			ds := aDatasourceFor(t, server.URL, `{}`)
+			request := aQueryDataRequest(withDataQuery("A", withQueryModel(timeRangeQuery()...)))
+
+			// Act
+			first, err := ds.QueryData(context.Background(), &request)
+			require.NoError(t, err)
+			second, err := ds.QueryData(context.Background(), &request)
+			require.NoError(t, err)
+
+			// Assert
+			require.EqualError(t, first.Responses["A"].Error, "get failed with status code 400")
+			requireSingleValue(t, second.Responses["A"])
+		})
+	}
+}
+
 func TestCompatibility_RepeatedRequestsKeepForwardedHeaders(t *testing.T) {
 	// Arrange
 	const token = "Bearer forwarded"
