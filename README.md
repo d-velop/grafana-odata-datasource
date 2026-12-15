@@ -1,4 +1,11 @@
 # Grafana OData Data Source
+
+[![Marketplace](https://img.shields.io/badge/dynamic/json?logo=grafana&query=$.version&url=https://grafana.com/api/plugins/dvelop-odata-datasource&label=Marketplace&prefix=v&color=F47A20)](https://grafana.com/grafana/plugins/dvelop-odata-datasource/)
+[![Downloads](https://img.shields.io/badge/dynamic/json?logo=grafana&query=$.downloads&url=https://grafana.com/api/plugins/dvelop-odata-datasource&label=Downloads&color=F47A20)](https://grafana.com/grafana/plugins/dvelop-odata-datasource/)
+[![Grafana](https://img.shields.io/badge/dynamic/json?logo=grafana&query=$.grafanaDependency&url=https://grafana.com/api/plugins/dvelop-odata-datasource&label=Grafana&color=F47A20)](https://grafana.com/grafana/plugins/dvelop-odata-datasource/)
+[![CI](https://github.com/d-velop/grafana-odata-datasource/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/d-velop/grafana-odata-datasource/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/d-velop/grafana-odata-datasource/blob/master/LICENSE)
+
 Visualize data from OData data sources with Grafana.
 
 ## About
