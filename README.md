@@ -2,7 +2,9 @@
 
 [![Marketplace](https://img.shields.io/badge/dynamic/json?logo=grafana&query=$.version&url=https://grafana.com/api/plugins/dvelop-odata-datasource&label=Marketplace&prefix=v&color=F47A20)](https://grafana.com/grafana/plugins/dvelop-odata-datasource/)
 [![Downloads](https://img.shields.io/badge/dynamic/json?logo=grafana&query=$.downloads&url=https://grafana.com/api/plugins/dvelop-odata-datasource&label=Downloads&color=F47A20)](https://grafana.com/grafana/plugins/dvelop-odata-datasource/)
+[![Active instances](https://img.shields.io/badge/dynamic/json?logo=grafana&query=$.activeInstances&url=https://grafana.com/api/plugins/dvelop-odata-datasource&label=Active%20instances&color=F47A20)](https://grafana.com/grafana/plugins/dvelop-odata-datasource/)
 [![Grafana](https://img.shields.io/badge/dynamic/json?logo=grafana&query=$.grafanaDependency&url=https://grafana.com/api/plugins/dvelop-odata-datasource&label=Grafana&color=F47A20)](https://grafana.com/grafana/plugins/dvelop-odata-datasource/)
+[![Go](https://img.shields.io/github/go-mod/go-version/d-velop/grafana-odata-datasource)](https://github.com/d-velop/grafana-odata-datasource/blob/master/go.mod)
 [![CI](https://github.com/d-velop/grafana-odata-datasource/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/d-velop/grafana-odata-datasource/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/d-velop/grafana-odata-datasource/blob/master/LICENSE)
 
