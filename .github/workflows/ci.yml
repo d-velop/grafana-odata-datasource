@@ -151,6 +151,9 @@ jobs:
       - name: Resolve Grafana E2E versions
         id: resolve-versions
         uses: grafana/plugin-actions/e2e-version@e2e-version/v4.0.1
+        with:
+          version-resolver-type: version-support-policy
+          limit: 0
 
   playwright-tests:
     needs: [resolve-versions, build]

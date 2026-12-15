@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Breaking Changes
+- Requires Grafana 12.4 or later, the oldest version that still receives security fixes from Grafana Labs
+
 ### Bug Fixes
 - Forward the cookies listed in `Allowed cookies` to the OData service also without `Forward OAuth Identity`
 
