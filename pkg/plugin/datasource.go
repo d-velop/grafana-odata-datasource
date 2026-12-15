@@ -29,9 +29,13 @@ type ODataSource struct {
 }
 
 type DatasourceSettings struct {
-	URLSpaceEncoding string   `json:"urlSpaceEncoding"`
-	OauthPassThru    bool     `json:"oauthPassThru"`
-	KeepCookies      []string `json:"keepCookies"`
+	URLSpaceEncoding        string   `json:"urlSpaceEncoding"`
+	OauthPassThru           bool     `json:"oauthPassThru"`
+	KeepCookies             []string `json:"keepCookies"`
+	OAuth2ClientCredentials bool     `json:"oauth2ClientCredentials"`
+	OAuth2TokenURL          string   `json:"oauth2TokenUrl"`
+	OAuth2ClientID          string   `json:"oauth2ClientId"`
+	OAuth2Scopes            string   `json:"oauth2Scopes"`
 }
 
 func newDatasourceInstance(ctx context.Context, settings backend.DataSourceInstanceSettings) (instancemgmt.Instance, error) {
@@ -49,6 +53,15 @@ func newDatasourceInstance(ctx context.Context, settings backend.DataSourceInsta
 
 	if dsSettings.OauthPassThru || len(dsSettings.KeepCookies) > 0 {
 		clientOptions.ForwardHTTPHeaders = true
+	}
+
+	if dsSettings.OAuth2ClientCredentials {
+		middleware, err := clientCredentialsMiddleware(dsSettings, settings.DecryptedSecureJSONData[clientSecretKey],
+			clientOptions)
+		if err != nil {
+			return nil, err
+		}
+		clientOptions.Middlewares = append(httpclient.DefaultMiddlewares(), middleware)
 	}
 
 	client, err := httpclient.New(clientOptions)

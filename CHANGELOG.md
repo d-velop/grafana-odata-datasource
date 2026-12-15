@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Features
+- [#1](https://github.com/d-velop/grafana-odata-datasource/issues/1): Request access tokens with OAuth2 client
+  credentials, e.g. from Azure AD or Keycloak
+
 ### Bug Fixes
 - Forward the cookies listed in `Allowed cookies` to the OData service also without `Forward OAuth Identity`
 

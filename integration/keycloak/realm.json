@@ -109,6 +109,17 @@
       "directAccessGrantsEnabled": true,
       "publicClient": false,
       "fullScopeAllowed": true
+    },
+    {
+      "clientId": "odata-client-credentials",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "clientAuthenticatorType": "client-secret",
+      "secret": "1fakeClientCredentialsSecret0000",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "publicClient": false
     }
   ],
   "users": [

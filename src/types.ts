@@ -12,6 +12,14 @@ export const FilterOperators: string[] = ['eq', 'ne', 'gt', 'ge', 'lt', 'le'];
 
 export interface ODataOptions extends DataSourceJsonData {
   urlSpaceEncoding: string;
+  oauth2ClientCredentials?: boolean;
+  oauth2TokenUrl?: string;
+  oauth2ClientId?: string;
+  oauth2Scopes?: string;
+}
+
+export interface ODataSecureJsonData {
+  oauth2ClientSecret?: string;
 }
 
 export enum URLSpaceEncoding {

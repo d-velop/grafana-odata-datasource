@@ -4,9 +4,10 @@ import {
 } from '@grafana/data';
 import {DataSourceHttpSettings, FieldSet, InlineField, InlineFieldRow, Select} from '@grafana/ui';
 import React, {ComponentType, useCallback} from 'react';
-import {ODataOptions, URLSpaceEncoding} from '../types';
+import {ODataOptions, ODataSecureJsonData, URLSpaceEncoding} from '../types';
+import {ClientCredentialsSettings} from './ClientCredentialsSettings';
 
-type Props = DataSourcePluginOptionsEditorProps<ODataOptions>;
+type Props = DataSourcePluginOptionsEditorProps<ODataOptions, ODataSecureJsonData>;
 
 export const ConfigEditor: ComponentType<Props> = ({ options, onOptionsChange }) => {
   const onURLSpaceEncodingChange = useCallback((option: SelectableValue<URLSpaceEncoding>) => {
@@ -31,6 +32,7 @@ export const ConfigEditor: ComponentType<Props> = ({ options, onOptionsChange })
         showAccessOptions={false}
         onChange={onOptionsChange}
       />
+      <ClientCredentialsSettings options={options} onOptionsChange={onOptionsChange} />
       <div className='gf-form-group'>
         <h3 className='page-heading'>Additional settings</h3>
         <FieldSet>
