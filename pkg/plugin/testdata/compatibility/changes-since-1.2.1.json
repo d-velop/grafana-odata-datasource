@@ -212,5 +212,46 @@
         }
       ]
     }
+  },
+  "configuration with timeout and cookies": {
+    "reason": "Allowed cookies forward the headers Grafana passes to the plugin, release 1.2.1 forwarded them only with Forward OAuth Identity",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json | Authorization: Bearer forwarded",
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json | Authorization: Bearer forwarded"
+      ],
+      "fields": [
+        {
+          "name": "time",
+          "type": "[]*time.Time",
+          "labels": {
+            "time": "time"
+          },
+          "values": [
+            "2022-04-21T12:30:50Z",
+            "2022-04-21T11:30:50.123Z",
+            "null"
+          ]
+        },
+        {
+          "name": "number",
+          "type": "[]*float64",
+          "values": [
+            "1.5",
+            "null",
+            "2"
+          ]
+        },
+        {
+          "name": "text",
+          "type": "[]*string",
+          "values": [
+            "a",
+            "b",
+            "null"
+          ]
+        }
+      ]
+    }
   }
 }

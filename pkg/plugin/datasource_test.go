@@ -4,10 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"encoding/xml"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
+	"github.com/grafana/grafana-plugin-sdk-go/backend/httpclient"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
@@ -45,6 +48,46 @@ func TestNewODataSourceInstanceSuccess(t *testing.T) {
 	odsic := odsi.client.(*ODataClientImpl)
 
 	require.Equal(t, url, odsic.baseUrl)
+}
+
+func TestNewODataSourceInstanceForwardsHeaders(t *testing.T) {
+	tests := []struct {
+		name     string
+		jsonData string
+		expected bool
+	}{
+		{name: "no forwarding configured", jsonData: `{}`, expected: false},
+		{name: "empty allowed cookies", jsonData: `{"keepCookies":[]}`, expected: false},
+		{name: "allowed cookies", jsonData: `{"keepCookies":["session"]}`, expected: true},
+		{name: "forward OAuth identity", jsonData: `{"oauthPassThru":true}`, expected: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusOK)
+			}))
+			defer server.Close()
+			dsi, err := newDatasourceInstance(context.TODO(), backend.DataSourceInstanceSettings{
+				URL:      server.URL,
+				JSONData: []byte(tt.jsonData),
+			})
+			require.NoError(t, err)
+			var forwardsHeaders bool
+			ctx := httpclient.WithContextualMiddleware(context.TODO(),
+				httpclient.MiddlewareFunc(func(opts httpclient.Options, next http.RoundTripper) http.RoundTripper {
+					forwardsHeaders = opts.ForwardHTTPHeaders
+					return next
+				}))
+
+			// Act
+			_, err = dsi.(*ODataSourceInstance).client.GetServiceRoot(ctx)
+
+			// Assert
+			require.NoError(t, err)
+			require.Equal(t, tt.expected, forwardsHeaders)
+		})
+	}
 }
 
 func TestNewODataSourceInstanceInvalidJSON(t *testing.T) {

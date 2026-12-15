@@ -25,6 +25,7 @@
   cannot transfer them
 - Support numbers which are returned as strings, e.g. `Edm.Int64` and `Edm.Decimal`
 - Skip incomplete properties and filter conditions instead of sending invalid queries
+- Forward the cookies listed in `Allowed cookies` to the OData service also without `Forward OAuth Identity`
 
 ## [1.2.1] 2026-03-04
 

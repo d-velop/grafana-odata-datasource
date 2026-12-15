@@ -25,6 +25,10 @@ The `URL space encoding` setting can be used to specify the encoding of spaces i
 
 Add other connection settings, such as auth settings, as necessary.
 
+Cookies listed in `Allowed cookies` are forwarded to the OData service.
+As with `Forward OAuth Identity`, the requests then also carry the headers Grafana passes to the plugin,
+e.g. `X-Grafana-Id` and `X-Dashboard-Uid`.
+
 To use the data source, create a new query and select the newly created OData data source.
 
 ![CreateQuery.png](https://raw.githubusercontent.com/d-velop/grafana-odata-datasource/master/src/img/CreateQuery.png)
