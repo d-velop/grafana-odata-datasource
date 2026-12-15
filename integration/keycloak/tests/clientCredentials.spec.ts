@@ -3,7 +3,7 @@ import { Page } from '@playwright/test';
 
 async function configureClientCredentials(page: Page, clientSecret: string) {
   await page.getByPlaceholder('http://localhost:5000/odata').fill('http://test-server:4004/mock');
-  await page.getByRole('switch', { name: /Client credentials/i }).check({ force: true });
+  await page.locator('label[for="oauth2-client-credentials"]').first().click();
   await page
     .getByRole('textbox', { name: 'Token URL' })
     .fill('http://dockerhost:8080/realms/grafana/protocol/openid-connect/token');
