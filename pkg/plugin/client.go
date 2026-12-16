@@ -3,26 +3,40 @@ package plugin
 import (
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"path"
 	"strings"
+	"time"
 
 	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
 )
 
+const maxInspectedBodySize = 64 * 1024
+
 type ODataClient interface {
-	GetServiceRoot(ctx context.Context) (*http.Response, error)
+	GetServiceRoot(ctx context.Context) (*queryResponse, error)
 	GetMetadata(ctx context.Context) (*http.Response, error)
 	Get(ctx context.Context, entitySet string, properties []property,
-		filterConditions []filterCondition) (*http.Response, error)
+		filterConditions []filterCondition) (*queryResponse, error)
+	DateTimeLocation() *time.Location
+	InspectProtocol(response *queryResponse) (configured odata.Protocol, detected odata.Protocol)
 }
 
 type ODataClientImpl struct {
 	httpClient       *http.Client
 	baseUrl          string
 	urlSpaceEncoding string
+	dateTimeLocation *time.Location
+	compatibility    compatibility
+}
+
+type queryResponse struct {
+	statusCode int
+	header     http.Header
+	body       []byte
 }
 
 func (client *ODataClientImpl) get(ctx context.Context, url string, mimeType string) (*http.Response, error) {
@@ -34,8 +48,28 @@ func (client *ODataClientImpl) get(ctx context.Context, url string, mimeType str
 	return client.httpClient.Do(req)
 }
 
-func (client *ODataClientImpl) GetServiceRoot(ctx context.Context) (*http.Response, error) {
-	return client.get(ctx, client.baseUrl, "application/json")
+func (client *ODataClientImpl) GetServiceRoot(ctx context.Context) (*queryResponse, error) {
+	response, err := client.get(ctx, client.baseUrl, "application/json")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = response.Body.Close() }()
+	body, err := io.ReadAll(io.LimitReader(response.Body, maxInspectedBodySize))
+	if err != nil {
+		log.DefaultLogger.Debug("Service root could not be read completely", "err", err)
+	}
+	return &queryResponse{statusCode: response.StatusCode, header: response.Header, body: body}, nil
+}
+
+func (client *ODataClientImpl) DateTimeLocation() *time.Location {
+	if client.dateTimeLocation == nil {
+		return time.UTC
+	}
+	return client.dateTimeLocation
+}
+
+func (client *ODataClientImpl) InspectProtocol(response *queryResponse) (configured odata.Protocol, detected odata.Protocol) {
+	return client.compatibility.inspect(response)
 }
 
 func (client *ODataClientImpl) GetMetadata(ctx context.Context) (*http.Response, error) {
@@ -47,18 +81,35 @@ func (client *ODataClientImpl) GetMetadata(ctx context.Context) (*http.Response,
 	return client.get(ctx, requestUrl.String(), "application/xml")
 }
 
-func (client *ODataClientImpl) Get(ctx context.Context, entitySet string, properties []property, filterConditions []filterCondition) (*http.Response, error) {
-	requestUrl, err := buildQueryUrl(client.baseUrl, entitySet, properties,
-		filterConditions, client.urlSpaceEncoding)
+func (client *ODataClientImpl) Get(ctx context.Context, entitySet string, properties []property, filterConditions []filterCondition) (*queryResponse, error) {
+	return client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) (*url.URL, error) {
+		syntax := odata.FilterSyntax{Protocol: protocol, DateTimeLocation: client.DateTimeLocation()}
+		return buildQueryUrl(client.baseUrl, entitySet, properties, filterConditions, client.urlSpaceEncoding, syntax)
+	})
+}
+
+func (client *ODataClientImpl) query(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
+	log.DefaultLogger.Debug("Constructed request url", "url", requestUrl.String())
+	return readResponse(client.get(ctx, requestUrl.String(), "application/json"))
+}
+
+func readResponse(response *http.Response, err error) (*queryResponse, error) {
 	if err != nil {
 		return nil, err
 	}
-	urlString := requestUrl.String()
-	log.DefaultLogger.Debug("Constructed request url", "url", urlString)
-	return client.get(ctx, urlString, "application/json")
+	defer func() { _ = response.Body.Close() }()
+	var reader io.Reader = response.Body
+	if response.StatusCode != http.StatusOK {
+		reader = io.LimitReader(response.Body, maxInspectedBodySize)
+	}
+	body, err := io.ReadAll(reader)
+	if err != nil && response.StatusCode == http.StatusOK {
+		return nil, err
+	}
+	return &queryResponse{statusCode: response.StatusCode, header: response.Header, body: body}, nil
 }
 
-func buildQueryUrl(baseUrl string, entitySet string, properties []property, filterConditions []filterCondition, urlSpaceEncoding string) (*url.URL, error) {
+func buildQueryUrl(baseUrl string, entitySet string, properties []property, filterConditions []filterCondition, urlSpaceEncoding string, syntax odata.FilterSyntax) (*url.URL, error) {
 	requestUrl, err := url.Parse(baseUrl)
 	if err != nil {
 		return nil, err
@@ -68,7 +119,7 @@ func buildQueryUrl(baseUrl string, entitySet string, properties []property, filt
 	if err != nil {
 		return nil, fmt.Errorf("error parsing query: %w", err)
 	}
-	filterParam := mapFilter(filterConditions)
+	filterParam := mapFilter(filterConditions, syntax)
 	if len(filterParam) > 0 {
 		params.Add(odata.Filter, filterParam)
 	}
@@ -84,6 +135,19 @@ func buildQueryUrl(baseUrl string, entitySet string, properties []property, filt
 	return requestUrl, nil
 }
 
+func withJsonFormat(requestUrl *url.URL) *url.URL {
+	result := *requestUrl
+	if result.Query().Has(odata.Format) {
+		return &result
+	}
+	parameter := url.QueryEscape(odata.Format) + "=json"
+	if result.RawQuery != "" {
+		parameter = "&" + parameter
+	}
+	result.RawQuery += parameter
+	return &result
+}
+
 func mapSelect(properties []property) string {
 	var result []string
 	if len(properties) > 0 {
@@ -94,18 +158,14 @@ func mapSelect(properties []property) string {
 	return strings.Join(result[:], ",")
 }
 
-func mapFilter(filterConditions []filterCondition) string {
+func mapFilter(filterConditions []filterCondition, syntax odata.FilterSyntax) string {
 	var filter = ""
 	for index, element := range filterConditions {
-		if element.Property.Type == odata.EdmString {
-			filter += fmt.Sprintf("%s %s '%s'", element.Property.Name, element.Operator, element.Value)
-		} else {
-			filter += fmt.Sprintf("%s %s %s", element.Property.Name, element.Operator, element.Value)
-		}
+		filter += fmt.Sprintf("%s %s %s", element.Property.Name, element.Operator,
+			odata.FilterLiteral(element.Value, element.Property.Type, syntax))
 		if index < (len(filterConditions) - 1) {
 			filter += " and "
 		}
 	}
-
 	return filter
 }

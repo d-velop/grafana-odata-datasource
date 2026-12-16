@@ -81,11 +81,10 @@ func TestNewODataSourceInstanceForwardsHeaders(t *testing.T) {
 				}))
 
 			// Act
-			resp, err := dsi.(*ODataSourceInstance).client.GetServiceRoot(ctx)
+			_, err = dsi.(*ODataSourceInstance).client.GetServiceRoot(ctx)
 
 			// Assert
 			require.NoError(t, err)
-			_ = resp.Body.Close()
 			require.Equal(t, tt.expected, forwardsHeaders)
 		})
 	}

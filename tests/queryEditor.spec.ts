@@ -17,69 +17,73 @@ async function choose(page: Page, panelEditPage: PanelEditPage, select: string, 
   await page.getByRole('option', { name: option, exact: true }).click();
 }
 
-test.beforeEach(async ({ panelEditPage, readProvisionedDataSource, selectors }) => {
-  const ds = await readProvisionedDataSource({ fileName: 'datasources.yml', name: 'OData-Test' });
-  await panelEditPage.datasource.set(ds.name);
-  const tableItem = panelEditPage.getByGrafanaSelector(selectors.components.PluginVisualization.item('Table'));
-  if (await tableItem.isVisible()) {
-    await tableItem.click();
-  } else {
-    await panelEditPage.setVisualization('Table');
-  }
-});
+for (const name of ['OData-Test', 'OData-Test-V2']) {
+  test.describe(name, () => {
+    test.beforeEach(async ({ panelEditPage, readProvisionedDataSource, selectors }) => {
+      const ds = await readProvisionedDataSource({ fileName: 'datasources.yml', name });
+      await panelEditPage.datasource.set(ds.name);
+      const tableItem = panelEditPage.getByGrafanaSelector(selectors.components.PluginVisualization.item('Table'));
+      if (await tableItem.isVisible()) {
+        await tableItem.click();
+      } else {
+        await panelEditPage.setVisualization('Table');
+      }
+    });
 
-test('should list entity sets from service metadata', async ({ panelEditPage, page }) => {
-  await openSelect(page, panelEditPage, 'Entity set');
-  await expect(page.getByRole('option', { name: 'Temperatures', exact: true })).toBeVisible();
-  await expect(page.getByRole('option', { name: 'Rooms', exact: true })).toBeVisible();
-});
+    test('should list entity sets from service metadata', async ({ panelEditPage, page }) => {
+      await openSelect(page, panelEditPage, 'Entity set');
+      await expect(page.getByRole('option', { name: 'Temperatures', exact: true })).toBeVisible();
+      await expect(page.getByRole('option', { name: 'Rooms', exact: true })).toBeVisible();
+    });
 
-test('should narrow entity sets by typed text', async ({ panelEditPage, page }) => {
-  await openSelect(page, panelEditPage, 'Entity set');
-  await page.keyboard.type('Roo');
-  await expect(page.getByRole('option', { name: 'Rooms', exact: true })).toBeVisible();
-  await expect(page.getByRole('option', { name: 'Temperatures', exact: true })).toHaveCount(0);
-});
+    test('should narrow entity sets by typed text', async ({ panelEditPage, page }) => {
+      await openSelect(page, panelEditPage, 'Entity set');
+      await page.keyboard.type('Roo');
+      await expect(page.getByRole('option', { name: 'Rooms', exact: true })).toBeVisible();
+      await expect(page.getByRole('option', { name: 'Temperatures', exact: true })).toHaveCount(0);
+    });
 
-test('should query entity set filtered by property', async ({ panelEditPage, page }) => {
-  const row = panelEditPage.getQueryEditorRow('A');
-  await choose(page, panelEditPage, 'Entity set', 'Rooms');
-  await row.getByRole('button', { name: '+ Select' }).click();
-  await choose(page, panelEditPage, 'Select property', 'name');
-  await row.getByRole('button', { name: '+ Filter condition' }).click();
-  await choose(page, panelEditPage, 'Filter property', 'name');
-  await choose(page, panelEditPage, 'Filter operator', 'eq');
-  const response = queryResponseContaining(page, 'Room 42');
-  await row.getByRole('textbox', { name: 'Filter value' }).fill('Room 42');
-  await row.getByRole('textbox', { name: 'Filter value' }).blur();
+    test('should query entity set filtered by property', async ({ panelEditPage, page }) => {
+      const row = panelEditPage.getQueryEditorRow('A');
+      await choose(page, panelEditPage, 'Entity set', 'Rooms');
+      await row.getByRole('button', { name: '+ Select' }).click();
+      await choose(page, panelEditPage, 'Select property', 'name');
+      await row.getByRole('button', { name: '+ Filter condition' }).click();
+      await choose(page, panelEditPage, 'Filter property', 'name');
+      await choose(page, panelEditPage, 'Filter operator', 'eq');
+      const response = queryResponseContaining(page, 'Room 42');
+      await row.getByRole('textbox', { name: 'Filter value' }).fill('Room 42');
+      await row.getByRole('textbox', { name: 'Filter value' }).blur();
 
-  await expect(response).toBeOK();
-  await expect(panelEditPage.panel.data).toHaveText(['Room 42']);
-});
+      await expect(response).toBeOK();
+      await expect(panelEditPage.panel.data).toHaveText(['Room 42']);
+    });
 
-test('should warn about ignored incomplete filter condition', async ({ panelEditPage, page }) => {
-  const row = panelEditPage.getQueryEditorRow('A');
-  await choose(page, panelEditPage, 'Entity set', 'Rooms');
-  await row.getByRole('button', { name: '+ Select' }).click();
-  await choose(page, panelEditPage, 'Select property', 'name');
-  await row.getByRole('button', { name: '+ Filter condition' }).click();
-  const response = queryResponseContaining(page, '"operator":""');
-  await choose(page, panelEditPage, 'Filter property', 'name');
+    test('should warn about ignored incomplete filter condition', async ({ panelEditPage, page }) => {
+      const row = panelEditPage.getQueryEditorRow('A');
+      await choose(page, panelEditPage, 'Entity set', 'Rooms');
+      await row.getByRole('button', { name: '+ Select' }).click();
+      await choose(page, panelEditPage, 'Select property', 'name');
+      await row.getByRole('button', { name: '+ Filter condition' }).click();
+      const response = queryResponseContaining(page, '"operator":""');
+      await choose(page, panelEditPage, 'Filter property', 'name');
 
-  await expect(response).toBeOK();
-  await row.getByText(/^1( warning)?$/).hover();
-  await expect(page.getByRole('tooltip')).toContainText('1 filter condition was ignored because it is incomplete.');
-});
+      await expect(response).toBeOK();
+      await row.getByText(/^1( warning)?$/).hover();
+      await expect(page.getByRole('tooltip')).toContainText('1 filter condition was ignored because it is incomplete.');
+    });
 
-test('should query entity set within dashboard time range', async ({ panelEditPage, page }) => {
-  const row = panelEditPage.getQueryEditorRow('A');
-  await choose(page, panelEditPage, 'Entity set', 'Temperatures');
-  await choose(page, panelEditPage, 'Time property', 'time');
-  await row.getByRole('button', { name: '+ Select' }).click();
-  const response = queryResponseContaining(page, '"value1"');
-  await choose(page, panelEditPage, 'Select property', 'value1');
+    test('should query entity set within dashboard time range', async ({ panelEditPage, page }) => {
+      const row = panelEditPage.getQueryEditorRow('A');
+      await choose(page, panelEditPage, 'Entity set', 'Temperatures');
+      await choose(page, panelEditPage, 'Time property', 'time');
+      await row.getByRole('button', { name: '+ Select' }).click();
+      const response = queryResponseContaining(page, '"value1"');
+      await choose(page, panelEditPage, 'Select property', 'value1');
 
-  await expect(response).toBeOK();
-  await expect(panelEditPage.panel.fieldNames).toContainText(['time', 'value1']);
-  await expect(panelEditPage.panel.data.first()).toBeVisible();
-});
+      await expect(response).toBeOK();
+      await expect(panelEditPage.panel.fieldNames).toContainText(['time', 'value1']);
+      await expect(panelEditPage.panel.data.first()).toBeVisible();
+    });
+  });
+}

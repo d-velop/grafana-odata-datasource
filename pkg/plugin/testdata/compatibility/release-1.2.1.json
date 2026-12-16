@@ -1,0 +1,1699 @@
+{
+  "URL /": {
+    "requests": [
+      "GET /Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "URL /odata/": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "URL /odata/?b=2\u0026a=1": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime\u0026a=1\u0026b=2 | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime\u0026a=1\u0026b=2 | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "URL /odata?sap-client=100": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime\u0026sap-client=100 | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime\u0026sap-client=100 | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "URL /with%20space": {
+    "requests": [
+      "GET /with%20space/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /with%20space/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "URL without path": {
+    "requests": [
+      "GET /Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "V3 with filter of a typed number": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+0.15\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+0.15\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5"
+        ]
+      }
+    ]
+  },
+  "V3 with filter of simple types": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+%27a%27+and+value+gt+5+and+value+eq+true\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+%27a%27+and+value+gt+5+and+value+eq+true\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5"
+        ]
+      }
+    ]
+  },
+  "V3 with literals entered by the user": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+ge+datetime%272022-04-21T00%3A00%3A00%27+and+value+eq+42L+and+value+gt+12.34M+and+value+ne+guid%2712345678-1234-1234-1234-123456789abc%27\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+ge+datetime%272022-04-21T00%3A00%3A00%27+and+value+eq+42L+and+value+gt+12.34M+and+value+ne+guid%2712345678-1234-1234-1234-123456789abc%27\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5"
+        ]
+      }
+    ]
+  },
+  "V3 with values of Edm.DateTime": {
+    "requests": [
+      "GET /odata/Things?%24select=date | Accept: application/json",
+      "GET /odata/Things?%24select=date | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "date",
+        "type": "[]*string",
+        "values": [
+          "2022-04-21T12:30:50",
+          "null"
+        ]
+      }
+    ]
+  },
+  "V3 without filter": {
+    "requests": [
+      "GET /odata/Things?%24select=number%2Ctext%2Ccount | Accept: application/json",
+      "GET /odata/Things?%24select=number%2Ctext%2Ccount | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a"
+        ]
+      },
+      {
+        "name": "count",
+        "type": "[]*int32",
+        "values": [
+          "5"
+        ]
+      }
+    ]
+  },
+  "configuration null": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "configuration with basic authentication": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json | Authorization: Basic dXNlcjpwYXNzd29yZA==",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json | Authorization: Basic dXNlcjpwYXNzd29yZA=="
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "configuration with custom header": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json | X-Custom: custom",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json | X-Custom: custom"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "configuration with encoding percent": {
+    "requests": [
+      "GET /odata/Things?%24filter=time%20ge%202022-04-21T12%3A00%3A00Z%20and%20time%20le%202022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time%20ge%202022-04-21T12%3A00%3A00Z%20and%20time%20le%202022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "configuration with encoding plus": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "configuration with forwarded OAuth identity": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json | Authorization: Bearer forwarded",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json | Authorization: Bearer forwarded"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "configuration with timeout and cookies": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "configuration with unknown setting": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "configuration without settings": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "empty query": {
+    "requests": null
+  },
+  "filter of Edm.Boolean": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+true+and+value+ne+null\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+true+and+value+ne+null\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.Date": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+2022-04-21\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+2022-04-21\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.DateTimeOffset": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+2022-04-21T12%3A30%3A50Z+and+value+ne+2022-04-21T12%3A30%3A50%2B02%3A00+and+value+gt+now%28%29+and+value+ge+null\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+2022-04-21T12%3A30%3A50Z+and+value+ne+2022-04-21T12%3A30%3A50%2B02%3A00+and+value+gt+now%28%29+and+value+ge+null\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.Decimal": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+12.34+and+value+ne+null\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+12.34+and+value+ne+null\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.Double": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+1.5+and+value+ne+1e3+and+value+gt+INF\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+1.5+and+value+ne+1e3+and+value+gt+INF\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.Duration": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+duration%27PT1H%27\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+duration%27PT1H%27\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.Guid": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+12345678-1234-1234-1234-123456789abc+and+value+ne+null\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+12345678-1234-1234-1234-123456789abc+and+value+ne+null\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.Int32": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+5+and+value+ne+-5+and+value+gt+null\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+5+and+value+ne+-5+and+value+gt+null\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.Int64": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+42+and+value+ne+null\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+42+and+value+ne+null\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.Single": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+0.15\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+0.15\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.String": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+%27Hello%27+and+value+ne+%27%27+and+value+gt+%27O%27%27Neil%27\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+%27Hello%27+and+value+ne+%27%27+and+value+gt+%27O%27%27Neil%27\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Edm.TimeOfDay": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+12%3A30%3A00\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+12%3A30%3A00\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "filter of Test.Color": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+Test.Color%27Red%27\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+Test.Color%27Red%27\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "query as saved by Grafana": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "query with incomplete filter": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+\u0026%24select=number | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+\u0026%24select=number | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "query with time property as value": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=time%2Cnumber%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=time%2Cnumber%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      }
+    ]
+  },
+  "query with time property only": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=time | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=time | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      }
+    ]
+  },
+  "query with time range and filter": {
+    "requests": [
+      "GET /odata/Things?%24filter=value+eq+%27Hello%27+and+time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=value+eq+%27Hello%27+and+time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "query without properties": {
+    "requests": null
+  },
+  "query without time property": {
+    "requests": [
+      "GET /odata/Things?%24select=number%2Ctext | Accept: application/json",
+      "GET /odata/Things?%24select=number%2Ctext | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "query without types": {
+    "requests": [
+      "GET /odata/Things?%24filter=number+gt+5\u0026%24select=text | Accept: application/json",
+      "GET /odata/Things?%24filter=number+gt+5\u0026%24select=text | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "response which is HTML": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "error": "invalid character '\u003c' looking for beginning of value"
+  },
+  "response which is empty": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "error": "unexpected end of JSON input"
+  },
+  "response with a single entity": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": []
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": []
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": []
+      }
+    ]
+  },
+  "response with context at the end": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "response with count and next link": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "response with status 400": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "error": "get failed with status code 400"
+  },
+  "response with status 401": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "error": "get failed with status code 401"
+  },
+  "response with status 403": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "error": "get failed with status code 403"
+  },
+  "response with status 404": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "error": "get failed with status code 404"
+  },
+  "response with status 500": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "error": "get failed with status code 500"
+  },
+  "response with status 503": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "error": "get failed with status code 503"
+  },
+  "response without any hint": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "response without context": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T11:30:50.123Z",
+          "null"
+        ]
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": [
+          "1.5",
+          "null",
+          "2"
+        ]
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": [
+          "a",
+          "b",
+          "null"
+        ]
+      }
+    ]
+  },
+  "response without entities": {
+    "requests": [
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json",
+      "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z\u0026%24select=number%2Ctext%2Ctime | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "[]*time.Time",
+        "labels": {
+          "time": "time"
+        },
+        "values": []
+      },
+      {
+        "name": "number",
+        "type": "[]*float64",
+        "values": []
+      },
+      {
+        "name": "text",
+        "type": "[]*string",
+        "values": []
+      }
+    ]
+  },
+  "values of Collection(Edm.String)": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*string",
+        "values": [
+          "[a b]",
+          "[]",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Binary": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*string",
+        "values": [
+          "AQID",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Boolean": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*bool",
+        "values": [
+          "true",
+          "false",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Byte": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*uint8",
+        "values": [
+          "0",
+          "200",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Date": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*time.Time",
+        "values": [
+          "null",
+          "null",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.DateTimeOffset": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*time.Time",
+        "values": [
+          "2022-04-21T12:30:50Z",
+          "2022-04-21T10:30:50.1234567Z",
+          "1960-05-05T00:00:00Z",
+          "0001-01-01T00:00:00Z",
+          "9999-12-31T23:59:59.9999999Z",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Decimal": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*float64",
+        "values": [
+          "12.5",
+          "0",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Decimal as text": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "error": "panic: interface conversion: interface {} is string, not float64"
+  },
+  "values of Edm.Double": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*float64",
+        "values": [
+          "0.25",
+          "-1e+21",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Double as text": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "error": "panic: interface conversion: interface {} is string, not float64"
+  },
+  "values of Edm.Duration": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*string",
+        "values": [
+          "PT1H",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Guid": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*string",
+        "values": [
+          "12345678-1234-1234-1234-123456789abc",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Int16": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*int16",
+        "values": [
+          "-300",
+          "300",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Int32": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*int32",
+        "values": [
+          "-70000",
+          "70000",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Int64": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*int64",
+        "values": [
+          "-5",
+          "1650544250000",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Int64 as text": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "error": "panic: interface conversion: interface {} is string, not float64"
+  },
+  "values of Edm.SByte": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*int8",
+        "values": [
+          "-5",
+          "5",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.Single": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*float32",
+        "values": [
+          "0.15",
+          "-2",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.String": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*string",
+        "values": [
+          "Hello",
+          "",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Edm.TimeOfDay": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*string",
+        "values": [
+          "12:30:50",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Test.Color": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*string",
+        "values": [
+          "Red",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  },
+  "values of Test.Complex": {
+    "requests": [
+      "GET /odata/Things?%24select=value | Accept: application/json",
+      "GET /odata/Things?%24select=value | Accept: application/json"
+    ],
+    "fields": [
+      {
+        "name": "value",
+        "type": "[]*string",
+        "values": [
+          "map[x:1]",
+          "null",
+          "null"
+        ]
+      }
+    ]
+  }
+}

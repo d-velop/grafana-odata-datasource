@@ -14,16 +14,20 @@ func TimeRangeToFilter(timeRange backend.TimeRange, timeProperty *property) []fi
 		return []filterCondition{}
 	}
 
+	layout := time.RFC3339
+	if timeProperty.Type == odata.EdmDate {
+		layout = time.DateOnly
+	}
 	return []filterCondition{
 		{
 			Property: *timeProperty,
 			Operator: "ge",
-			Value:    timeRange.From.UTC().Format(time.RFC3339),
+			Value:    timeRange.From.UTC().Format(layout),
 		},
 		{
 			Property: *timeProperty,
 			Operator: "le",
-			Value:    timeRange.To.UTC().Format(time.RFC3339),
+			Value:    timeRange.To.UTC().Format(layout),
 		},
 	}
 }
@@ -58,4 +62,8 @@ func IgnoredFilterConditionsNotice(count int) data.Notice {
 		text = fmt.Sprintf("%d filter conditions were ignored because they are incomplete.", count)
 	}
 	return data.Notice{Severity: data.NoticeSeverityWarning, Text: text}
+}
+
+func UnknownResponseNotice() data.Notice {
+	return data.Notice{Severity: data.NoticeSeverityWarning, Text: "The response does not contain a list of OData entities."}
 }
