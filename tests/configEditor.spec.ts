@@ -73,3 +73,19 @@ test('should keep the selected time zone of Edm.DateTime', async ({
   await page.reload();
   await expect(settings).toContainText('Zurich');
 });
+
+test('"Save & test" should report a failing token request of OAuth2 client credentials', async ({
+  createDataSourceConfigPage,
+  readProvisionedDataSource,
+  page,
+}) => {
+  const ds = await readProvisionedDataSource<ODataOptions>({ fileName: 'datasources.yml' });
+  const configPage = await createDataSourceConfigPage({ type: ds.type });
+  await page.getByPlaceholder('http://localhost:5000/odata').fill('http://test-server:4004/odata/v4/test');
+  await page.locator('label[for="oauth2-client-credentials"]').first().click();
+  await page.getByRole('textbox', { name: 'Token URL' }).fill('http://test-server:4004/no-token-endpoint');
+  await page.getByRole('textbox', { name: 'Client ID' }).fill('grafana');
+  await page.locator('#oauth2-client-secret').fill('secret');
+  await expect(configPage.saveAndTest()).not.toBeOK();
+  await expect(configPage).toHaveAlert('error', { hasText: 'cannot fetch token' });
+});

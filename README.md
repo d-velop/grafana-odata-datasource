@@ -38,6 +38,19 @@ Cookies listed in `Allowed cookies` are forwarded to the OData service.
 As with `Forward OAuth Identity`, the requests then also carry the headers Grafana passes to the plugin,
 e.g. `X-Grafana-Id` and `X-Dashboard-Uid`.
 
+To request an access token with the OAuth2 client credentials grant, enable `Client credentials` in the section
+`OAuth2 client credentials`.
+Enter the token URL of the identity provider, the client ID, the client secret and, if required, the scopes separated
+by spaces.
+The plugin sends the token with every request to the OData service and requests a new one when it expires.
+The token replaces other credentials in the `Authorization` header, e.g. those of `Basic auth`.
+
+- Azure AD (Microsoft Entra ID): Use the token URL `https://login.microsoftonline.com/<tenant>/oauth2/v2.0/token` and
+  the scope `<application ID URI>/.default`. All scopes must belong to the same API. Some APIs expect a double slash
+  before `.default`, see [Microsoft's documentation on scopes](https://learn.microsoft.com/en-us/entra/identity-platform/msal-acquire-cache-tokens).
+- Keycloak: Use the token URL `https://<host>/realms/<realm>/protocol/openid-connect/token` and a client with
+  `Client authentication` and `Service account roles` enabled. Scopes are optional.
+
 To use the data source, create a new query and select the newly created OData data source.
 
 ![CreateQuery.png](https://raw.githubusercontent.com/d-velop/grafana-odata-datasource/master/src/img/CreateQuery.png)

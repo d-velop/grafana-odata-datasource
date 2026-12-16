@@ -14,6 +14,8 @@
 - Entity sets, properties and operators can be searched in the query editor
 - Show a warning if incomplete filter conditions are ignored or if a response does not contain a list of entities
 - Show the error message of the OData service if a query fails
+- [#1](https://github.com/d-velop/grafana-odata-datasource/issues/1): Request access tokens with OAuth2 client
+  credentials, e.g. from Azure AD or Keycloak
 
 ### Breaking Changes
 - Requires Grafana 12.4 or later, the oldest version that still receives security fixes from Grafana Labs

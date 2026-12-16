@@ -14,6 +14,14 @@ export interface ODataOptions extends DataSourceJsonData {
   urlSpaceEncoding: string;
   odataVersion?: ODataVersion;
   dateTimeTimezone?: string;
+  oauth2ClientCredentials?: boolean;
+  oauth2TokenUrl?: string;
+  oauth2ClientId?: string;
+  oauth2Scopes?: string;
+}
+
+export interface ODataSecureJsonData {
+  oauth2ClientSecret?: string;
 }
 
 export enum URLSpaceEncoding {

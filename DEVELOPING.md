@@ -238,6 +238,8 @@ pnpm run e2e:keycloak
 
 The suite signs in to Grafana via Keycloak and checks that the `OData-Mock` data source works with the forwarded token.
 As a counter-check it verifies that `OData-Mock` rejects requests from a local Grafana login without a Keycloak token.
+It also creates data sources with OAuth2 client credentials of the client `odata-client-credentials`, whose secret
+`1fakeClientCredentialsSecret0000` is part of `realm.json`, and checks them with a correct and a wrong secret.
 
 The test browser resolves `dockerhost` to `127.0.0.1` by itself, so the `/etc/hosts` entry is not required for this
 suite. Keycloak needs port `8080` on the host to be free.
