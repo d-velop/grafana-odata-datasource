@@ -64,6 +64,10 @@ stores local times in such properties, select its time zone in the data source s
 setting applies to the displayed values and to the time range of the dashboard. Filter values which are entered without
 a time zone are sent unchanged.
 
+### Annotations
+The data source can also be used for annotation queries. Select at least one property in addition to the time
+property, otherwise Grafana finds no events.
+
 ## Related Links
 * [Grafana](https://grafana.com) - the open source analytics & monitoring solution for many data sources
 * [Build a Grafana data source plugin](https://grafana.com/tutorials/build-a-data-source-plugin/) - a tutorial that 
