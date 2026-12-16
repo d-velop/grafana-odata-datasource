@@ -74,6 +74,22 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
       await expect(response).toBeOK();
     });
 
+    test('should count entities matching the filter', async ({ panelEditPage, page }) => {
+      const row = panelEditPage.getQueryEditorRow('A');
+      await choose(page, panelEditPage, 'Entity set', 'Rooms');
+      await row.getByRole('button', { name: '+ Filter condition' }).click();
+      await choose(page, panelEditPage, 'Filter property', 'name');
+      await choose(page, panelEditPage, 'Filter operator', 'eq');
+      await row.getByRole('textbox', { name: 'Filter value' }).fill('Room 1');
+      await row.getByRole('textbox', { name: 'Filter value' }).blur();
+      const response = queryResponseContaining(page, '"format":"Count"');
+      await row.getByRole('radio', { name: 'Count' }).check();
+
+      await expect(response).toBeOK();
+      await expect(row.getByRole('button', { name: '+ Select' })).toHaveCount(0);
+      await expect(panelEditPage.panel.data).toHaveText(['1']);
+    });
+
     test('should warn about ignored incomplete filter condition', async ({ panelEditPage, page }) => {
       const row = panelEditPage.getQueryEditorRow('A');
       await choose(page, panelEditPage, 'Entity set', 'Rooms');

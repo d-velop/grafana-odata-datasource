@@ -27,6 +27,7 @@ enum PropertyKind {
 const formatOptions: Array<SelectableValue<QueryFormat>> = [
   { label: 'Auto', value: QueryFormat.Auto },
   { label: 'Logs', value: QueryFormat.Logs },
+  { label: 'Count', value: QueryFormat.Count },
 ];
 
 export class QueryEditor extends PureComponent<Props, State> {
@@ -322,14 +323,18 @@ export class QueryEditor extends PureComponent<Props, State> {
             />
           </div>
         </div>
-        {listProperties}
-        <div className="gf-form-inline">
-          <div className={'gf-form'}>
-            <Button variant={'secondary'} onClick={this.addProperty}>
-              + Select
-            </Button>
-          </div>
-        </div>
+        {format !== QueryFormat.Count && (
+          <>
+            {listProperties}
+            <div className="gf-form-inline">
+              <div className={'gf-form'}>
+                <Button variant={'secondary'} onClick={this.addProperty}>
+                  + Select
+                </Button>
+              </div>
+            </div>
+          </>
+        )}
         {listFilters}
         <div className={'gf-form'}>
           <Button variant={'secondary'} onClick={this.addFilterCondition}>
@@ -338,7 +343,10 @@ export class QueryEditor extends PureComponent<Props, State> {
         </div>
         <div className="gf-form-inline">
           <div className="gf-form">
-            <InlineFormLabel width={8} tooltip="Logs shows the result as log lines in Explore">
+            <InlineFormLabel
+              width={8}
+              tooltip="Logs shows the result as log lines in Explore, Count returns the number of matching entities"
+            >
               Format
             </InlineFormLabel>
             <RadioButtonGroup

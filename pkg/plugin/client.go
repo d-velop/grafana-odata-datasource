@@ -21,6 +21,7 @@ type ODataClient interface {
 	GetMetadata(ctx context.Context) (*http.Response, error)
 	Get(ctx context.Context, entitySet string, properties []property,
 		filterConditions []filterCondition) (*queryResponse, error)
+	Count(ctx context.Context, entitySet string, filterConditions []filterCondition) (*queryResponse, error)
 	DateTimeLocation() *time.Location
 	InspectProtocol(response *queryResponse) (configured odata.Protocol, detected odata.Protocol)
 }
@@ -85,6 +86,18 @@ func (client *ODataClientImpl) Get(ctx context.Context, entitySet string, proper
 	return client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) (*url.URL, error) {
 		syntax := odata.FilterSyntax{Protocol: protocol, DateTimeLocation: client.DateTimeLocation()}
 		return buildQueryUrl(client.baseUrl, entitySet, properties, filterConditions, client.urlSpaceEncoding, syntax)
+	}, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
+		return client.compatibility.request(ctx, client, requestUrl)
+	})
+}
+
+func (client *ODataClientImpl) Count(ctx context.Context, entitySet string, filterConditions []filterCondition) (*queryResponse, error) {
+	return client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) (*url.URL, error) {
+		syntax := odata.FilterSyntax{Protocol: protocol, DateTimeLocation: client.DateTimeLocation()}
+		return buildQueryUrl(client.baseUrl, path.Join(entitySet, odata.Count), nil, filterConditions, client.urlSpaceEncoding, syntax)
+	}, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
+		log.DefaultLogger.Debug("Constructed request url", "url", requestUrl.String())
+		return readResponse(client.get(ctx, requestUrl.String(), "text/plain, application/json"))
 	})
 }
 

@@ -76,6 +76,11 @@ property shown as log line, `Log level` the text property used as log level. Wit
 property becomes the log line. `Auto` shows the result as graph and table if it contains only numbers besides the time
 property, otherwise as table.
 
+### Count
+Set the query option `Format` to `Count` to get the number of entities which match the filter conditions and the time
+range, as a single value named `count`. The plugin requests it with `$count`, so the number is right even if the service
+returns only the first page of entities. Use it e.g. in stat panels or alert rules.
+
 ### Annotations
 The data source can also be used for annotation queries. Select at least one property in addition to the time
 property, otherwise Grafana finds no events.

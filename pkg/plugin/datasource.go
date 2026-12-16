@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 	_ "time/tzdata"
@@ -215,6 +216,10 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 	qm.FilterConditions = CompleteFilterConditions(qm.FilterConditions)
 	ignoredFilterConditions := filterConditionCount - len(qm.FilterConditions)
 
+	if qm.Format == formatCount {
+		return count(ctx, clientInstance, query, qm, ignoredFilterConditions)
+	}
+
 	// Prevent empty queries from being executed
 	if qm.TimeProperty == nil && len(qm.Properties) == 0 {
 		return response
@@ -249,11 +254,8 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 	}
 
 	log.DefaultLogger.Debug("request response status", "status", resp.statusCode)
-	if resp.statusCode != http.StatusOK {
-		response.Error = fmt.Errorf("get failed with status code %d", resp.statusCode)
-		if message := odata.ErrorMessage(resp.body); message != "" {
-			response.Error = fmt.Errorf("get failed with status code %d: %s", resp.statusCode, message)
-		}
+	if err := statusError(resp); err != nil {
+		response.Error = err
 		return response
 	}
 	if odata.IsMarkup(resp.body) {
@@ -286,6 +288,44 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 	}
 	response.Frames = append(response.Frames, frame)
 	return response
+}
+
+func count(ctx context.Context, clientInstance ODataClient, query backend.DataQuery, qm queryModel, ignoredFilterConditions int) backend.DataResponse {
+	response := backend.DataResponse{}
+	if qm.EntitySet.Name == "" {
+		return response
+	}
+	resp, err := clientInstance.Count(ctx, qm.EntitySet.Name,
+		append(qm.FilterConditions, TimeRangeToFilter(query.TimeRange, qm.TimeProperty)...))
+	if err != nil {
+		response.Error = err
+		return response
+	}
+	if err := statusError(resp); err != nil {
+		response.Error = err
+		return response
+	}
+	value, err := strconv.ParseInt(strings.TrimSpace(strings.TrimPrefix(string(resp.body), "\ufeff")), 10, 64)
+	if err != nil {
+		response.Error = errors.New("the service did not return a number for $count")
+		return response
+	}
+	frame := data.NewFrame(query.RefID, data.NewField("count", nil, []int64{value}))
+	if ignoredFilterConditions > 0 {
+		frame.AppendNotices(IgnoredFilterConditionsNotice(ignoredFilterConditions))
+	}
+	response.Frames = append(response.Frames, frame)
+	return response
+}
+
+func statusError(resp *queryResponse) error {
+	if resp.statusCode == http.StatusOK {
+		return nil
+	}
+	if message := odata.ErrorMessage(resp.body); message != "" {
+		return fmt.Errorf("get failed with status code %d: %s", resp.statusCode, message)
+	}
+	return fmt.Errorf("get failed with status code %d", resp.statusCode)
 }
 
 type frameColumn struct {

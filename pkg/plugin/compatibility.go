@@ -22,6 +22,8 @@ type compatibility struct {
 
 type urlBuilder func(protocol odata.Protocol) (*url.URL, error)
 
+type requester func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error)
+
 func protocolOfVersion(version string) odata.Protocol {
 	switch strings.ToUpper(version) {
 	case "V2", "V3":
@@ -40,13 +42,13 @@ func (c *compatibility) protocol() odata.Protocol {
 	return odata.Protocol(c.detected.Load())
 }
 
-func (c *compatibility) adapt(ctx context.Context, client *ODataClientImpl, buildUrl urlBuilder) (*queryResponse, error) {
+func (c *compatibility) adapt(ctx context.Context, client *ODataClientImpl, buildUrl urlBuilder, request requester) (*queryResponse, error) {
 	assumed := c.protocol()
 	assumedUrl, err := buildUrl(assumed)
 	if err != nil {
 		return nil, err
 	}
-	response, err := c.request(ctx, client, assumedUrl)
+	response, err := request(ctx, assumedUrl)
 	if err != nil || c.configured != odata.ProtocolUnknown || !revealsProtocol(response.statusCode) {
 		return response, err
 	}
@@ -73,7 +75,7 @@ func (c *compatibility) adapt(ctx context.Context, client *ODataClientImpl, buil
 	if detectedUrl.String() == assumedUrl.String() {
 		return response, nil
 	}
-	return c.request(ctx, client, detectedUrl)
+	return request(ctx, detectedUrl)
 }
 
 func (c *compatibility) request(ctx context.Context, client *ODataClientImpl, requestUrl *url.URL) (*queryResponse, error) {
