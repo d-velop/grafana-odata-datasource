@@ -56,6 +56,30 @@ func TestFilterLiteral_OtherProtocolsKeepTheValue(t *testing.T) {
 	}
 }
 
+func TestFilterLiteral_Apostrophes(t *testing.T) {
+	tables := []struct {
+		name     string
+		value    string
+		expected string
+	}{
+		{"single apostrophe is doubled", "B's Beverages", "'B''s Beverages'"},
+		{"doubled apostrophe is kept", "B''s Beverages", "'B''s Beverages'"},
+		{"even count is kept", "a' or CompanyName eq 'b", "'a' or CompanyName eq 'b'"},
+		{"lone apostrophe is doubled next to a doubled one", "B''s O'Neil", "'B''s O''Neil'"},
+		{"three apostrophes in a row are kept", "a'''b", "'a'''b'"},
+		{"apostrophe at the start", "'s-Hertogenbosch", "'''s-Hertogenbosch'"},
+		{"apostrophe at the end", "Smiths'", "'Smiths'''"},
+		{"value without apostrophes", "Hello", "'Hello'"},
+	}
+	for _, table := range tables {
+		t.Run(table.name, func(t *testing.T) {
+			for _, protocol := range []Protocol{ProtocolUnknown, ProtocolLegacy, ProtocolV4} {
+				require.Equal(t, table.expected, FilterLiteral(table.value, EdmString, FilterSyntax{protocol, time.UTC}))
+			}
+		})
+	}
+}
+
 func TestFilterLiteral_TimeZoneOfDateTime(t *testing.T) {
 	zurich, err := time.LoadLocation("Europe/Zurich")
 	require.NoError(t, err)

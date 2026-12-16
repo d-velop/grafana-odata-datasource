@@ -59,6 +59,21 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
       await expect(panelEditPage.panel.data).toHaveText(['Room 42']);
     });
 
+    test('should query text filter value with apostrophe', async ({ panelEditPage, page }) => {
+      const row = panelEditPage.getQueryEditorRow('A');
+      await choose(page, panelEditPage, 'Entity set', 'Rooms');
+      await row.getByRole('button', { name: '+ Select' }).click();
+      await choose(page, panelEditPage, 'Select property', 'name');
+      await row.getByRole('button', { name: '+ Filter condition' }).click();
+      await choose(page, panelEditPage, 'Filter property', 'name');
+      await choose(page, panelEditPage, 'Filter operator', 'eq');
+      const response = queryResponseContaining(page, "Room 1's");
+      await row.getByRole('textbox', { name: 'Filter value' }).fill("Room 1's");
+      await row.getByRole('textbox', { name: 'Filter value' }).blur();
+
+      await expect(response).toBeOK();
+    });
+
     test('should warn about ignored incomplete filter condition', async ({ panelEditPage, page }) => {
       const row = panelEditPage.getQueryEditorRow('A');
       await choose(page, panelEditPage, 'Entity set', 'Rooms');

@@ -36,6 +36,9 @@
 - Forward the cookies listed in `Allowed cookies` to the OData service also without `Forward OAuth Identity`
 - Keep template variables in filter values after the panel menu was opened, so that changing a variable queries its new value and saving the dashboard keeps the variable
 - Show the query editor when the data source is selected for annotations
+- Escape apostrophes in text filter values. A value like `B's Beverages` caused an error before, values with doubled
+  apostrophes like `B''s Beverages` keep working. Values of dashboard variables are always escaped, so variable values
+  which already contain doubled apostrophes find nothing anymore. Insert them with `${variable:raw}` instead
 
 ## [1.2.1] 2026-03-04
 
