@@ -10,12 +10,12 @@ export class ODataSource extends DataSourceWithBackend<ODataQuery, ODataOptions>
   applyTemplateVariables(query: ODataQuery, scopedVars: ScopedVars) {
     const templateSrv = getTemplateSrv();
 
-    query.filterConditions?.forEach((filterCondition) => {
-      filterCondition.value = templateSrv.replace(filterCondition.value, scopedVars);
-    });
-
     return {
       ...query,
+      filterConditions: query.filterConditions?.map((filterCondition) => ({
+        ...filterCondition,
+        value: templateSrv.replace(filterCondition.value, scopedVars),
+      })),
     };
   }
 }

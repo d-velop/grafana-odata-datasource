@@ -29,6 +29,7 @@
 - Support numbers which are returned as strings, e.g. `Edm.Int64` and `Edm.Decimal`
 - Skip incomplete properties and filter conditions instead of sending invalid queries
 - Forward the cookies listed in `Allowed cookies` to the OData service also without `Forward OAuth Identity`
+- Keep template variables in filter values after the panel menu was opened, so that changing a variable queries its new value and saving the dashboard keeps the variable
 
 ## [1.2.1] 2026-03-04
 

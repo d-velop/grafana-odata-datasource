@@ -35,6 +35,14 @@ describe('applyTemplateVariables', () => {
     });
   });
 
+  it('leaves the original query unchanged', () => {
+    const query = aQuery();
+
+    dataSource.applyTemplateVariables(query, { room: { text: 'Room 42', value: 'Room 42' } });
+
+    expect(query).toEqual(aQuery());
+  });
+
   it('accepts queries without filter conditions', () => {
     const { filterConditions, ...queryWithoutFilter } = aQuery();
 
