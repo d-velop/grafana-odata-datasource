@@ -65,9 +65,14 @@
             "selected": false,
             "text": "Room 2",
             "value": "Room 2"
+          },
+          {
+            "selected": false,
+            "text": "Rock 'n' Roll",
+            "value": "Rock 'n' Roll"
           }
         ],
-        "query": "Room 1,Room 2",
+        "query": "Room 1,Room 2,Rock 'n' Roll",
         "type": "custom"
       }
     ]

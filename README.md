@@ -64,6 +64,12 @@ stores local times in such properties, select its time zone in the data source s
 setting applies to the displayed values and to the time range of the dashboard. Filter values which are entered without
 a time zone are sent unchanged.
 
+### Apostrophes in text filters
+OData requires apostrophes in text values to be doubled. The plugin does this for filter values of text properties,
+e.g. `B's Beverages` becomes `B''s Beverages`. Values with an even number of apostrophes are sent unchanged, so values
+with doubled apostrophes keep working. Values of dashboard variables are always doubled. Insert a variable with
+`${variable:raw}` if its values already contain doubled apostrophes.
+
 ### Logs
 Set the query option `Format` to `Logs` to show the result as log lines in Explore. `Log line` selects the text
 property shown as log line, `Log level` the text property used as log level. Without a selection the first text
