@@ -247,6 +247,14 @@ func TestIntegration_QueryWithFilter(t *testing.T) {
 					assert.Greater(t, unfilteredTotal, len(entries),
 						"unfiltered total (%d) must exceed filtered result count (%d)",
 						unfilteredTotal, len(entries))
+
+					countResp, err := newIntegrationClient(autoDetected).Count(context.Background(), tc.entitySet, conds)
+					require.NoError(t, err)
+					require.Equal(t, http.StatusOK, countResp.statusCode, "server rejected $count of the auto mode")
+					count, err := strconv.Atoi(strings.Trim(string(countResp.body), "\ufeff\r\n\t "))
+					require.NoError(t, err)
+					assert.GreaterOrEqual(t, count, len(entries), "count must include all returned entries")
+					assert.Less(t, count, unfilteredTotal, "count must apply the filter")
 				})
 			}
 		})

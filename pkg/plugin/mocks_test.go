@@ -49,6 +49,10 @@ func (client *clientMock) Get(_ context.Context, _ string, _ []property, _ []fil
 	return &queryResponse{statusCode: client.statusCode, body: client.body}, client.err
 }
 
+func (client *clientMock) Count(_ context.Context, _ string, _ []filterCondition) (*queryResponse, error) {
+	return &queryResponse{statusCode: client.statusCode, body: client.body}, client.err
+}
+
 func (im *managerMock) Get(ctx context.Context, pluginContext backend.PluginContext) (instancemgmt.Instance, error) {
 	args := im.Called(ctx, pluginContext)
 	return args.Get(0), args.Error(1)

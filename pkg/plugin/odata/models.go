@@ -23,6 +23,7 @@ const (
 	Filter   = "$filter"
 	Select   = "$select"
 	Format   = "$format"
+	Count    = "$count"
 )
 
 // Response represents different response formats from OData V2 to V4 and different implementations. It is used to

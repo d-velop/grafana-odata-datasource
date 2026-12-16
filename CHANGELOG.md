@@ -19,6 +19,8 @@
 - New query option `Format`. `Logs` shows the result as log lines in Explore, the properties for the log line and the
   log level can be selected
 - Explore shows results with only numbers besides the time property as graph and table instead of only as table
+- New value `Count` of the query option `Format`. It returns the number of entities matching the filter conditions and
+  the time range, also if the service returns only the first page of entities, e.g. for stat panels and alert rules
 
 ### Breaking Changes
 - Requires Grafana 12.4 or later, the oldest version that still receives security fixes from Grafana Labs

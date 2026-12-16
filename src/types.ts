@@ -14,6 +14,7 @@ export interface ODataQuery extends DataQuery {
 export enum QueryFormat {
   Auto = 'Auto',
   Logs = 'Logs',
+  Count = 'Count',
 }
 
 export const FilterOperators: string[] = ['eq', 'ne', 'gt', 'ge', 'lt', 'le'];

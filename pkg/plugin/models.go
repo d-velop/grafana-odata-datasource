@@ -2,6 +2,8 @@ package plugin
 
 const formatLogs = "Logs"
 
+const formatCount = "Count"
+
 const logLevelFieldName = "level"
 
 type queryModel struct {
