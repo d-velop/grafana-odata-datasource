@@ -3,6 +3,8 @@ import { DataSourceWithBackend, getTemplateSrv } from '@grafana/runtime';
 import { ODataOptions, ODataQuery } from './types';
 
 export class ODataSource extends DataSourceWithBackend<ODataQuery, ODataOptions> {
+  annotations = {};
+
   constructor(instanceSettings: DataSourceInstanceSettings<ODataOptions>) {
     super(instanceSettings);
   }
