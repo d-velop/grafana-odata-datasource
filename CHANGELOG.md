@@ -16,6 +16,9 @@
 - Show the error message of the OData service if a query fails
 - [#1](https://github.com/d-velop/grafana-odata-datasource/issues/1): Request access tokens with OAuth2 client
   credentials, e.g. from Azure AD or Keycloak
+- New query option `Format`. `Logs` shows the result as log lines in Explore, the properties for the log line and the
+  log level can be selected
+- Explore shows results with only numbers besides the time property as graph and table instead of only as table
 
 ### Breaking Changes
 - Requires Grafana 12.4 or later, the oldest version that still receives security fixes from Grafana Labs

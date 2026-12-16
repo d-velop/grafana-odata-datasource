@@ -6,6 +6,14 @@ export interface ODataQuery extends DataQuery {
   timeProperty?: Property | null;
   properties?: Property[];
   filterConditions?: FilterCondition[];
+  format?: QueryFormat;
+  logLineProperty?: Property | null;
+  logLevelProperty?: Property | null;
+}
+
+export enum QueryFormat {
+  Auto = 'Auto',
+  Logs = 'Logs',
 }
 
 export const FilterOperators: string[] = ['eq', 'ne', 'gt', 'ge', 'lt', 'le'];

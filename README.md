@@ -64,6 +64,12 @@ stores local times in such properties, select its time zone in the data source s
 setting applies to the displayed values and to the time range of the dashboard. Filter values which are entered without
 a time zone are sent unchanged.
 
+### Logs
+Set the query option `Format` to `Logs` to show the result as log lines in Explore. `Log line` selects the text
+property shown as log line, `Log level` the text property used as log level. Without a selection the first text
+property becomes the log line. `Auto` shows the result as graph and table if it contains only numbers besides the time
+property, otherwise as table.
+
 ### Annotations
 The data source can also be used for annotation queries. Select at least one property in addition to the time
 property, otherwise Grafana finds no events.

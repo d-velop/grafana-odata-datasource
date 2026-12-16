@@ -81,7 +81,6 @@ func aDataFrame(frameName string, builders ...func(*data.Frame)) *data.Frame {
 		Name: frameName,
 		Meta: &data.FrameMeta{},
 	}
-	frame.Meta.PreferredVisualization = data.VisTypeTable
 
 	for _, build := range builders {
 		build(frame)
@@ -188,6 +187,12 @@ func withTimeField(name string, withLabels bool) func(n *data.Frame) {
 func withNotice(notice data.Notice) func(n *data.Frame) {
 	return func(frame *data.Frame) {
 		frame.AppendNotices(notice)
+	}
+}
+
+func withPreferredVisualization(visType data.VisType) func(n *data.Frame) {
+	return func(frame *data.Frame) {
+		frame.Meta.PreferredVisualization = visType
 	}
 }
 
@@ -499,6 +504,20 @@ func withQueryModel(builders ...func(*queryModel)) func(n *backend.DataQuery) {
 	}
 }
 
+func withLogsFormat(logLine func(*property), logLevel func(*property)) func(n *queryModel) {
+	return func(model *queryModel) {
+		model.Format = formatLogs
+		if logLine != nil {
+			p := aProperty(logLine)
+			model.LogLineProperty = &p
+		}
+		if logLevel != nil {
+			p := aProperty(logLevel)
+			model.LogLevelProperty = &p
+		}
+	}
+}
+
 func withTimeProperty(name string) func(n *queryModel) {
 	return func(model *queryModel) {
 		model.TimeProperty = &property{
@@ -538,6 +557,14 @@ func booleanProp(p *property) {
 }
 func stringProp(p *property) {
 	p.Name = "string"
+	p.Type = odata.EdmString
+}
+func messageProp(p *property) {
+	p.Name = "message"
+	p.Type = odata.EdmString
+}
+func severityProp(p *property) {
+	p.Name = "severity"
 	p.Type = odata.EdmString
 }
 func timeProp(p *property) {

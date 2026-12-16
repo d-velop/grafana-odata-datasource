@@ -1,8 +1,8 @@
 import React, { PureComponent } from 'react';
-import { Alert, Button, InlineFormLabel, LegacyForms, Input } from '@grafana/ui';
+import { Alert, Button, InlineFormLabel, LegacyForms, Input, RadioButtonGroup } from '@grafana/ui';
 import { QueryEditorProps, SelectableValue } from '@grafana/data';
 import { ODataSource } from '../DataSource';
-import { EntitySet, Metadata, ODataOptions, ODataQuery, Property, FilterOperators } from '../types';
+import { EntitySet, Metadata, ODataOptions, ODataQuery, Property, FilterOperators, QueryFormat } from '../types';
 
 const { Select } = LegacyForms;
 
@@ -12,6 +12,7 @@ interface State {
   metadata: Metadata | undefined;
   entitySets: Array<SelectableValue<EntitySet>>;
   timeProperties: Array<SelectableValue<Property>>;
+  textProperties: Array<SelectableValue<Property>>;
   allProperties: Array<SelectableValue<Property>>;
   filterOperators: Array<SelectableValue<string>>;
   metadataError: string | undefined;
@@ -20,7 +21,13 @@ interface State {
 enum PropertyKind {
   Time = 1,
   All = 2,
+  Text = 3,
 }
+
+const formatOptions: Array<SelectableValue<QueryFormat>> = [
+  { label: 'Auto', value: QueryFormat.Auto },
+  { label: 'Logs', value: QueryFormat.Logs },
+];
 
 export class QueryEditor extends PureComponent<Props, State> {
   dataSource: ODataSource;
@@ -33,6 +40,7 @@ export class QueryEditor extends PureComponent<Props, State> {
       metadata: undefined,
       entitySets: [],
       timeProperties: [],
+      textProperties: [],
       allProperties: [],
       filterOperators: [],
       metadataError: undefined,
@@ -53,6 +61,7 @@ export class QueryEditor extends PureComponent<Props, State> {
           value: entitySet,
         })),
         timeProperties: this.mapProperties(metadata, entityType, PropertyKind.Time),
+        textProperties: this.mapProperties(metadata, entityType, PropertyKind.Text),
         allProperties: this.mapProperties(metadata, entityType, PropertyKind.All),
       });
     }).catch((err: Error) => {
@@ -78,11 +87,12 @@ export class QueryEditor extends PureComponent<Props, State> {
     if (!metadata || !entityType || !metadata.entityTypes[entityType]) {
       return [];
     }
-    return (propertyKind === PropertyKind.Time ? [{ label: '(None)', value: undefined as Property | undefined }] : [])
+    return (propertyKind === PropertyKind.All ? [] : [{ label: '(None)', value: undefined as Property | undefined }])
       .concat(metadata.entityTypes[entityType].properties
         .filter(property =>
           propertyKind === PropertyKind.All ||
-          (propertyKind === PropertyKind.Time && (property.type === 'Edm.DateTimeOffset' || property.type === 'Edm.DateTime' || property.type === 'Edm.Date'))
+          (propertyKind === PropertyKind.Time && (property.type === 'Edm.DateTimeOffset' || property.type === 'Edm.DateTime' || property.type === 'Edm.Date')) ||
+          (propertyKind === PropertyKind.Text && property.type === 'Edm.String')
         )
         .map(property => ({
           label: property.name,
@@ -103,10 +113,18 @@ export class QueryEditor extends PureComponent<Props, State> {
     const { query } = this.props;
     const { metadata } = this.state;
     const entitySet = option.value;
-    const updatedQuery: ODataQuery = { ...query, entitySet, timeProperty: null, properties: [] };
+    const updatedQuery: ODataQuery = {
+      ...query,
+      entitySet,
+      timeProperty: null,
+      properties: [],
+      logLineProperty: null,
+      logLevelProperty: null,
+    };
     this.setState(
       {
         timeProperties: this.mapProperties(metadata, entitySet?.entityType, PropertyKind.Time),
+        textProperties: this.mapProperties(metadata, entitySet?.entityType, PropertyKind.Text),
         allProperties: this.mapProperties(metadata, entitySet?.entityType, PropertyKind.All),
       },
       () => this.update(updatedQuery)
@@ -118,6 +136,27 @@ export class QueryEditor extends PureComponent<Props, State> {
       return;
     }
     this.update({ ...this.props.query, timeProperty: option.value });
+  };
+
+  onFormatChange = (format: QueryFormat) => {
+    if ((this.props.query.format ?? QueryFormat.Auto) === format) {
+      return;
+    }
+    this.update({ ...this.props.query, format });
+  };
+
+  onLogLinePropertyChange = (option: SelectableValue<Property>) => {
+    if (this.props.query.logLineProperty === option.value) {
+      return;
+    }
+    this.update({ ...this.props.query, logLineProperty: option.value });
+  };
+
+  onLogLevelPropertyChange = (option: SelectableValue<Property>) => {
+    if (this.props.query.logLevelProperty === option.value) {
+      return;
+    }
+    this.update({ ...this.props.query, logLevelProperty: option.value });
   };
 
   onPropertyChange = (option: SelectableValue<Property>, index: number) => {
@@ -189,7 +228,8 @@ export class QueryEditor extends PureComponent<Props, State> {
   };
 
   render() {
-    const { entitySets, timeProperties, allProperties, filterOperators, metadataError } = this.state;
+    const { entitySets, timeProperties, textProperties, allProperties, filterOperators, metadataError } = this.state;
+    const format = this.props.query.format ?? QueryFormat.Auto;
     if (metadataError) {
       return <Alert title="Failed to load metadata" severity="error">{metadataError}</Alert>;
     }
@@ -295,6 +335,45 @@ export class QueryEditor extends PureComponent<Props, State> {
           <Button variant={'secondary'} onClick={this.addFilterCondition}>
             + Filter condition
           </Button>
+        </div>
+        <div className="gf-form-inline">
+          <div className="gf-form">
+            <InlineFormLabel width={8} tooltip="Logs shows the result as log lines in Explore">
+              Format
+            </InlineFormLabel>
+            <RadioButtonGroup
+              aria-label="Format"
+              options={formatOptions}
+              value={format}
+              onChange={this.onFormatChange}
+            />
+            {format === QueryFormat.Logs && (
+              <>
+                <InlineFormLabel width={8} tooltip="Property shown as log line">
+                  Log line
+                </InlineFormLabel>
+                <Select
+                  value={textProperties.find((o) => o.value?.name === this.props.query.logLineProperty?.name)}
+                  isClearable={true}
+                  placeholder="(Property)"
+                  aria-label="Log line"
+                  onChange={this.onLogLinePropertyChange}
+                  options={textProperties}
+                />
+                <InlineFormLabel width={8} tooltip="Property used as log level">
+                  Log level
+                </InlineFormLabel>
+                <Select
+                  value={textProperties.find((o) => o.value?.name === this.props.query.logLevelProperty?.name)}
+                  isClearable={true}
+                  placeholder="(Property)"
+                  aria-label="Log level"
+                  onChange={this.onLogLevelPropertyChange}
+                  options={textProperties}
+                />
+              </>
+            )}
+          </div>
         </div>
       </div>
     );

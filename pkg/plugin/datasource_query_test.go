@@ -223,6 +223,73 @@ func TestQuery(t *testing.T) {
 			)),
 		},
 		{
+			name: "success logs with log line and log level",
+			query: aDataQuery("defaultTestFrame", withQueryModel(withTimeProperty("time"),
+				withLogsFormat(messageProp, severityProp),
+				withProperties(int32Prop, messageProp))),
+			mockODataResponse: anOdataResponse(
+				withEntity(
+					withProp("time", "2022-01-02T00:00:00Z"),
+					withProp("message", "Started"),
+					withProp("severity", "info"),
+					withProp("int32", 5.0)),
+			),
+			expected: aDataResponse(withBaseFrame("defaultTestFrame",
+				withPreferredVisualization(data.VisTypeLogs),
+				withTimeField("time", true),
+				withField("message", []*string{}),
+				withField("level", []*string{}),
+				withField("int32", []*int32{}),
+				withRow(
+					withRowValue(time.Date(2022, 1, 2, 0, 0, 0, 0, time.UTC)),
+					withRowValue("Started"),
+					withRowValue("info"),
+					withRowValue(int32(5)),
+				),
+			)),
+		},
+		{
+			name: "success logs without log properties",
+			query: aDataQuery("defaultTestFrame", withQueryModel(withTimeProperty("time"),
+				withLogsFormat(nil, nil),
+				withProperties(stringProp))),
+			mockODataResponse: anOdataResponse(
+				withEntity(
+					withProp("time", "2022-01-02T00:00:00Z"),
+					withProp("string", "Hello")),
+			),
+			expected: aDataResponse(withBaseFrame("defaultTestFrame",
+				withPreferredVisualization(data.VisTypeLogs),
+				withTimeField("time", true),
+				withField("string", []*string{}),
+				withRow(
+					withRowValue(time.Date(2022, 1, 2, 0, 0, 0, 0, time.UTC)),
+					withRowValue("Hello"),
+				),
+			)),
+		},
+		{
+			name: "success auto ignores log properties",
+			query: aDataQuery("defaultTestFrame", withQueryModel(withTimeProperty("time"),
+				withLogsFormat(messageProp, severityProp),
+				func(model *queryModel) { model.Format = "Auto" },
+				withProperties(int32Prop))),
+			mockODataResponse: anOdataResponse(
+				withEntity(
+					withProp("time", "2022-01-02T00:00:00Z"),
+					withProp("message", "Started"),
+					withProp("int32", 5.0)),
+			),
+			expected: aDataResponse(withBaseFrame("defaultTestFrame",
+				withTimeField("time", true),
+				withField("int32", []*int32{}),
+				withRow(
+					withRowValue(time.Date(2022, 1, 2, 0, 0, 0, 0, time.UTC)),
+					withRowValue(int32(5)),
+				),
+			)),
+		},
+		{
 			name: "failure",
 			query: aDataQuery("one", withQueryModel(withTimeProperty("time"),
 				withFilterConditions(int32Eq5, withFilterCondition(stringProp, "eq", "Hello")),
@@ -252,6 +319,50 @@ func TestQuery(t *testing.T) {
 
 			// Assert
 			assert.Equal(t, table.expected, resp)
+		})
+	}
+}
+
+func TestSelectedProperties(t *testing.T) {
+	tables := []struct {
+		name     string
+		model    *queryModel
+		expected []string
+	}{
+		{
+			name:     "time property after properties",
+			model:    aQueryModel(withTimeProperty("time"), withProperties(int32Prop, stringProp)),
+			expected: []string{"int32", "string", "time"},
+		},
+		{
+			name:     "log properties after time property",
+			model:    aQueryModel(withTimeProperty("time"), withLogsFormat(messageProp, severityProp), withProperties(int32Prop)),
+			expected: []string{"int32", "time", "message", "severity"},
+		},
+		{
+			name:     "log property selected once",
+			model:    aQueryModel(withTimeProperty("time"), withLogsFormat(messageProp, nil), withProperties(messageProp)),
+			expected: []string{"message", "time"},
+		},
+		{
+			name: "log properties ignored without logs format",
+			model: aQueryModel(withTimeProperty("time"), withLogsFormat(messageProp, severityProp),
+				func(model *queryModel) { model.Format = "" }, withProperties(int32Prop)),
+			expected: []string{"int32", "time"},
+		},
+	}
+
+	for _, table := range tables {
+		t.Run(table.name, func(t *testing.T) {
+			// Act
+			props := selectedProperties(*table.model)
+
+			// Assert
+			names := make([]string, len(props))
+			for i, prop := range props {
+				names[i] = prop.Name
+			}
+			assert.Equal(t, table.expected, names)
 		})
 	}
 }
