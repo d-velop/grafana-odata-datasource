@@ -47,3 +47,9 @@ func TestDetectProtocol(t *testing.T) {
 		})
 	}
 }
+
+func TestProtocolString(t *testing.T) {
+	require.Equal(t, "unknown", ProtocolUnknown.String())
+	require.Equal(t, "V2/V3", ProtocolLegacy.String())
+	require.Equal(t, "V4", ProtocolV4.String())
+}
