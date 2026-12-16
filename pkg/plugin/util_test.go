@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/data"
 	"github.com/stretchr/testify/assert"
@@ -26,6 +27,18 @@ func TestTimeRangeToFilter(t *testing.T) {
 			expected: someFilterConditions(
 				withFilterCondition(timeProp, "ge", aOneDayTimeRange().From.Format(time.RFC3339)),
 				withFilterCondition(timeProp, "le", aOneDayTimeRange().To.Format(time.RFC3339)),
+			),
+		},
+		{
+			name:         "Time property without time of day",
+			timeProperty: &property{Name: "day", Type: odata.EdmDate},
+			timeRange: backend.TimeRange{
+				From: time.Date(2022, 4, 21, 23, 30, 0, 0, time.FixedZone("", -2*60*60)),
+				To:   time.Date(2022, 4, 23, 12, 30, 0, 0, time.UTC),
+			},
+			expected: someFilterConditions(
+				withFilterCondition(withPropertyOfType("day", odata.EdmDate), "ge", "2022-04-22"),
+				withFilterCondition(withPropertyOfType("day", odata.EdmDate), "le", "2022-04-23"),
 			),
 		},
 		{

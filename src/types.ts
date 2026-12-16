@@ -12,6 +12,8 @@ export const FilterOperators: string[] = ['eq', 'ne', 'gt', 'ge', 'lt', 'le'];
 
 export interface ODataOptions extends DataSourceJsonData {
   urlSpaceEncoding: string;
+  odataVersion?: ODataVersion;
+  dateTimeTimezone?: string;
   oauth2ClientCredentials?: boolean;
   oauth2TokenUrl?: string;
   oauth2ClientId?: string;
@@ -25,6 +27,13 @@ export interface ODataSecureJsonData {
 export enum URLSpaceEncoding {
   Plus = '+',
   Percent = '%20',
+}
+
+export enum ODataVersion {
+  Auto = 'Auto',
+  V2 = 'V2',
+  V3 = 'V3',
+  V4 = 'V4',
 }
 
 export interface Metadata {

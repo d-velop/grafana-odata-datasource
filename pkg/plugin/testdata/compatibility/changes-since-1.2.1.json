@@ -1,0 +1,257 @@
+{
+  "V3 with filter of a typed number": {
+    "reason": "Filters use the syntax of V2 and V3 if the service does not support V4",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24filter=value+eq+0.15&%24select=number | Accept: application/json",
+        "GET /odata/Things?%24filter=value+eq+0.15f&%24select=number | Accept: application/json",
+        "GET /odata/Things?%24filter=value+eq+0.15f&%24select=number | Accept: application/json"
+      ],
+      "fields": [
+        {
+          "name": "number",
+          "type": "[]*float64",
+          "values": [
+            "1.5"
+          ]
+        }
+      ]
+    }
+  },
+  "V3 with values of Edm.DateTime": {
+    "reason": "Edm.DateTime is returned as time instead of text",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24select=date | Accept: application/json",
+        "GET /odata/Things?%24select=date | Accept: application/json"
+      ],
+      "fields": [
+        {
+          "name": "date",
+          "type": "[]*time.Time",
+          "values": [
+            "2022-04-21T12:30:50Z",
+            "null"
+          ]
+        }
+      ]
+    }
+  },
+  "query with incomplete filter": {
+    "reason": "Incomplete filter conditions are skipped instead of sending an invalid query",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24select=number | Accept: application/json",
+        "GET /odata/Things?%24select=number | Accept: application/json"
+      ],
+      "notices": [
+        "1 filter condition was ignored because it is incomplete."
+      ],
+      "fields": [
+        {
+          "name": "number",
+          "type": "[]*float64",
+          "values": [
+            "1.5",
+            "null",
+            "2"
+          ]
+        }
+      ]
+    }
+  },
+  "response which is HTML": {
+    "reason": "JSON is requested explicitly and the error message is understandable",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json",
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime&%24format=json | Accept: application/json",
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json",
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime&%24format=json | Accept: application/json"
+      ],
+      "error": "the service returned XML or HTML, but only JSON is supported"
+    }
+  },
+  "response with a single entity": {
+    "reason": "A notice explains why there is no data",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json",
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json"
+      ],
+      "notices": [
+        "The response does not contain a list of OData entities."
+      ],
+      "fields": [
+        {
+          "name": "time",
+          "type": "[]*time.Time",
+          "labels": {
+            "time": "time"
+          },
+          "values": []
+        },
+        {
+          "name": "number",
+          "type": "[]*float64",
+          "values": []
+        },
+        {
+          "name": "text",
+          "type": "[]*string",
+          "values": []
+        }
+      ]
+    }
+  },
+  "response with status 400": {
+    "reason": "The error message of the service is shown",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json",
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json"
+      ],
+      "error": "get failed with status code 400: Invalid filter"
+    }
+  },
+  "values of Edm.Date": {
+    "reason": "Edm.Date is supported",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24select=value | Accept: application/json",
+        "GET /odata/Things?%24select=value | Accept: application/json"
+      ],
+      "fields": [
+        {
+          "name": "value",
+          "type": "[]*time.Time",
+          "values": [
+            "2022-04-21T00:00:00Z",
+            "1960-05-05T00:00:00Z",
+            "null",
+            "null"
+          ]
+        }
+      ]
+    }
+  },
+  "values of Edm.DateTimeOffset": {
+    "reason": "Times which cannot be transferred to Grafana are empty, release 1.2.1 showed a wrong date",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24select=value | Accept: application/json",
+        "GET /odata/Things?%24select=value | Accept: application/json"
+      ],
+      "fields": [
+        {
+          "name": "value",
+          "type": "[]*time.Time",
+          "values": [
+            "2022-04-21T12:30:50Z",
+            "2022-04-21T10:30:50.1234567Z",
+            "1960-05-05T00:00:00Z",
+            "null",
+            "null",
+            "null",
+            "null"
+          ]
+        }
+      ]
+    }
+  },
+  "values of Edm.Decimal as text": {
+    "reason": "Numbers which are returned as text no longer cause a panic",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24select=value | Accept: application/json",
+        "GET /odata/Things?%24select=value | Accept: application/json"
+      ],
+      "fields": [
+        {
+          "name": "value",
+          "type": "[]*float64",
+          "values": [
+            "12.5"
+          ]
+        }
+      ]
+    }
+  },
+  "values of Edm.Double as text": {
+    "reason": "Numbers which are returned as text no longer cause a panic",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24select=value | Accept: application/json",
+        "GET /odata/Things?%24select=value | Accept: application/json"
+      ],
+      "fields": [
+        {
+          "name": "value",
+          "type": "[]*float64",
+          "values": [
+            "+Inf"
+          ]
+        }
+      ]
+    }
+  },
+  "values of Edm.Int64 as text": {
+    "reason": "Numbers which are returned as text no longer cause a panic",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24select=value | Accept: application/json",
+        "GET /odata/Things?%24select=value | Accept: application/json"
+      ],
+      "fields": [
+        {
+          "name": "value",
+          "type": "[]*int64",
+          "values": [
+            "1650544250000"
+          ]
+        }
+      ]
+    }
+  },
+  "configuration with timeout and cookies": {
+    "reason": "Allowed cookies forward the headers Grafana passes to the plugin, release 1.2.1 forwarded them only with Forward OAuth Identity",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json | Authorization: Bearer forwarded",
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json | Authorization: Bearer forwarded"
+      ],
+      "fields": [
+        {
+          "name": "time",
+          "type": "[]*time.Time",
+          "labels": {
+            "time": "time"
+          },
+          "values": [
+            "2022-04-21T12:30:50Z",
+            "2022-04-21T11:30:50.123Z",
+            "null"
+          ]
+        },
+        {
+          "name": "number",
+          "type": "[]*float64",
+          "values": [
+            "1.5",
+            "null",
+            "2"
+          ]
+        },
+        {
+          "name": "text",
+          "type": "[]*string",
+          "values": [
+            "a",
+            "b",
+            "null"
+          ]
+        }
+      ]
+    }
+  }
+}

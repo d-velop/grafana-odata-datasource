@@ -85,6 +85,85 @@ Run all backend test by executing the following command:
 mage test
 ```
 
+Run all frontend unit tests by executing the following command:
+
+```bash
+pnpm run test:ci
+```
+
+### Compatibility with Previous Releases
+
+Existing dashboards and data sources have to work without any changes after an update of the plugin. The test
+`pkg/plugin/release_compatibility_test.go` replays stored queries and settings and compares the requests and results
+with those of release 1.2.1. The files are located in `pkg/plugin/testdata/compatibility`:
+
+| File                       | Description                                                                       |
+|----------------------------|-----------------------------------------------------------------------------------|
+| `cases.json`               | Stored queries and settings as raw JSON together with the response of the service |
+| `release-1.2.1.json`       | Requests and results recorded with release 1.2.1, must not be changed             |
+| `changes-since-1.2.1.json` | Intended differences to release 1.2.1 with their reason and the new result        |
+
+A failing test means that existing installations would behave differently. If this is intended, add the difference to
+`changes-since-1.2.1.json` and describe it in the [CHANGELOG](CHANGELOG.md).
+
+New cases have to be recorded with the code of the release. Copy the test and `cases.json` to a checkout of the tag and
+execute the following command there:
+
+```bash
+RECORD_COMPATIBILITY=/tmp/release-1.2.1.json go test -run TestCompatibilityWithRelease121 ./pkg/plugin/
+```
+
+The end-to-end test `tests/releaseCompatibility.spec.ts` uses the dashboard and the data sources of release 1.2.1. They
+are stored as `release_1_2_1_*` in the folder [`provisioning`](provisioning) and must not be changed either.
+
+### Integration Tests
+
+Integration tests run against real OData endpoints to verify that filter expressions, metadata parsing, and response
+handling work correctly across OData versions (V2, V3, V4). See [COMPATIBILITY.md](COMPATIBILITY.md) for the differences
+between the versions and the peculiarities of the services.
+
+| File                                    | Description                                                                               |
+|-----------------------------------------|-------------------------------------------------------------------------------------------|
+| `pkg/plugin/integration_test.go`        | Shared infrastructure: types, helpers, test runner                                        |
+| `pkg/plugin/integration_public_test.go` | Public internet services (Northwind, OData.svc, Swiss Parliament, Dutch Parliament, USGS) |
+| `pkg/plugin/integration_local_test.go`  | Local test server (V4 and V2 via OData V2 adapter)                                        |
+
+Each filter runs with the version of the service set explicitly and with `Auto`. The expected results depend on the data
+of the public services, so a failing test can also be caused by changed data.
+
+The V2 endpoint of the local test server also accepts filters in V4 syntax. Use the tests with strict mock services in
+`pkg/plugin/compatibility_test.go` to verify the filter syntax.
+
+#### Run all integration tests
+
+Requires network access for the public services.
+
+```bash
+mage testIntegration
+```
+
+Or directly via `go test`:
+
+```bash
+go test -tags integration -v -timeout 120s -run TestIntegration ./pkg/plugin/...
+```
+
+#### Run only local tests
+
+Local tests exercise the test server running at `localhost:4004`. Start it first:
+
+```bash
+cd test-server && pnpm start
+```
+
+Then run only the local integration tests:
+
+```bash
+go test -tags integration -v -timeout 60s -run "TestIntegration/Local" ./pkg/plugin/...
+```
+
+If the server is not running, the local tests are skipped automatically with a hint on how to start it.
+
 ### Coverage
 
 To evaluate the backend test coverage execute the following command:

@@ -71,11 +71,9 @@ func getServiceRoot(t *testing.T, settings backend.DataSourceInstanceSettings, t
 	require.NoError(t, err)
 	client := dsi.(*ODataSourceInstance).client
 	for i := 0; i < times; i++ {
-		resp, err := client.GetServiceRoot(context.TODO())
-		if err != nil {
+		if _, err := client.GetServiceRoot(context.TODO()); err != nil {
 			return err
 		}
-		_ = resp.Body.Close()
 	}
 	return nil
 }

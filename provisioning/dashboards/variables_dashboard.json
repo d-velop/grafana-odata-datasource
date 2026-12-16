@@ -1,0 +1,82 @@
+{
+  "editable": true,
+  "panels": [
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "entitySet": {
+            "entityType": "TestService.Rooms",
+            "name": "Rooms"
+          },
+          "filterConditions": [
+            {
+              "operator": "eq",
+              "property": {
+                "name": "name",
+                "type": "Edm.String"
+              },
+              "value": "$room"
+            }
+          ],
+          "properties": [
+            {
+              "name": "name",
+              "type": "Edm.String"
+            }
+          ],
+          "refId": "A"
+        }
+      ],
+      "title": "Selected room",
+      "type": "table"
+    }
+  ],
+  "schemaVersion": 38,
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "Room 1",
+          "value": "Room 1"
+        },
+        "name": "room",
+        "options": [
+          {
+            "selected": true,
+            "text": "Room 1",
+            "value": "Room 1"
+          },
+          {
+            "selected": false,
+            "text": "Room 2",
+            "value": "Room 2"
+          }
+        ],
+        "query": "Room 1,Room 2",
+        "type": "custom"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-12h",
+    "to": "now"
+  },
+  "title": "OData-Variables",
+  "uid": "odata-variables",
+  "version": 1
+}
