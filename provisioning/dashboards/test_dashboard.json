@@ -18,6 +18,46 @@
           "type": "dashboard"
         },
         "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "dvelop-odata-datasource",
+          "uid": "PD461F79B494E0A01"
+        },
+        "enable": true,
+        "iconColor": "red",
+        "name": "Quality code 2",
+        "target": {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "filterConditions": [
+            {
+              "property": {
+                "name": "qualityCode",
+                "type": "Edm.Int16"
+              },
+              "operator": "eq",
+              "value": "2"
+            }
+          ],
+          "properties": [
+            {
+              "name": "id",
+              "type": "Edm.Guid"
+            }
+          ],
+          "refId": "Anno",
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          }
+        }
       }
     ]
   },
@@ -638,6 +678,956 @@
       ],
       "title": "Temperatures graph (V2)",
       "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "id": 11,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "properties": [],
+          "format": "Logs",
+          "logLineProperty": {
+            "name": "unit",
+            "type": "Edm.String"
+          }
+        }
+      ],
+      "title": "Temperatures logs",
+      "type": "logs"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A03"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "id": 12,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A03"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "properties": [],
+          "format": "Logs",
+          "logLineProperty": {
+            "name": "unit",
+            "type": "Edm.String"
+          }
+        }
+      ],
+      "title": "Temperatures logs (V2)",
+      "type": "logs"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "id": 13,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "format": "Count"
+        }
+      ],
+      "title": "Temperatures count",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A03"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A03"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "format": "Count"
+        }
+      ],
+      "title": "Temperatures count (V2)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 36
+      },
+      "id": 15,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Rooms",
+            "name": "Rooms"
+          },
+          "properties": [
+            {
+              "name": "name",
+              "type": "Edm.String"
+            }
+          ],
+          "filterConditions": [
+            {
+              "property": {
+                "name": "name",
+                "type": "Edm.String"
+              },
+              "operator": "eq",
+              "value": "Room 1"
+            }
+          ]
+        }
+      ],
+      "title": "Room filter",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A03"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 36
+      },
+      "id": 16,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A03"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Rooms",
+            "name": "Rooms"
+          },
+          "properties": [
+            {
+              "name": "name",
+              "type": "Edm.String"
+            }
+          ],
+          "filterConditions": [
+            {
+              "property": {
+                "name": "name",
+                "type": "Edm.String"
+              },
+              "operator": "eq",
+              "value": "Room 1"
+            }
+          ]
+        }
+      ],
+      "title": "Room filter (V2)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 42
+      },
+      "id": 17,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Rooms",
+            "name": "Rooms"
+          },
+          "properties": [
+            {
+              "name": "name",
+              "type": "Edm.String"
+            }
+          ],
+          "filterConditions": [
+            {
+              "property": {
+                "name": "name",
+                "type": "Edm.String"
+              },
+              "operator": "eq",
+              "value": "Room 1's"
+            }
+          ]
+        }
+      ],
+      "title": "Room filter with apostrophe",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A03"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 42
+      },
+      "id": 18,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A03"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Rooms",
+            "name": "Rooms"
+          },
+          "properties": [
+            {
+              "name": "name",
+              "type": "Edm.String"
+            }
+          ],
+          "filterConditions": [
+            {
+              "property": {
+                "name": "name",
+                "type": "Edm.String"
+              },
+              "operator": "eq",
+              "value": "Room 1's"
+            }
+          ]
+        }
+      ],
+      "title": "Room filter with apostrophe (V2)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "graph": false,
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 48
+      },
+      "id": 19,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "timeProperty": {
+            "name": "sampledAt",
+            "type": "Edm.DateTimeOffset"
+          },
+          "properties": [
+            {
+              "name": "value1",
+              "type": "Edm.Double"
+            }
+          ]
+        }
+      ],
+      "title": "Temperatures by sampledAt",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A03"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "graph": false,
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 48
+      },
+      "id": 20,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A03"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "timeProperty": {
+            "name": "sampledAt",
+            "type": "Edm.DateTimeOffset"
+          },
+          "properties": [
+            {
+              "name": "value1",
+              "type": "Edm.Double"
+            }
+          ]
+        }
+      ],
+      "title": "Temperatures by sampledAt (V2)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 56
+      },
+      "id": 21,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "timeProperty": {
+            "name": "measurementDate",
+            "type": "Edm.Date"
+          },
+          "properties": [
+            {
+              "name": "value1",
+              "type": "Edm.Double"
+            }
+          ]
+        }
+      ],
+      "title": "Temperatures by measurementDate",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A03"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 56
+      },
+      "id": 22,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A03"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "timeProperty": {
+            "name": "measurementDate",
+            "type": "Edm.DateTime"
+          },
+          "properties": [
+            {
+              "name": "value1",
+              "type": "Edm.Double"
+            }
+          ]
+        }
+      ],
+      "title": "Temperatures by measurementDate (V2)",
+      "type": "table"
     }
   ],
   "refresh": "",
