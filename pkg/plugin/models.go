@@ -1,10 +1,17 @@
 package plugin
 
+const formatLogs = "Logs"
+
+const logLevelFieldName = "level"
+
 type queryModel struct {
 	EntitySet        entitySet         `json:"entitySet"`
 	TimeProperty     *property         `json:"timeProperty"`
 	Properties       []property        `json:"properties"`
 	FilterConditions []filterCondition `json:"filterConditions"`
+	Format           string            `json:"format"`
+	LogLineProperty  *property         `json:"logLineProperty"`
+	LogLevelProperty *property         `json:"logLevelProperty"`
 }
 
 type schema struct {

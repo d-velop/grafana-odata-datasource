@@ -225,31 +225,23 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 	if frame.Meta == nil {
 		frame.Meta = &data.FrameMeta{}
 	}
-	frame.Meta.PreferredVisualization = data.VisTypeTable
+	if qm.Format == formatLogs {
+		frame.Meta.PreferredVisualization = data.VisTypeLogs
+	}
 	if ignoredFilterConditions > 0 {
 		frame.AppendNotices(IgnoredFilterConditionsNotice(ignoredFilterConditions))
 	}
 
-	if qm.TimeProperty != nil {
-		log.DefaultLogger.Debug("Time property configured", "name", qm.TimeProperty.Name)
-		labels, err := data.LabelsFromString("time=" + qm.TimeProperty.Name)
-		if err != nil {
-			response.Error = err
-			return response
-		}
-		field := data.NewField(qm.TimeProperty.Name, labels, odata.ToArray(qm.TimeProperty.Type))
-		frame.Fields = append(frame.Fields, field)
+	columns, err := frameColumns(qm)
+	if err != nil {
+		response.Error = err
+		return response
 	}
-	for _, prop := range qm.Properties {
-		field := data.NewField(prop.Name, nil, odata.ToArray(prop.Type))
-		frame.Fields = append(frame.Fields, field)
+	for _, column := range columns {
+		frame.Fields = append(frame.Fields, data.NewField(column.name, column.labels, odata.ToArray(column.property.Type)))
 	}
 
-	props := qm.Properties
-	if qm.TimeProperty != nil {
-		props = append(props, *qm.TimeProperty)
-	}
-	resp, err := clientInstance.Get(ctx, qm.EntitySet.Name, props,
+	resp, err := clientInstance.Get(ctx, qm.EntitySet.Name, selectedProperties(qm),
 		append(qm.FilterConditions, TimeRangeToFilter(query.TimeRange, qm.TimeProperty)...))
 	if err != nil {
 		response.Error = err
@@ -281,35 +273,92 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 	log.DefaultLogger.Debug("query complete", "noOfEntities", len(entries))
 
 	for _, entry := range entries {
-		var values []interface{}
 		object, ok := entry.(map[string]interface{})
 		if !ok {
 			// TODO: error handling
 			continue
 		}
-		if qm.TimeProperty != nil {
-			values = make([]interface{}, len(qm.Properties)+1)
-			values[0] = odata.MapValue(object[qm.TimeProperty.Name], qm.TimeProperty.Type, clientInstance.DateTimeLocation())
-		} else {
-			values = make([]interface{}, len(qm.Properties))
-		}
-
-		for i, prop := range qm.Properties {
-			index := i
-			if qm.TimeProperty != nil {
-				index++
-			}
-
-			if value, ok := object[prop.Name]; ok {
-				values[index] = odata.MapValue(value, prop.Type, clientInstance.DateTimeLocation())
-			} else {
-				values[index] = nil
-			}
+		values := make([]interface{}, len(columns))
+		for i, column := range columns {
+			values[i] = odata.MapValue(object[column.property.Name], column.property.Type, clientInstance.DateTimeLocation())
 		}
 		frame.AppendRow(values...)
 	}
 	response.Frames = append(response.Frames, frame)
 	return response
+}
+
+type frameColumn struct {
+	name     string
+	labels   data.Labels
+	property property
+}
+
+func frameColumns(qm queryModel) ([]frameColumn, error) {
+	var columns []frameColumn
+	if qm.TimeProperty != nil {
+		log.DefaultLogger.Debug("Time property configured", "name", qm.TimeProperty.Name)
+		labels, err := data.LabelsFromString("time=" + qm.TimeProperty.Name)
+		if err != nil {
+			return nil, err
+		}
+		columns = append(columns, frameColumn{name: qm.TimeProperty.Name, labels: labels, property: *qm.TimeProperty})
+	}
+	logLine, logLevel := logProperties(qm)
+	if logLine != nil {
+		columns = append(columns, frameColumn{name: logLine.Name, property: *logLine})
+	}
+	if logLevel != nil {
+		columns = append(columns, frameColumn{name: logLevelFieldName, property: *logLevel})
+	}
+	for _, prop := range qm.Properties {
+		if isLogProperty(prop, logLine) || isLogProperty(prop, logLevel) {
+			continue
+		}
+		columns = append(columns, frameColumn{name: prop.Name, property: prop})
+	}
+	return columns, nil
+}
+
+func logProperties(qm queryModel) (*property, *property) {
+	if qm.Format != formatLogs {
+		return nil, nil
+	}
+	return namedProperty(qm.LogLineProperty), namedProperty(qm.LogLevelProperty)
+}
+
+func namedProperty(prop *property) *property {
+	if prop == nil || prop.Name == "" {
+		return nil
+	}
+	return prop
+}
+
+func isLogProperty(prop property, logProperty *property) bool {
+	return logProperty != nil && prop.Name == logProperty.Name
+}
+
+func selectedProperties(qm queryModel) []property {
+	props := qm.Properties
+	if qm.TimeProperty != nil {
+		props = append(props, *qm.TimeProperty)
+	}
+	logLine, logLevel := logProperties(qm)
+	for _, logProperty := range []*property{logLine, logLevel} {
+		if logProperty != nil && !containsProperty(props, *logProperty) {
+			props = append(props, *logProperty)
+		}
+	}
+	return props
+}
+
+func containsProperty(props []property, prop property) bool {
+	for _, candidate := range props {
+		if candidate.Name == prop.Name {
+			return true
+		}
+	}
+	return false
 }
 
 func (ds *ODataSource) getMetadata(ctx context.Context, req *backend.CallResourceRequest,
