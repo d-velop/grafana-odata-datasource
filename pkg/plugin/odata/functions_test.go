@@ -212,6 +212,7 @@ func TestMapValue(t *testing.T) {
 		{"positive infinity", EdmDouble, "INF", pointer(math.Inf(1))},
 		{"negative infinity", EdmDouble, "-INF", pointer(math.Inf(-1))},
 		{"invalid number", EdmDecimal, "many", nil},
+		{"boolean as number", EdmInt32, true, nil},
 		{"string", EdmString, "Hello", pointer("Hello")},
 		{"null", EdmInt32, nil, nil},
 	}

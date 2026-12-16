@@ -223,3 +223,25 @@ func TestCallResourceMetadata(t *testing.T) {
 		})
 	}
 }
+
+func TestNewODataSource_QueriesTheConfiguredService(t *testing.T) {
+	// Arrange
+	service := &fakeService{answer: func(string, *http.Request) answer { return answer{body: v4Result} }}
+	server := httptest.NewServer(service)
+	t.Cleanup(server.Close)
+	instance, err := NewODataSource(context.Background(), backend.DataSourceInstanceSettings{})
+	require.NoError(t, err)
+	request := aQueryDataRequest(withDataQuery("A", withQueryModel(timeRangeQuery()...)))
+	request.PluginContext = backend.PluginContext{
+		DataSourceInstanceSettings: &backend.DataSourceInstanceSettings{URL: server.URL, JSONData: []byte(`{}`)},
+	}
+
+	// Act
+	result, err := instance.(*ODataSource).QueryData(context.Background(), &request)
+
+	// Assert
+	require.NoError(t, err)
+	require.NoError(t, result.Responses["A"].Error)
+	requireSingleValue(t, result.Responses["A"])
+	require.Equal(t, []string{"/Temperatures | " + plainTimeRange}, service.requests)
+}
