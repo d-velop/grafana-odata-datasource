@@ -174,6 +174,17 @@ mage coverage
 
 The results are written to a `backend.html` file located in the [`./coverage`](./coverage) folder.
 
+To evaluate the frontend test coverage execute the following command:
+
+```bash
+pnpm run test:ci --coverage
+```
+
+The CI runs both and fails if the coverage of statements drops below a minimum.
+The backend minimum is `BACKEND_COVERAGE_MIN` in `.github/workflows/ci.yml`, the frontend minimum is `coverageThreshold`
+in `jest.config.js`.
+Raise the minimum in the same pull request when the coverage grows.
+
 ### Testing the `oauthPassThru` feature of the plugin
 
 The plugin supports the `oauthPassThru` feature (Forward OAuth Identity), which allows Grafana to forward the user's

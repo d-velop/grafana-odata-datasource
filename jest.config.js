@@ -6,4 +6,11 @@ module.exports = {
   // Jest configuration provided by Grafana scaffolding
   ...require('./.config/jest.config'),
   forceExit: true,
+  collectCoverageFrom: ['src/**/*.{ts,tsx}'],
+  coverageReporters: ['text', 'json-summary'],
+  coverageThreshold: {
+    global: {
+      statements: 72,
+    },
+  },
 };
