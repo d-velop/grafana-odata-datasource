@@ -44,7 +44,7 @@ jobs:
       - name: Lint
         run: pnpm run lint
       - name: Unit tests
-        run: pnpm run test:ci
+        run: pnpm run test:ci --coverage
       - name: Build frontend
         run: pnpm run build
 
@@ -81,7 +81,28 @@ jobs:
         uses: magefile/mage-action@a662bd8c29d8106879588cfff83b2faf6e6f59db # v4.0.0
         with:
           version: latest
-          args: test
+          args: coverage
+
+      - name: Check coverage
+        if: ${{ !cancelled() }}
+        env:
+          BACKEND_COVERAGE_MIN: '94'
+        run: |
+          frontend_min=$(node -p "require('./jest.config.js').coverageThreshold.global.statements")
+          frontend=$(jq -r '.total.statements.pct' coverage/coverage-summary.json 2>/dev/null || echo '-')
+          backend=$(awk '/^total:/ { sub("%", "", $NF); print $NF }' coverage/backend.txt 2>/dev/null || echo '-')
+          {
+            echo '### Coverage of statements'
+            echo
+            echo '| Part | Measured | Minimum |'
+            echo '| --- | --- | --- |'
+            echo "| Frontend | ${frontend} % | ${frontend_min} % |"
+            echo "| Backend | ${backend} % | ${BACKEND_COVERAGE_MIN} % |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -f coverage/backend.txt ] && ! awk -v actual="$backend" -v min="$BACKEND_COVERAGE_MIN" 'BEGIN { exit !(actual ~ /^[0-9.]+$/ && actual + 0 >= min + 0) }'; then
+            echo "::error::Backend coverage of ${backend} % is below the minimum of ${BACKEND_COVERAGE_MIN} %"
+            exit 1
+          fi
 
       - name: Check for E2E
         id: check-for-e2e
