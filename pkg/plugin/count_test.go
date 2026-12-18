@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -171,4 +172,19 @@ func TestCount_WithoutEntitySet(t *testing.T) {
 	require.NoError(t, result.Responses["A"].Error)
 	require.Empty(t, result.Responses["A"].Frames)
 	require.Empty(t, service.requests)
+}
+
+func TestCount_ServiceUnreachable(t *testing.T) {
+	// Arrange
+	ds := aDatasourceFor(t, unreachableServiceUrl(), `{}`)
+	request := aQueryDataRequest(withDataQuery("A", withQueryModel(withCountFormat)))
+
+	// Act
+	result, err := ds.QueryData(context.Background(), &request)
+
+	// Assert
+	require.NoError(t, err)
+	var urlErr *url.Error
+	require.ErrorAs(t, result.Responses["A"].Error, &urlErr)
+	require.Empty(t, result.Responses["A"].Frames)
 }

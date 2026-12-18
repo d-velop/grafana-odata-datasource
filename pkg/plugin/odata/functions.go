@@ -114,11 +114,7 @@ func MapValue(value interface{}, propertyType string, dateTimeLocation *time.Loc
 			log.DefaultLogger.Debug("Expected a number", "value", value)
 			return nil
 		}
-		result, err := mapNumber(floatValue, propertyType)
-		if err != nil {
-			return nil
-		}
-		return result
+		return mapNumber(floatValue, propertyType)
 	case EdmDateTimeOffset, EdmDateTime, EdmDate:
 		location := time.UTC
 		if propertyType == EdmDateTime {
@@ -150,30 +146,28 @@ func toFloat64(value interface{}) (float64, error) {
 	}
 }
 
-func mapNumber(value float64, propertyType string) (interface{}, error) {
+func mapNumber(value float64, propertyType string) interface{} {
 	switch propertyType {
 	case EdmSingle:
 		y := float32(value)
-		return &y, nil
-	case EdmDecimal, EdmDouble:
-		return &value, nil
+		return &y
 	case EdmSByte:
 		y := int8(value)
-		return &y, nil
+		return &y
 	case EdmByte:
 		y := uint8(value)
-		return &y, nil
+		return &y
 	case EdmInt16:
 		y := int16(value)
-		return &y, nil
+		return &y
 	case EdmInt32:
 		y := int32(value)
-		return &y, nil
+		return &y
 	case EdmInt64:
 		y := int64(value)
-		return &y, nil
+		return &y
 	default:
-		return nil, fmt.Errorf("unexpected property type: %s", propertyType)
+		return &value
 	}
 }
 

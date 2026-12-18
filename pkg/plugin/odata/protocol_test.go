@@ -35,6 +35,7 @@ func TestDetectProtocol(t *testing.T) {
 		{name: "HTML", body: `<html></html>`},
 		{name: "array", body: `[{"d":1}]`},
 		{name: "incomplete JSON", body: `{"value":[`},
+		{name: "JSON cut off within a key", body: `{"val`},
 		{name: "empty"},
 	}
 	for _, table := range tables {

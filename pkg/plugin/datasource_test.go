@@ -4,13 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"encoding/xml"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/httpclient"
+	"github.com/grafana/grafana-plugin-sdk-go/backend/proxy"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
@@ -244,4 +247,132 @@ func TestNewODataSource_QueriesTheConfiguredService(t *testing.T) {
 	require.NoError(t, result.Responses["A"].Error)
 	requireSingleValue(t, result.Responses["A"])
 	require.Equal(t, []string{"/Temperatures | " + plainTimeRange}, service.requests)
+}
+
+func TestNewODataSourceInstanceInvalidCACertificate(t *testing.T) {
+	tests := []struct {
+		name     string
+		jsonData string
+	}{
+		{name: "without client credentials", jsonData: `{"tlsAuthWithCACert":true}`},
+		{name: "with client credentials", jsonData: `{"tlsAuthWithCACert":true,"oauth2ClientCredentials":true,` +
+			`"oauth2TokenUrl":"http://localhost/token","oauth2ClientId":"grafana"}`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Act
+			dsi, err := newDatasourceInstance(context.TODO(), backend.DataSourceInstanceSettings{
+				URL:                     "http://localhost:8080",
+				JSONData:                []byte(tt.jsonData),
+				DecryptedSecureJSONData: map[string]string{"tlsCACert": "no certificate"},
+			})
+
+			// Assert
+			require.ErrorContains(t, err, "failed to parse TLS CA PEM certificate")
+			require.Nil(t, dsi)
+		})
+	}
+}
+
+func TestNewODataSourceInstanceInvalidProxyConfiguration(t *testing.T) {
+	// Arrange
+	ctx := backend.WithGrafanaConfig(context.TODO(), backend.NewGrafanaCfg(map[string]string{
+		proxy.PluginSecureSocksProxyEnabled:       "true",
+		proxy.PluginSecureSocksProxyAllowInsecure: "maybe",
+	}))
+
+	// Act
+	dsi, err := newDatasourceInstance(ctx, backend.DataSourceInstanceSettings{URL: "http://localhost:8080"})
+
+	// Assert
+	require.ErrorContains(t, err, "value must be a boolean")
+	require.Nil(t, dsi)
+}
+
+func TestNewODataSource_ReportsADataSourceWhichCannotBeCreated(t *testing.T) {
+	// Arrange
+	instance, err := NewODataSource(context.Background(), backend.DataSourceInstanceSettings{})
+	require.NoError(t, err)
+	ds := instance.(*ODataSource)
+	pluginContext := backend.PluginContext{
+		DataSourceInstanceSettings: &backend.DataSourceInstanceSettings{
+			URL:      "http://localhost:8080",
+			JSONData: []byte(`{"dateTimeTimezone":"Mars/Olympus_Mons"}`),
+		},
+	}
+	const expected = "invalid time zone of Edm.DateTime"
+
+	t.Run("query", func(t *testing.T) {
+		// Act
+		_, err := ds.QueryData(context.Background(), &backend.QueryDataRequest{PluginContext: pluginContext})
+
+		// Assert
+		require.ErrorContains(t, err, expected)
+	})
+	t.Run("health check", func(t *testing.T) {
+		// Act
+		result, err := ds.CheckHealth(context.Background(), &backend.CheckHealthRequest{PluginContext: pluginContext})
+
+		// Assert
+		require.NoError(t, err)
+		require.Equal(t, backend.HealthStatusError, result.Status)
+		require.Contains(t, result.Message, expected)
+	})
+	t.Run("metadata", func(t *testing.T) {
+		// Act
+		err := ds.CallResource(context.Background(),
+			&backend.CallResourceRequest{PluginContext: pluginContext, Path: "metadata"}, &callResourceResponseSenderMock{})
+
+		// Assert
+		require.ErrorContains(t, err, expected)
+	})
+}
+
+func TestCallResourceMetadataFailures(t *testing.T) {
+	tests := []struct {
+		name   string
+		client func(t *testing.T) ODataClient
+		check  func(t *testing.T, err error)
+	}{
+		{
+			name: "service unreachable",
+			client: func(*testing.T) ODataClient {
+				return &ODataClientImpl{httpClient: &http.Client{}, baseUrl: unreachableServiceUrl()}
+			},
+			check: func(t *testing.T, err error) {
+				var urlErr *url.Error
+				require.ErrorAs(t, err, &urlErr)
+			},
+		},
+		{
+			name:   "status not OK",
+			client: func(t *testing.T) ODataClient { return GetOC(t, "/not/found", nil) },
+			check: func(t *testing.T, err error) {
+				require.EqualError(t, err, "get metadata failed with status code 404")
+			},
+		},
+		{
+			name:   "response breaks off",
+			client: func(t *testing.T) ODataClient { return GetOC(t, "*", breaksOff("<edmx:Edmx")) },
+			check: func(t *testing.T, err error) {
+				require.ErrorIs(t, err, io.ErrUnexpectedEOF)
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			im := managerMock{}
+			ds := ODataSource{&im}
+			im.On("Get", context.TODO(), mock.Anything).Return(&ODataSourceInstance{tt.client(t)}, nil)
+			sender := callResourceResponseSenderMock{}
+
+			// Act
+			err := ds.CallResource(context.TODO(), &backend.CallResourceRequest{Path: "metadata"}, &sender)
+
+			// Assert
+			tt.check(t, err)
+			require.Nil(t, sender.csr)
+		})
+	}
 }

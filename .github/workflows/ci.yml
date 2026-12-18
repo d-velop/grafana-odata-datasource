@@ -93,7 +93,7 @@ jobs:
       - name: Check coverage
         if: ${{ !cancelled() }}
         env:
-          BACKEND_COVERAGE_MIN: '94'
+          BACKEND_COVERAGE_MIN: '99'
         run: |
           frontend_min=$(node -p "require('./jest.config.js').coverageThreshold.global.statements")
           frontend=$(jq -r '.total.statements.pct' coverage/coverage-summary.json 2>/dev/null || echo '-')

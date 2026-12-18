@@ -401,3 +401,17 @@ func TestInvalidQueryModels(t *testing.T) {
 		})
 	}
 }
+
+func TestQuery_SkipsEntriesWhichAreNoObjects(t *testing.T) {
+	// Arrange
+	client := clientMock{body: []byte(`{"value":[42,{"int32":5}]}`), statusCode: 200}
+	query := aDataQuery("defaultTestFrame", withQueryModel(withProperties(int32Prop)))
+
+	// Act
+	resp := (&ODataSource{}).query(context.TODO(), &client, query)
+
+	// Assert
+	assert.Equal(t, aDataResponse(withBaseFrame("defaultTestFrame",
+		withField("int32", []*int32{}),
+		withRow(withRowValue(int32(5))))), resp)
+}

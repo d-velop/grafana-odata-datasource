@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/url"
 	"testing"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestMapFilter(t *testing.T) {
@@ -139,11 +141,14 @@ func TestBuildQueryUrl(t *testing.T) {
 
 	for _, table := range tables {
 		t.Run(table.name, func(t *testing.T) {
+			// Arrange
+			service, err := parseServiceUrl(table.baseUrl)
+			require.NoError(t, err)
+
 			// Act
-			var builtUrl, err = buildQueryUrl(table.baseUrl, table.entitySet, table.properties, table.filterConditions, "+", odata.FilterSyntax{})
+			builtUrl := buildQueryUrl(service, table.entitySet, table.properties, table.filterConditions, "+", odata.FilterSyntax{})
 
 			// Assert
-			assert.NoError(t, err)
 			assert.Equal(t, table.expected, builtUrl.String())
 		})
 	}
@@ -251,4 +256,47 @@ func TestGetMetadata(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestInvalidServiceUrl(t *testing.T) {
+	// Arrange
+	client := &ODataClientImpl{httpClient: &http.Client{}, baseUrl: "http://localhost/%zz"}
+
+	// Act
+	_, serviceRootErr := client.GetServiceRoot(context.TODO())
+	_, metadataErr := client.GetMetadata(context.TODO())
+	_, getErr := client.Get(context.TODO(), "Temperatures", nil, nil)
+	_, countErr := client.Count(context.TODO(), "Temperatures", nil)
+
+	// Assert
+	for _, err := range []error{serviceRootErr, metadataErr, getErr, countErr} {
+		assert.ErrorContains(t, err, "invalid URL escape")
+	}
+}
+
+func TestInvalidQueryInServiceUrl(t *testing.T) {
+	// Arrange
+	client := &ODataClientImpl{httpClient: &http.Client{}, baseUrl: "http://localhost/odata?sap-client=%zz"}
+
+	// Act
+	_, getErr := client.Get(context.TODO(), "Temperatures", nil, nil)
+	_, countErr := client.Count(context.TODO(), "Temperatures", nil)
+
+	// Assert
+	assert.ErrorContains(t, getErr, "error parsing query")
+	assert.ErrorContains(t, countErr, "error parsing query")
+}
+
+func TestResponseBreaksOff(t *testing.T) {
+	// Arrange
+	client := GetOC(t, "*", breaksOff(`{"value":[`))
+
+	// Act
+	serviceRoot, serviceRootErr := client.GetServiceRoot(context.TODO())
+	_, getErr := client.Get(context.TODO(), "Temperatures", nil, nil)
+
+	// Assert
+	require.NoError(t, serviceRootErr)
+	assert.Equal(t, `{"value":[`, string(serviceRoot.body))
+	assert.ErrorIs(t, getErr, io.ErrUnexpectedEOF)
 }
