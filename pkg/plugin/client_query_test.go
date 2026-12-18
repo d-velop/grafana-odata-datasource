@@ -168,7 +168,7 @@ func TestGetEntities(t *testing.T) {
 			name:          "Server Timeout",
 			expectedError: &url.Error{},
 			handlerCallback: func(w http.ResponseWriter, r *http.Request) {
-				time.Sleep(10 * time.Second)
+				<-r.Context().Done()
 			},
 		},
 		{
@@ -183,7 +183,7 @@ func TestGetEntities(t *testing.T) {
 	for _, table := range tables {
 		t.Run(table.name, func(t *testing.T) {
 			// Arrange
-			client := GetOC("*", table.handlerCallback)
+			client := GetOC(t, "*", table.handlerCallback)
 
 			// Act
 			resp, err := client.Get(context.TODO(), "Temperatures", []property{aProperty(int32Prop)}, someFilterConditions(int32Eq5))
@@ -222,7 +222,7 @@ func TestGetMetadata(t *testing.T) {
 			name:          "Server Timeout",
 			expectedError: &url.Error{},
 			handlerCallback: func(w http.ResponseWriter, r *http.Request) {
-				time.Sleep(10 * time.Second)
+				<-r.Context().Done()
 			},
 		},
 		{
@@ -237,7 +237,7 @@ func TestGetMetadata(t *testing.T) {
 	for _, table := range tables {
 		t.Run(table.name, func(t *testing.T) {
 			// Arrange
-			client := GetOC("*", table.handlerCallback)
+			client := GetOC(t, "*", table.handlerCallback)
 
 			// Act
 			resp, err := client.GetMetadata(context.TODO())

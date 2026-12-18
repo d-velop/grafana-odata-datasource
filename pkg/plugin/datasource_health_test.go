@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/stretchr/testify/assert"
@@ -15,7 +14,7 @@ func TestCheckHealth(t *testing.T) {
 	im := managerMock{}
 	ds := ODataSource{&im}
 
-	is := ODataSourceInstance{GetOC("/", func(w http.ResponseWriter, r *http.Request) {
+	is := ODataSourceInstance{GetOC(t, "/", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})}
 
@@ -31,7 +30,7 @@ func TestCheckHealthWithError(t *testing.T) {
 	im := managerMock{}
 	ds := ODataSource{&im}
 
-	is := ODataSourceInstance{GetOC("/not/found", nil)}
+	is := ODataSourceInstance{GetOC(t, "/not/found", nil)}
 
 	im.On("Get", context.TODO(), mock.Anything).Return(&is, nil)
 
@@ -45,9 +44,8 @@ func TestCheckHealthTimeout(t *testing.T) {
 	im := managerMock{}
 	ds := ODataSource{&im}
 
-	is := ODataSourceInstance{GetOC("/", func(w http.ResponseWriter, r *http.Request) {
-		time.Sleep(2 * time.Second)
-		w.WriteHeader(http.StatusOK)
+	is := ODataSourceInstance{GetOC(t, "/", func(w http.ResponseWriter, r *http.Request) {
+		<-r.Context().Done()
 	})}
 	im.On("Get", context.TODO(), mock.Anything).Return(&is, nil)
 
