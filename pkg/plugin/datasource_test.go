@@ -14,6 +14,7 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/httpclient"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/proxy"
+	"github.com/grafana/grafana-plugin-sdk-go/config"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
@@ -276,7 +277,7 @@ func TestNewODataSourceInstanceInvalidCACertificate(t *testing.T) {
 
 func TestNewODataSourceInstanceInvalidProxyConfiguration(t *testing.T) {
 	// Arrange
-	ctx := backend.WithGrafanaConfig(context.TODO(), backend.NewGrafanaCfg(map[string]string{
+	ctx := config.WithGrafanaConfig(context.TODO(), config.NewGrafanaCfg(map[string]string{
 		proxy.PluginSecureSocksProxyEnabled:       "true",
 		proxy.PluginSecureSocksProxyAllowInsecure: "maybe",
 	}))
