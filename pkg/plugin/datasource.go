@@ -19,6 +19,7 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/backend/httpclient"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/instancemgmt"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
+	"github.com/grafana/grafana-plugin-sdk-go/backend/resource"
 	"github.com/grafana/grafana-plugin-sdk-go/data"
 )
 
@@ -237,11 +238,7 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 		frame.AppendNotices(IgnoredFilterConditionsNotice(ignoredFilterConditions))
 	}
 
-	columns, err := frameColumns(qm)
-	if err != nil {
-		response.Error = err
-		return response
-	}
+	columns := frameColumns(qm)
 	for _, column := range columns {
 		frame.Fields = append(frame.Fields, data.NewField(column.name, column.labels, odata.ToArray(column.property.Type)))
 	}
@@ -334,14 +331,11 @@ type frameColumn struct {
 	property property
 }
 
-func frameColumns(qm queryModel) ([]frameColumn, error) {
+func frameColumns(qm queryModel) []frameColumn {
 	var columns []frameColumn
 	if qm.TimeProperty != nil {
 		log.DefaultLogger.Debug("Time property configured", "name", qm.TimeProperty.Name)
-		labels, err := data.LabelsFromString("time=" + qm.TimeProperty.Name)
-		if err != nil {
-			return nil, err
-		}
+		labels := data.Labels{"time": qm.TimeProperty.Name}
 		columns = append(columns, frameColumn{name: qm.TimeProperty.Name, labels: labels, property: *qm.TimeProperty})
 	}
 	logLine, logLevel := logProperties(qm)
@@ -357,7 +351,7 @@ func frameColumns(qm queryModel) ([]frameColumn, error) {
 		}
 		columns = append(columns, frameColumn{name: prop.Name, property: prop})
 	}
-	return columns, nil
+	return columns
 }
 
 func logProperties(qm queryModel) (*property, *property) {
@@ -462,13 +456,5 @@ func (ds *ODataSource) getMetadata(ctx context.Context, req *backend.CallResourc
 		}
 	}
 
-	responseBody, err := json.Marshal(metadata)
-	if err != nil {
-		log.DefaultLogger.Error("error marshalling response body")
-		return err
-	}
-	return sender.Send(&backend.CallResourceResponse{
-		Status: http.StatusOK,
-		Body:   responseBody,
-	})
+	return resource.SendJSON(sender, metadata)
 }

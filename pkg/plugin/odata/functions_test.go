@@ -156,7 +156,7 @@ func TestResponseMapping(t *testing.T) {
 }
 
 func TestParseTime_InvalidValues(t *testing.T) {
-	for _, input := range []string{"", "null", "/Date()/", "/Date(abc)/", "/Date(1672531200000+)/", "/Date(99999999999999999999)/"} {
+	for _, input := range []string{"", "null", "/Date()/", "/Date(abc)/", "/Date(1672531200000+)/", "/Date(99999999999999999999)/", "/Date(0+99999999999)/"} {
 		t.Run(input, func(t *testing.T) {
 			_, err := parseTime(input, time.UTC)
 			require.Error(t, err)

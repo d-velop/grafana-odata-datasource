@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"slices"
 	"strings"
 	"time"
 
@@ -83,18 +84,26 @@ func (client *ODataClientImpl) GetMetadata(ctx context.Context) (*http.Response,
 }
 
 func (client *ODataClientImpl) Get(ctx context.Context, entitySet string, properties []property, filterConditions []filterCondition) (*queryResponse, error) {
-	return client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) (*url.URL, error) {
+	service, err := parseServiceUrl(client.baseUrl)
+	if err != nil {
+		return nil, err
+	}
+	return client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) *url.URL {
 		syntax := odata.FilterSyntax{Protocol: protocol, DateTimeLocation: client.DateTimeLocation()}
-		return buildQueryUrl(client.baseUrl, entitySet, properties, filterConditions, client.urlSpaceEncoding, syntax)
+		return buildQueryUrl(service, entitySet, properties, filterConditions, client.urlSpaceEncoding, syntax)
 	}, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
 		return client.compatibility.request(ctx, client, requestUrl)
 	})
 }
 
 func (client *ODataClientImpl) Count(ctx context.Context, entitySet string, filterConditions []filterCondition) (*queryResponse, error) {
-	return client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) (*url.URL, error) {
+	service, err := parseServiceUrl(client.baseUrl)
+	if err != nil {
+		return nil, err
+	}
+	return client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) *url.URL {
 		syntax := odata.FilterSyntax{Protocol: protocol, DateTimeLocation: client.DateTimeLocation()}
-		return buildQueryUrl(client.baseUrl, path.Join(entitySet, odata.Count), nil, filterConditions, client.urlSpaceEncoding, syntax)
+		return buildQueryUrl(service, path.Join(entitySet, odata.Count), nil, filterConditions, client.urlSpaceEncoding, syntax)
 	}, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
 		log.DefaultLogger.Debug("Constructed request url", "url", requestUrl.String())
 		return readResponse(client.get(ctx, requestUrl.String(), "text/plain, application/json"))
@@ -122,15 +131,29 @@ func readResponse(response *http.Response, err error) (*queryResponse, error) {
 	return &queryResponse{statusCode: response.StatusCode, header: response.Header, body: body}, nil
 }
 
-func buildQueryUrl(baseUrl string, entitySet string, properties []property, filterConditions []filterCondition, urlSpaceEncoding string, syntax odata.FilterSyntax) (*url.URL, error) {
-	requestUrl, err := url.Parse(baseUrl)
+type serviceUrl struct {
+	url    url.URL
+	params url.Values
+}
+
+func parseServiceUrl(baseUrl string) (serviceUrl, error) {
+	parsedUrl, err := url.Parse(baseUrl)
 	if err != nil {
-		return nil, err
+		return serviceUrl{}, err
 	}
-	requestUrl.Path = path.Join(requestUrl.Path, entitySet)
-	params, err := url.ParseQuery(requestUrl.RawQuery)
+	params, err := url.ParseQuery(parsedUrl.RawQuery)
 	if err != nil {
-		return nil, fmt.Errorf("error parsing query: %w", err)
+		return serviceUrl{}, fmt.Errorf("error parsing query: %w", err)
+	}
+	return serviceUrl{url: *parsedUrl, params: params}, nil
+}
+
+func buildQueryUrl(service serviceUrl, entitySet string, properties []property, filterConditions []filterCondition, urlSpaceEncoding string, syntax odata.FilterSyntax) *url.URL {
+	requestUrl := service.url
+	requestUrl.Path = path.Join(requestUrl.Path, entitySet)
+	params := url.Values{}
+	for key, values := range service.params {
+		params[key] = slices.Clone(values)
 	}
 	filterParam := mapFilter(filterConditions, syntax)
 	if len(filterParam) > 0 {
@@ -145,7 +168,7 @@ func buildQueryUrl(baseUrl string, entitySet string, properties []property, filt
 		encodedUrl = strings.ReplaceAll(encodedUrl, "+", "%20")
 	}
 	requestUrl.RawQuery = encodedUrl
-	return requestUrl, nil
+	return &requestUrl
 }
 
 func withJsonFormat(requestUrl *url.URL) *url.URL {

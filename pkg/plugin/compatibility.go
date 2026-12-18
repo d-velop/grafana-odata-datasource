@@ -20,7 +20,7 @@ type compatibility struct {
 	serviceRootConsulted bool
 }
 
-type urlBuilder func(protocol odata.Protocol) (*url.URL, error)
+type urlBuilder func(protocol odata.Protocol) *url.URL
 
 type requester func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error)
 
@@ -44,10 +44,7 @@ func (c *compatibility) protocol() odata.Protocol {
 
 func (c *compatibility) adapt(ctx context.Context, client *ODataClientImpl, buildUrl urlBuilder, request requester) (*queryResponse, error) {
 	assumed := c.protocol()
-	assumedUrl, err := buildUrl(assumed)
-	if err != nil {
-		return nil, err
-	}
+	assumedUrl := buildUrl(assumed)
 	response, err := request(ctx, assumedUrl)
 	if err != nil || c.configured != odata.ProtocolUnknown || !revealsProtocol(response.statusCode) {
 		return response, err
@@ -55,11 +52,7 @@ func (c *compatibility) adapt(ctx context.Context, client *ODataClientImpl, buil
 
 	detected := odata.DetectProtocol(response.header, response.body)
 	if detected == odata.ProtocolUnknown && assumed == odata.ProtocolUnknown && mayBeSyntaxError(response.statusCode) {
-		legacyUrl, err := buildUrl(odata.ProtocolLegacy)
-		if err != nil {
-			return nil, err
-		}
-		if legacyUrl.String() != assumedUrl.String() {
+		if buildUrl(odata.ProtocolLegacy).String() != assumedUrl.String() {
 			detected = c.consultServiceRoot(ctx, client)
 		}
 	}
@@ -68,10 +61,7 @@ func (c *compatibility) adapt(ctx context.Context, client *ODataClientImpl, buil
 	}
 	c.remember(detected)
 
-	detectedUrl, err := buildUrl(detected)
-	if err != nil {
-		return nil, err
-	}
+	detectedUrl := buildUrl(detected)
 	if detectedUrl.String() == assumedUrl.String() {
 		return response, nil
 	}
