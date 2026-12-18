@@ -85,6 +85,12 @@ Run all backend test by executing the following command:
 mage test
 ```
 
+The CI also runs the backend tests with the data race detector:
+
+```bash
+mage testRace
+```
+
 Run all frontend unit tests by executing the following command:
 
 ```bash
