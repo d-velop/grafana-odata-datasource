@@ -9,6 +9,8 @@ export const MockModel = {
           properties: [
             { name: "id",              type: "Edm.Guid",            nullable: "false" },
             { name: "time",            type: "Edm.DateTimeOffset",  nullable: "false" },
+            { name: "room",            type: "Edm.String",          nullable: "true"  },
+            { name: "temperature",     type: "Edm.Double",          nullable: "false" },
             { name: "sampledAt",       type: "Edm.DateTimeOffset",  nullable: "true"  },
             { name: "measurementDate", type: "Edm.Date",            nullable: "true"  },
             { name: "epoch",           type: "Edm.Int64",           nullable: "false" },

@@ -24,7 +24,39 @@ export function GenerateTestPrimitives() {
   return values;
 }
 
-const UNITS = ['C', 'F', 'K'];
+const ROOMS = ['Living room', 'Kitchen', 'Bedroom', 'Bathroom', "Children's room", 'Hallway'];
+
+const ROOM_TEMPERATURES: Record<string, number> = {
+  'Living room': 21,
+  Kitchen: 20,
+  Bedroom: 18.5,
+  Bathroom: 22.5,
+  "Children's room": 20.5,
+  Hallway: 19,
+};
+
+const OUTDOOR_SENSOR_ID = ROOMS.length + 1;
+
+function dailyCurve(epochMs: number, peakHour: number): number {
+  const hour = (epochMs / 3_600_000) % 24;
+  return Math.cos(((hour - peakHour) / 24) * 2 * Math.PI);
+}
+
+function roundTo(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor;
+}
+
+function temperatureAt(epochMs: number, room: string | null): number {
+  if (room === null) {
+    return roundTo(7 + 5 * dailyCurve(epochMs, 15) + (Math.random() - 0.5) * 0.6, 1);
+  }
+  return roundTo(ROOM_TEMPERATURES[room] + 0.8 * dailyCurve(epochMs, 18) + (Math.random() - 0.5) * 0.3, 1);
+}
+
+function airPressureAt(epochMs: number): number {
+  return roundTo(1013 + 6 * Math.sin((epochMs / (30 * 3_600_000)) * 2 * Math.PI) + (Math.random() - 0.5) * 0.4, 2);
+}
 
 export function GenerateTemperatures()
 {
@@ -38,10 +70,13 @@ export function GenerateTemperatures()
     let microseconds = String(Math.floor(Math.random() * 1000)).padStart(3, '0');
     let sampledAt = time.replace(/\.(\d{3})Z$/, `.$1${microseconds}Z`);
     let measurementDate = time.substring(0, 10);
-    let sensorId = (i % 5) + 1;
+    let sensorId = (i % OUTDOOR_SENSOR_ID) + 1;
+    let room = sensorId === OUTDOOR_SENSOR_ID ? null : ROOMS[sensorId - 1];
     values.push({
       id: uuidv4(),
       time: time,
+      room: room,
+      temperature: temperatureAt(epochMs, room),
       sampledAt: sampledAt,
       measurementDate: measurementDate,
       epoch: epochMs,
@@ -50,29 +85,17 @@ export function GenerateTemperatures()
       value1: Math.sin(i) + Math.random(),
       value2: Math.cos(i) + Math.random(),
       value3: Math.log2(i + 1) + Math.random(),
-      pressure: Math.round((1013.25 + (Math.random() - 0.5) * 20) * 100) / 100,
-      isOutdoor: sensorId <= 3,
-      unit: UNITS[i % UNITS.length]
+      pressure: airPressureAt(epochMs),
+      isOutdoor: sensorId === OUTDOOR_SENSOR_ID,
+      unit: '°C'
     });
   }
   return values;
 }
 
-export function GenerateRooms()
-{
-  const count = 100;
-  let values = [];
-  for(let i = 0; i < count; i++)
-  {
-    values.push({
-      id: uuidv4(),
-      name: `Room ${i}`,
-    });
-  }
-  return values;
+export function GenerateRooms() {
+  return ROOMS.map((name) => ({ id: uuidv4(), name }));
 }
-
-const ROOMS = ['Living room', 'Kitchen', 'Bedroom', 'Bathroom', "Children's room", 'Hallway'];
 
 type DeviceEvent = { device: string; level: string; message: () => string };
 

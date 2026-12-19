@@ -17,8 +17,8 @@ async function expectNonEmptyValue(path: string) {
 
 export default async function globalSetup() {
   const roomCount = await (await get('/odata/v4/test/Rooms/$count')).text();
-  if (roomCount !== '100') {
-    throw new Error(`test-server: expected 100 Rooms, got ${roomCount}`);
+  if (roomCount !== '6') {
+    throw new Error(`test-server: expected 6 Rooms, got ${roomCount}`);
   }
   await expectNonEmptyValue('/odata/v4/test/Temperatures?$top=1');
   await expectNonEmptyValue('/odata/v4/test/DeviceEvents?$top=1');

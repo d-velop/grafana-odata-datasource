@@ -1,0 +1,487 @@
+{
+  "editable": true,
+  "links": [
+    {
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": ["odata"],
+      "targetBlank": false,
+      "title": "OData dashboards",
+      "tooltip": "",
+      "type": "dashboards",
+      "url": ""
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 6,
+      "options": {
+        "mode": "markdown",
+        "content": "Example of a real dashboard on the data of the test server: a smart home with six rooms. The end-to-end tests in `tests/smartHome.spec.ts` use it for dashboard variables. [OData-Test](/d/xAC3AEFln) covers the features of the plugin one by one."
+      },
+      "title": "",
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 18
+              },
+              {
+                "color": "red",
+                "value": 24
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 2
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["mean"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "properties": [
+            {
+              "name": "temperature",
+              "type": "Edm.Double"
+            }
+          ],
+          "filterConditions": [
+            {
+              "property": {
+                "name": "room",
+                "type": "Edm.String"
+              },
+              "operator": "eq",
+              "value": "$room"
+            }
+          ]
+        }
+      ],
+      "title": "Average temperature",
+      "type": "stat",
+      "description": "Mean of the room's temperatures within the dashboard time range. The last value would be random, because the plugin does not sort by time yet."
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 2
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.DeviceEvents",
+            "name": "DeviceEvents"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "format": "Count",
+          "filterConditions": [
+            {
+              "property": {
+                "name": "room",
+                "type": "Edm.String"
+              },
+              "operator": "eq",
+              "value": "$room"
+            }
+          ]
+        }
+      ],
+      "title": "Events",
+      "type": "stat",
+      "description": "Format Count: number of device events in the room."
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 2
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.DeviceEvents",
+            "name": "DeviceEvents"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "format": "Count",
+          "filterConditions": [
+            {
+              "property": {
+                "name": "room",
+                "type": "Edm.String"
+              },
+              "operator": "eq",
+              "value": "$room"
+            },
+            {
+              "property": {
+                "name": "level",
+                "type": "Edm.String"
+              },
+              "operator": "ne",
+              "value": "info"
+            }
+          ]
+        }
+      ],
+      "title": "Warnings and errors",
+      "type": "stat",
+      "description": "Format Count with two filter conditions: the room and level ne 'info'."
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "decimals": 1,
+          "displayName": "Temperature",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 7
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "properties": [
+            {
+              "name": "temperature",
+              "type": "Edm.Double"
+            }
+          ],
+          "filterConditions": [
+            {
+              "property": {
+                "name": "room",
+                "type": "Edm.String"
+              },
+              "operator": "eq",
+              "value": "$room"
+            }
+          ]
+        }
+      ],
+      "title": "Temperature in $room",
+      "type": "timeseries",
+      "description": "Time series of the room's temperature. The title uses the variable."
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "id": 5,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "refId": "A",
+          "entitySet": {
+            "entityType": "TestService.DeviceEvents",
+            "name": "DeviceEvents"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "properties": [
+            {
+              "name": "room",
+              "type": "Edm.String"
+            },
+            {
+              "name": "device",
+              "type": "Edm.String"
+            }
+          ],
+          "filterConditions": [
+            {
+              "property": {
+                "name": "room",
+                "type": "Edm.String"
+              },
+              "operator": "eq",
+              "value": "$room"
+            }
+          ],
+          "format": "Logs",
+          "logLineProperty": {
+            "name": "message",
+            "type": "Edm.String"
+          },
+          "logLevelProperty": {
+            "name": "level",
+            "type": "Edm.String"
+          }
+        }
+      ],
+      "title": "Events in $room",
+      "type": "logs",
+      "description": "Format Logs, filtered by the room."
+    }
+  ],
+  "schemaVersion": 38,
+  "tags": ["odata", "example", "e2e"],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "Kitchen",
+          "value": "Kitchen"
+        },
+        "name": "room",
+        "options": [
+          {
+            "selected": false,
+            "text": "Living room",
+            "value": "Living room"
+          },
+          {
+            "selected": true,
+            "text": "Kitchen",
+            "value": "Kitchen"
+          },
+          {
+            "selected": false,
+            "text": "Bedroom",
+            "value": "Bedroom"
+          },
+          {
+            "selected": false,
+            "text": "Bathroom",
+            "value": "Bathroom"
+          },
+          {
+            "selected": false,
+            "text": "Children's room",
+            "value": "Children's room"
+          },
+          {
+            "selected": false,
+            "text": "Hallway",
+            "value": "Hallway"
+          }
+        ],
+        "query": "Living room,Kitchen,Bedroom,Bathroom,Children's room,Hallway",
+        "type": "custom",
+        "label": "Room",
+        "description": "Every panel filters by this room. Children's room checks that apostrophes in variable values are escaped."
+      }
+    ]
+  },
+  "time": {
+    "from": "now-12h",
+    "to": "now"
+  },
+  "title": "Smart Home",
+  "uid": "smart-home",
+  "version": 1
+}

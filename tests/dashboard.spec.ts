@@ -1,15 +1,8 @@
-import { DataFrameJSON } from '@grafana/data';
 import { expect, test } from '@grafana/plugin-e2e';
-import { Response } from '@playwright/test';
-import { valuesOf } from './frames';
+import { collectQueryResponses, framesOf, valuesOf } from './frames';
 
 const knownDeviceEventMessage =
   /Window opened|Window closed|Motion detected|Light switched o(n|ff)|Heating set to|Self-test passed|Window open for 30 minutes|Battery low|Thermostat offline|Smoke detector not responding/;
-
-async function framesOf(responses: Response[], requestPart: string): Promise<DataFrameJSON[]> {
-  const matching = responses.filter((res) => (res.request().postData() ?? '').includes(requestPart));
-  return Promise.all(matching.map(async (res) => (await res.json()).results.A.frames[0]));
-}
 
 test('provisioned test dashboard should render all panels without errors', async ({
   gotoDashboardPage,
@@ -18,22 +11,11 @@ test('provisioned test dashboard should render all panels without errors', async
 }) => {
   await page.setViewportSize({ width: 1280, height: 2400 });
   const dashboard = await readProvisionedDashboard({ fileName: 'test_dashboard.json' });
-  const failedQueries: string[] = [];
-  const deviceEventResponses: Response[] = [];
-  page.on('response', (res) => {
-    if (!res.url().includes('/api/ds/query')) {
-      return;
-    }
-    if (!res.ok()) {
-      failedQueries.push(`${res.status()} ${res.request().postData()}`);
-    } else if ((res.request().postData() ?? '').includes('"DeviceEvents"')) {
-      deviceEventResponses.push(res);
-    }
-  });
+  const queries = collectQueryResponses(page);
   const dashboardPage = await gotoDashboardPage(dashboard);
   await dashboardPage.waitForPanelsQueriesToComplete({ scrollAll: true });
 
-  expect(failedQueries).toEqual([]);
+  expect(queries.failed).toEqual([]);
   await expect(dashboardPage).toHavePanelErrors(0);
   for (const title of ['Temperatures table', 'Temperatures table (mocked)']) {
     await expect(dashboardPage.getPanelByTitle(title).data.first()).toBeVisible();
@@ -44,7 +26,7 @@ test('provisioned test dashboard should render all panels without errors', async
       await panel.scrollIntoView();
       await expect(panel.data.filter({ hasText: room }).first()).toBeVisible();
     }
-    const frames = await framesOf(deviceEventResponses, `"value":"${room}"`);
+    const frames = await framesOf(queries.succeeded, `"value":"${room}"`);
     expect(frames).toHaveLength(2);
     for (const frame of frames) {
       const rooms = valuesOf(frame, 'room');
@@ -62,7 +44,7 @@ test('provisioned test dashboard should render all panels without errors', async
     await panel.scrollIntoView();
     await expect(panel.locator).toContainText(knownDeviceEventMessage);
   }
-  const logFrames = await framesOf(deviceEventResponses, '"format":"Logs"');
+  const logFrames = await framesOf(queries.succeeded, '"format":"Logs"');
   expect(logFrames).toHaveLength(2);
   for (const frame of logFrames) {
     expect([...new Set(valuesOf(frame, 'level'))].sort()).toEqual(['error', 'info', 'warning']);

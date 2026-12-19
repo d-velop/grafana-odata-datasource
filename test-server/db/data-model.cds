@@ -3,6 +3,8 @@ namespace test;
 entity Temperatures {
     key id          : UUID;
     time            : DateTime;
+    room            : String;
+    temperature     : Double;
     sampledAt       : Timestamp;
     measurementDate : Date;
     epoch           : Int64;
