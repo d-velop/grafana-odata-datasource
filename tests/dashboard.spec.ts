@@ -1,5 +1,5 @@
 import { expect, test } from '@grafana/plugin-e2e';
-import { collectQueryResponses, framesOf, valuesOf } from './frames';
+import { collectQueryResponses, framesOf, valuesOf, waitForPanelResponses } from './frames';
 
 const panelQueryCount = 18;
 const knownDeviceEventMessage =
@@ -14,10 +14,10 @@ test('provisioned test dashboard should render all panels without errors', async
   const dashboard = await readProvisionedDashboard({ fileName: 'test_dashboard.json' });
   const queries = collectQueryResponses(page);
   const dashboardPage = await gotoDashboardPage(dashboard);
+  const panelResponses = await waitForPanelResponses(queries, panelQueryCount);
   await dashboardPage.waitForPanelsQueriesToComplete({ scrollAll: true });
 
   expect(queries.failed).toEqual([]);
-  const panelResponses = queries.succeeded.filter((res) => !res.request().postData()?.includes('"refId":"Anno"'));
   expect(panelResponses).toHaveLength(panelQueryCount);
   await expect(dashboardPage).toHavePanelErrors(0);
   for (const title of ['Temperatures table', 'Temperatures table (mocked)']) {

@@ -1,12 +1,14 @@
 import { DataFrameJSON } from '@grafana/data';
-import { Page, Response } from '@playwright/test';
+import { expect, Page, Response } from '@playwright/test';
 
 export function valuesOf(frame: DataFrameJSON, fieldName: string): unknown[] {
   const index = frame.schema!.fields.findIndex((field) => field.name === fieldName);
   return frame.data!.values[index];
 }
 
-export function collectQueryResponses(page: Page): { failed: string[]; succeeded: Response[] } {
+type QueryResponses = { failed: string[]; succeeded: Response[] };
+
+export function collectQueryResponses(page: Page): QueryResponses {
   const failed: string[] = [];
   const succeeded: Response[] = [];
   page.on('response', (res) => {
@@ -20,6 +22,15 @@ export function collectQueryResponses(page: Page): { failed: string[]; succeeded
     }
   });
   return { failed, succeeded };
+}
+
+export async function waitForPanelResponses(queries: QueryResponses, panelCount: number): Promise<Response[]> {
+  const panelResponses = () =>
+    queries.succeeded.filter((res) => !(res.request().postData() ?? '').includes('"refId":"Anno"'));
+  await expect
+    .poll(() => queries.failed.length + panelResponses().length, { timeout: 20_000 })
+    .toBeGreaterThanOrEqual(panelCount);
+  return panelResponses();
 }
 
 export async function framesOf(responses: Response[], ...requestParts: string[]): Promise<DataFrameJSON[]> {

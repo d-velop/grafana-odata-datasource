@@ -1,6 +1,6 @@
 import { DashboardPage, expect, test } from '@grafana/plugin-e2e';
 import { Page } from '@playwright/test';
-import { collectQueryResponses, framesOf, valuesOf } from './frames';
+import { collectQueryResponses, framesOf, valuesOf, waitForPanelResponses } from './frames';
 
 const panelCount = 5;
 
@@ -33,12 +33,13 @@ test('every panel of the smart home dashboard shows the selected room', async ({
   const queries = collectQueryResponses(page);
 
   const dashboardPage = await gotoDashboardPage(dashboard);
+  const panelResponses = await waitForPanelResponses(queries, panelCount);
   await dashboardPage.waitForPanelsQueriesToComplete({ scrollAll: true });
 
   expect(queries.failed).toEqual([]);
   await expect(dashboardPage).toHavePanelErrors(0);
-  expect(queries.succeeded).toHaveLength(panelCount);
-  for (const res of queries.succeeded) {
+  expect(panelResponses).toHaveLength(panelCount);
+  for (const res of panelResponses) {
     expect(res.request().postData()).toContain('"value":"Kitchen"');
   }
   await expect(dashboardPage.getPanelByTitle('Average temperature').locator).toContainText(/\d+\.\d\s?°C/);
