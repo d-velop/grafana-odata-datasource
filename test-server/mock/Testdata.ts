@@ -71,3 +71,49 @@ export function GenerateRooms()
   }
   return values;
 }
+
+const ROOMS = ['Living room', 'Kitchen', 'Bedroom', 'Bathroom', "Children's room", 'Hallway'];
+
+type DeviceEvent = { device: string; level: string; message: () => string };
+
+const DEVICE_EVENTS: DeviceEvent[] = [
+  { device: 'Window contact', level: 'info', message: () => 'Window opened' },
+  { device: 'Window contact', level: 'info', message: () => 'Window closed' },
+  { device: 'Motion sensor', level: 'info', message: () => 'Motion detected' },
+  { device: 'Light', level: 'info', message: () => 'Light switched on' },
+  { device: 'Light', level: 'info', message: () => 'Light switched off' },
+  { device: 'Thermostat', level: 'info', message: () => `Heating set to ${(19 + Math.random() * 4).toFixed(1)} °C` },
+  { device: 'Smoke detector', level: 'info', message: () => 'Self-test passed' },
+  { device: 'Window contact', level: 'warning', message: () => 'Window open for 30 minutes while heating' },
+  { device: 'Motion sensor', level: 'warning', message: () => `Battery low (${5 + Math.floor(Math.random() * 16)} %)` },
+  { device: 'Thermostat', level: 'error', message: () => 'Thermostat offline' },
+  { device: 'Smoke detector', level: 'error', message: () => 'Smoke detector not responding' },
+];
+
+function randomDeviceEvent(): DeviceEvent {
+  const chance = Math.random();
+  const level = chance < 0.85 ? 'info' : chance < 0.97 ? 'warning' : 'error';
+  const candidates = DEVICE_EVENTS.filter((event) => event.level === level);
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+export function GenerateDeviceEvents() {
+  const count = 300;
+  const durationMs = 1000 * 60 * 1000;
+  const startTime = Date.now() - durationMs;
+  const values = [];
+  for (let i = 0; i < count; i++) {
+    const guaranteedIndex = i - (count - DEVICE_EVENTS.length);
+    const event = guaranteedIndex >= 0 ? DEVICE_EVENTS[guaranteedIndex] : randomDeviceEvent();
+    const epochMs = startTime + Math.floor((i * durationMs) / count) + Math.floor(Math.random() * 10000);
+    values.push({
+      id: uuidv4(),
+      time: new Date(epochMs).toISOString(),
+      room: ROOMS[i % ROOMS.length],
+      device: event.device,
+      level: event.level,
+      message: event.message(),
+    });
+  }
+  return values;
+}

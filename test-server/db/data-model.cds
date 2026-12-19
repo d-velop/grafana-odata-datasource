@@ -20,6 +20,15 @@ entity Rooms {
     key id : UUID;
     name: String
 }
+
+entity DeviceEvents {
+    key id  : UUID;
+    time    : DateTime;
+    room    : String;
+    device  : String;
+    level   : String;
+    message : String;
+}
 entity TestPrimitives {
     key guid          : UUID;
     dateTimeOffset    : DateTime;

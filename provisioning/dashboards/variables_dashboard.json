@@ -20,14 +20,18 @@
             "uid": "PD461F79B494E0A01"
           },
           "entitySet": {
-            "entityType": "TestService.Rooms",
-            "name": "Rooms"
+            "entityType": "TestService.DeviceEvents",
+            "name": "DeviceEvents"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
           },
           "filterConditions": [
             {
               "operator": "eq",
               "property": {
-                "name": "name",
+                "name": "room",
                 "type": "Edm.String"
               },
               "value": "$room"
@@ -35,14 +39,26 @@
           ],
           "properties": [
             {
-              "name": "name",
+              "name": "room",
+              "type": "Edm.String"
+            },
+            {
+              "name": "device",
+              "type": "Edm.String"
+            },
+            {
+              "name": "level",
+              "type": "Edm.String"
+            },
+            {
+              "name": "message",
               "type": "Edm.String"
             }
           ],
           "refId": "A"
         }
       ],
-      "title": "Selected room",
+      "title": "Events in the selected room",
       "type": "table"
     }
   ],
@@ -51,28 +67,43 @@
     "list": [
       {
         "current": {
-          "text": "Room 1",
-          "value": "Room 1"
+          "text": "Kitchen",
+          "value": "Kitchen"
         },
         "name": "room",
         "options": [
           {
+            "selected": false,
+            "text": "Living room",
+            "value": "Living room"
+          },
+          {
             "selected": true,
-            "text": "Room 1",
-            "value": "Room 1"
+            "text": "Kitchen",
+            "value": "Kitchen"
           },
           {
             "selected": false,
-            "text": "Room 2",
-            "value": "Room 2"
+            "text": "Bedroom",
+            "value": "Bedroom"
           },
           {
             "selected": false,
-            "text": "Rock 'n' Roll",
-            "value": "Rock 'n' Roll"
+            "text": "Bathroom",
+            "value": "Bathroom"
+          },
+          {
+            "selected": false,
+            "text": "Children's room",
+            "value": "Children's room"
+          },
+          {
+            "selected": false,
+            "text": "Hallway",
+            "value": "Hallway"
           }
         ],
-        "query": "Room 1,Room 2,Rock 'n' Roll",
+        "query": "Living room,Kitchen,Bedroom,Bathroom,Children's room,Hallway",
         "type": "custom"
       }
     ]

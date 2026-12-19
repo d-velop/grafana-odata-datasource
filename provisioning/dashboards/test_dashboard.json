@@ -709,22 +709,35 @@
           },
           "refId": "A",
           "entitySet": {
-            "entityType": "TestService.Temperatures",
-            "name": "Temperatures"
+            "entityType": "TestService.DeviceEvents",
+            "name": "DeviceEvents"
           },
           "timeProperty": {
             "name": "time",
             "type": "Edm.DateTimeOffset"
           },
-          "properties": [],
+          "properties": [
+            {
+              "name": "room",
+              "type": "Edm.String"
+            },
+            {
+              "name": "device",
+              "type": "Edm.String"
+            }
+          ],
           "format": "Logs",
           "logLineProperty": {
-            "name": "unit",
+            "name": "message",
+            "type": "Edm.String"
+          },
+          "logLevelProperty": {
+            "name": "level",
             "type": "Edm.String"
           }
         }
       ],
-      "title": "Temperatures logs",
+      "title": "Device events",
       "type": "logs"
     },
     {
@@ -757,22 +770,35 @@
           },
           "refId": "A",
           "entitySet": {
-            "entityType": "TestService.Temperatures",
-            "name": "Temperatures"
+            "entityType": "TestService.DeviceEvents",
+            "name": "DeviceEvents"
           },
           "timeProperty": {
             "name": "time",
             "type": "Edm.DateTimeOffset"
           },
-          "properties": [],
+          "properties": [
+            {
+              "name": "room",
+              "type": "Edm.String"
+            },
+            {
+              "name": "device",
+              "type": "Edm.String"
+            }
+          ],
           "format": "Logs",
           "logLineProperty": {
-            "name": "unit",
+            "name": "message",
+            "type": "Edm.String"
+          },
+          "logLevelProperty": {
+            "name": "level",
             "type": "Edm.String"
           }
         }
       ],
-      "title": "Temperatures logs (V2)",
+      "title": "Device events (V2)",
       "type": "logs"
     },
     {
@@ -968,28 +994,44 @@
           },
           "refId": "A",
           "entitySet": {
-            "entityType": "TestService.Rooms",
-            "name": "Rooms"
+            "entityType": "TestService.DeviceEvents",
+            "name": "DeviceEvents"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
           },
           "properties": [
             {
-              "name": "name",
+              "name": "room",
+              "type": "Edm.String"
+            },
+            {
+              "name": "device",
+              "type": "Edm.String"
+            },
+            {
+              "name": "level",
+              "type": "Edm.String"
+            },
+            {
+              "name": "message",
               "type": "Edm.String"
             }
           ],
           "filterConditions": [
             {
               "property": {
-                "name": "name",
+                "name": "room",
                 "type": "Edm.String"
               },
               "operator": "eq",
-              "value": "Room 1"
+              "value": "Kitchen"
             }
           ]
         }
       ],
-      "title": "Room filter",
+      "title": "Kitchen events",
       "type": "table"
     },
     {
@@ -1055,28 +1097,44 @@
           },
           "refId": "A",
           "entitySet": {
-            "entityType": "TestService.Rooms",
-            "name": "Rooms"
+            "entityType": "TestService.DeviceEvents",
+            "name": "DeviceEvents"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
           },
           "properties": [
             {
-              "name": "name",
+              "name": "room",
+              "type": "Edm.String"
+            },
+            {
+              "name": "device",
+              "type": "Edm.String"
+            },
+            {
+              "name": "level",
+              "type": "Edm.String"
+            },
+            {
+              "name": "message",
               "type": "Edm.String"
             }
           ],
           "filterConditions": [
             {
               "property": {
-                "name": "name",
+                "name": "room",
                 "type": "Edm.String"
               },
               "operator": "eq",
-              "value": "Room 1"
+              "value": "Kitchen"
             }
           ]
         }
       ],
-      "title": "Room filter (V2)",
+      "title": "Kitchen events (V2)",
       "type": "table"
     },
     {
@@ -1142,28 +1200,44 @@
           },
           "refId": "A",
           "entitySet": {
-            "entityType": "TestService.Rooms",
-            "name": "Rooms"
+            "entityType": "TestService.DeviceEvents",
+            "name": "DeviceEvents"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
           },
           "properties": [
             {
-              "name": "name",
+              "name": "room",
+              "type": "Edm.String"
+            },
+            {
+              "name": "device",
+              "type": "Edm.String"
+            },
+            {
+              "name": "level",
+              "type": "Edm.String"
+            },
+            {
+              "name": "message",
               "type": "Edm.String"
             }
           ],
           "filterConditions": [
             {
               "property": {
-                "name": "name",
+                "name": "room",
                 "type": "Edm.String"
               },
               "operator": "eq",
-              "value": "Room 1's"
+              "value": "Children's room"
             }
           ]
         }
       ],
-      "title": "Room filter with apostrophe",
+      "title": "Children's room events",
       "type": "table"
     },
     {
@@ -1229,28 +1303,44 @@
           },
           "refId": "A",
           "entitySet": {
-            "entityType": "TestService.Rooms",
-            "name": "Rooms"
+            "entityType": "TestService.DeviceEvents",
+            "name": "DeviceEvents"
+          },
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
           },
           "properties": [
             {
-              "name": "name",
+              "name": "room",
+              "type": "Edm.String"
+            },
+            {
+              "name": "device",
+              "type": "Edm.String"
+            },
+            {
+              "name": "level",
+              "type": "Edm.String"
+            },
+            {
+              "name": "message",
               "type": "Edm.String"
             }
           ],
           "filterConditions": [
             {
               "property": {
-                "name": "name",
+                "name": "room",
                 "type": "Edm.String"
               },
               "operator": "eq",
-              "value": "Room 1's"
+              "value": "Children's room"
             }
           ]
         }
       ],
-      "title": "Room filter with apostrophe (V2)",
+      "title": "Children's room events (V2)",
       "type": "table"
     },
     {

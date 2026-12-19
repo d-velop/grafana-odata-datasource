@@ -21,6 +21,7 @@ export default async function globalSetup() {
     throw new Error(`test-server: expected 100 Rooms, got ${roomCount}`);
   }
   await expectNonEmptyValue('/odata/v4/test/Temperatures?$top=1');
+  await expectNonEmptyValue('/odata/v4/test/DeviceEvents?$top=1');
   await get('/mock/$metadata');
   await expectNonEmptyValue('/mock/temperatures');
 }
