@@ -51,12 +51,12 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
       await row.getByRole('button', { name: '+ Filter condition' }).click();
       await choose(page, panelEditPage, 'Filter property', 'name');
       await choose(page, panelEditPage, 'Filter operator', 'eq');
-      const response = queryResponseContaining(page, 'Room 42');
-      await row.getByRole('textbox', { name: 'Filter value' }).fill('Room 42');
+      const response = queryResponseContaining(page, 'Kitchen');
+      await row.getByRole('textbox', { name: 'Filter value' }).fill('Kitchen');
       await row.getByRole('textbox', { name: 'Filter value' }).blur();
 
       await expect(response).toBeOK();
-      await expect(panelEditPage.panel.data).toHaveText(['Room 42']);
+      await expect(panelEditPage.panel.data).toHaveText(['Kitchen']);
     });
 
     test('should query text filter value with apostrophe', async ({ panelEditPage, page }) => {
@@ -67,11 +67,12 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
       await row.getByRole('button', { name: '+ Filter condition' }).click();
       await choose(page, panelEditPage, 'Filter property', 'name');
       await choose(page, panelEditPage, 'Filter operator', 'eq');
-      const response = queryResponseContaining(page, "Room 1's");
-      await row.getByRole('textbox', { name: 'Filter value' }).fill("Room 1's");
+      const response = queryResponseContaining(page, "Children's room");
+      await row.getByRole('textbox', { name: 'Filter value' }).fill("Children's room");
       await row.getByRole('textbox', { name: 'Filter value' }).blur();
 
       await expect(response).toBeOK();
+      await expect(panelEditPage.panel.data).toHaveText(["Children's room"]);
     });
 
     test('should count entities matching the filter', async ({ panelEditPage, page }) => {
@@ -80,7 +81,7 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
       await row.getByRole('button', { name: '+ Filter condition' }).click();
       await choose(page, panelEditPage, 'Filter property', 'name');
       await choose(page, panelEditPage, 'Filter operator', 'eq');
-      await row.getByRole('textbox', { name: 'Filter value' }).fill('Room 1');
+      await row.getByRole('textbox', { name: 'Filter value' }).fill('Kitchen');
       await row.getByRole('textbox', { name: 'Filter value' }).blur();
       const response = queryResponseContaining(page, '"format":"Count"');
       await row.getByRole('radio', { name: 'Count' }).check();

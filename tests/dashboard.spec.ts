@@ -1,40 +1,56 @@
 import { expect, test } from '@grafana/plugin-e2e';
+import { collectQueryResponses, framesOf, valuesOf, waitForPanelResponses } from './frames';
+
+const panelQueryCount = 18;
+const knownDeviceEventMessage =
+  /Window opened|Window closed|Motion detected|Light switched o(n|ff)|Heating set to|Self-test passed|Window open for 30 minutes|Battery low|Thermostat offline|Smoke detector not responding/;
 
 test('provisioned test dashboard should render all panels without errors', async ({
   gotoDashboardPage,
   readProvisionedDashboard,
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 2400 });
+  await page.setViewportSize({ width: 1280, height: 3000 });
   const dashboard = await readProvisionedDashboard({ fileName: 'test_dashboard.json' });
-  const failedQueries: string[] = [];
-  page.on('response', (res) => {
-    if (res.url().includes('/api/ds/query') && !res.ok()) {
-      failedQueries.push(`${res.status()} ${res.request().postData()}`);
-    }
-  });
+  const queries = collectQueryResponses(page);
   const dashboardPage = await gotoDashboardPage(dashboard);
+  const panelResponses = await waitForPanelResponses(queries, panelQueryCount);
   await dashboardPage.waitForPanelsQueriesToComplete({ scrollAll: true });
 
-  expect(failedQueries).toEqual([]);
+  expect(queries.failed).toEqual([]);
+  expect(panelResponses).toHaveLength(panelQueryCount);
   await expect(dashboardPage).toHavePanelErrors(0);
   for (const title of ['Temperatures table', 'Temperatures table (mocked)']) {
     await expect(dashboardPage.getPanelByTitle(title).data.first()).toBeVisible();
   }
-  for (const title of ['Room filter', 'Room filter (V2)']) {
-    const panel = dashboardPage.getPanelByTitle(title);
-    await panel.scrollIntoView();
-    await expect(panel.data).toHaveText(['Room 1']);
+  for (const room of ['Kitchen', "Children's room"]) {
+    for (const title of [`${room} events`, `${room} events (V2)`]) {
+      const panel = dashboardPage.getPanelByTitle(title);
+      await panel.scrollIntoView();
+      await expect(panel.data.filter({ hasText: room }).first()).toBeVisible();
+    }
+    const frames = await framesOf(queries.succeeded, `"value":"${room}"`);
+    expect(frames).toHaveLength(2);
+    for (const frame of frames) {
+      const rooms = valuesOf(frame, 'room');
+      expect(rooms.length).toBeGreaterThan(0);
+      expect(new Set(rooms)).toEqual(new Set([room]));
+    }
   }
   for (const title of ['Temperatures count', 'Temperatures count (V2)']) {
     const panel = dashboardPage.getPanelByTitle(title);
     await panel.scrollIntoView();
     await expect(panel.locator.getByText(/^\d+$/)).toBeVisible();
   }
-  for (const title of ['Temperatures logs', 'Temperatures logs (V2)']) {
+  for (const title of ['Device events', 'Device events (V2)']) {
     const panel = dashboardPage.getPanelByTitle(title);
     await panel.scrollIntoView();
-    await expect(panel.locator).toContainText(/\d{2}:\d{2}:\d{2}\.\d{3}\s*[CFK]/);
+    await expect(panel.locator).toContainText(knownDeviceEventMessage);
+  }
+  const logFrames = await framesOf(queries.succeeded, '"format":"Logs"');
+  expect(logFrames).toHaveLength(2);
+  for (const frame of logFrames) {
+    expect([...new Set(valuesOf(frame, 'level'))].sort()).toEqual(['error', 'info', 'warning']);
   }
 });
 

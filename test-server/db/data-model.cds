@@ -3,6 +3,8 @@ namespace test;
 entity Temperatures {
     key id          : UUID;
     time            : DateTime;
+    room            : String;
+    temperature     : Double;
     sampledAt       : Timestamp;
     measurementDate : Date;
     epoch           : Int64;
@@ -19,6 +21,15 @@ entity Temperatures {
 entity Rooms {
     key id : UUID;
     name: String
+}
+
+entity DeviceEvents {
+    key id  : UUID;
+    time    : DateTime;
+    room    : String;
+    device  : String;
+    level   : String;
+    message : String;
 }
 entity TestPrimitives {
     key guid          : UUID;
