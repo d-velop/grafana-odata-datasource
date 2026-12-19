@@ -1,6 +1,7 @@
 import { expect, test } from '@grafana/plugin-e2e';
 import { collectQueryResponses, framesOf, valuesOf } from './frames';
 
+const panelQueryCount = 18;
 const knownDeviceEventMessage =
   /Window opened|Window closed|Motion detected|Light switched o(n|ff)|Heating set to|Self-test passed|Window open for 30 minutes|Battery low|Thermostat offline|Smoke detector not responding/;
 
@@ -9,13 +10,15 @@ test('provisioned test dashboard should render all panels without errors', async
   readProvisionedDashboard,
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 2400 });
+  await page.setViewportSize({ width: 1280, height: 3000 });
   const dashboard = await readProvisionedDashboard({ fileName: 'test_dashboard.json' });
   const queries = collectQueryResponses(page);
   const dashboardPage = await gotoDashboardPage(dashboard);
   await dashboardPage.waitForPanelsQueriesToComplete({ scrollAll: true });
 
   expect(queries.failed).toEqual([]);
+  const panelResponses = queries.succeeded.filter((res) => !res.request().postData()?.includes('"refId":"Anno"'));
+  expect(panelResponses).toHaveLength(panelQueryCount);
   await expect(dashboardPage).toHavePanelErrors(0);
   for (const title of ['Temperatures table', 'Temperatures table (mocked)']) {
     await expect(dashboardPage.getPanelByTitle(title).data.first()).toBeVisible();

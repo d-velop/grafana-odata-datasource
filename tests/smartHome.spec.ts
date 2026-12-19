@@ -4,6 +4,8 @@ import { collectQueryResponses, framesOf, valuesOf } from './frames';
 
 const panelCount = 5;
 
+test.use({ viewport: { width: 1280, height: 1200 } });
+
 async function selectRoom(dashboardPage: DashboardPage, page: Page, from: string, to: string) {
   await dashboardPage
     .getByGrafanaSelector(
