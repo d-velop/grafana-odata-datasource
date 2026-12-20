@@ -136,6 +136,29 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
       expect(queryCount).toBe(1);
     });
 
+    test.describe('in a narrow window', () => {
+      test.use({ viewport: { width: 1024, height: 900 } });
+
+      test('should show all fields', async ({ panelEditPage, page }) => {
+        const row = panelEditPage.getQueryEditorRow('A');
+        await choose(page, panelEditPage, 'Entity set', 'Temperatures');
+        await choose(page, panelEditPage, 'Time property', 'time');
+        await row.getByRole('button', { name: '+ Filter condition' }).click();
+
+        const rowBox = (await row.boundingBox())!;
+        for (const field of [
+          row.getByRole('combobox', { name: 'Time property', exact: true }),
+          row.getByRole('combobox', { name: 'Series by', exact: true }),
+          row.getByRole('combobox', { name: 'Filter operator', exact: true }),
+          row.getByRole('textbox', { name: 'Filter value' }),
+          row.getByRole('button', { name: '-', exact: true }),
+        ]) {
+          const box = (await field.boundingBox())!;
+          expect(box.x + box.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
+        }
+      });
+    });
+
     test('should query entity set within dashboard time range', async ({ panelEditPage, page }) => {
       const row = panelEditPage.getQueryEditorRow('A');
       await choose(page, panelEditPage, 'Entity set', 'Temperatures');
