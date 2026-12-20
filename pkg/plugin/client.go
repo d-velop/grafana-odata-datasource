@@ -36,9 +36,11 @@ type ODataClientImpl struct {
 }
 
 type queryResponse struct {
-	statusCode int
-	header     http.Header
-	body       []byte
+	statusCode  int
+	header      http.Header
+	body        []byte
+	requestUrl  *url.URL
+	executedUrl string
 }
 
 func (client *ODataClientImpl) get(ctx context.Context, url string, mimeType string) (*http.Response, error) {
@@ -84,35 +86,45 @@ func (client *ODataClientImpl) GetMetadata(ctx context.Context) (*http.Response,
 }
 
 func (client *ODataClientImpl) Get(ctx context.Context, entitySet string, properties []property, filterConditions []filterCondition) (*queryResponse, error) {
-	service, err := parseServiceUrl(client.baseUrl)
-	if err != nil {
-		return nil, err
-	}
-	return client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) *url.URL {
-		syntax := odata.FilterSyntax{Protocol: protocol, DateTimeLocation: client.DateTimeLocation()}
-		return buildQueryUrl(service, entitySet, properties, filterConditions, client.urlSpaceEncoding, syntax)
-	}, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
+	return client.execute(ctx, entitySet, properties, filterConditions, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
 		return client.compatibility.request(ctx, client, requestUrl)
 	})
 }
 
 func (client *ODataClientImpl) Count(ctx context.Context, entitySet string, filterConditions []filterCondition) (*queryResponse, error) {
+	return client.execute(ctx, path.Join(entitySet, odata.Count), nil, filterConditions, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
+		return client.send(ctx, requestUrl, "text/plain, application/json")
+	})
+}
+
+func (client *ODataClientImpl) execute(ctx context.Context, resourcePath string, properties []property, filterConditions []filterCondition, request requester) (*queryResponse, error) {
 	service, err := parseServiceUrl(client.baseUrl)
 	if err != nil {
 		return nil, err
 	}
-	return client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) *url.URL {
+	response, err := client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) *url.URL {
 		syntax := odata.FilterSyntax{Protocol: protocol, DateTimeLocation: client.DateTimeLocation()}
-		return buildQueryUrl(service, path.Join(entitySet, odata.Count), nil, filterConditions, client.urlSpaceEncoding, syntax)
-	}, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
-		log.DefaultLogger.Debug("Constructed request url", "url", requestUrl.String())
-		return readResponse(client.get(ctx, requestUrl.String(), "text/plain, application/json"))
-	})
+		return buildQueryUrl(service, resourcePath, properties, filterConditions, client.urlSpaceEncoding, syntax)
+	}, request)
+	if err != nil {
+		return nil, err
+	}
+	response.executedUrl = service.redact(response.requestUrl)
+	return response, nil
 }
 
 func (client *ODataClientImpl) query(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
+	return client.send(ctx, requestUrl, "application/json")
+}
+
+func (client *ODataClientImpl) send(ctx context.Context, requestUrl *url.URL, mimeType string) (*queryResponse, error) {
 	log.DefaultLogger.Debug("Constructed request url", "url", requestUrl.String())
-	return readResponse(client.get(ctx, requestUrl.String(), "application/json"))
+	response, err := readResponse(client.get(ctx, requestUrl.String(), mimeType))
+	if err != nil {
+		return nil, err
+	}
+	response.requestUrl = requestUrl
+	return response, nil
 }
 
 func readResponse(response *http.Response, err error) (*queryResponse, error) {
@@ -146,6 +158,20 @@ func parseServiceUrl(baseUrl string) (serviceUrl, error) {
 		return serviceUrl{}, fmt.Errorf("error parsing query: %w", err)
 	}
 	return serviceUrl{url: *parsedUrl, params: params}, nil
+}
+
+func (service serviceUrl) redact(requestUrl *url.URL) string {
+	redacted := *requestUrl
+	parameters := strings.Split(redacted.RawQuery, "&")
+	for i, parameter := range parameters {
+		encodedName, _, _ := strings.Cut(parameter, "=")
+		name, _ := url.QueryUnescape(encodedName)
+		if service.params.Has(name) && !strings.HasPrefix(name, "$") {
+			parameters[i] = encodedName + "=xxxxx"
+		}
+	}
+	redacted.RawQuery = strings.Join(parameters, "&")
+	return redacted.Redacted()
 }
 
 func buildQueryUrl(service serviceUrl, entitySet string, properties []property, filterConditions []filterCondition, urlSpaceEncoding string, syntax odata.FilterSyntax) *url.URL {

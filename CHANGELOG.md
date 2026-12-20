@@ -21,6 +21,8 @@
 - Explore shows results with only numbers besides the time property as graph and table instead of only as table
 - New value `Count` of the query option `Format`. It returns the number of entities matching the filter conditions and
   the time range, also if the service returns only the first page of entities, e.g. for stat panels and alert rules
+- The query inspector shows the URL requested from the OData service, also if the query failed. The password and the
+  values of additional parameters in the URL of the data source are hidden
 
 ### Breaking Changes
 - Requires Grafana 12.4 or later, the oldest version that still receives security fixes from Grafana Labs

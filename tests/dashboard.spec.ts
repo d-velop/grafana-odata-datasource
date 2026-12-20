@@ -19,6 +19,9 @@ test('provisioned test dashboard should render all panels without errors', async
 
   expect(queries.failed).toEqual([]);
   expect(panelResponses).toHaveLength(panelQueryCount);
+  for (const frame of await framesOf(panelResponses)) {
+    expect(frame.schema?.meta?.executedQueryString).toMatch(/^http:\/\/test-server:4004\/.+/);
+  }
   await expect(dashboardPage).toHavePanelErrors(0);
   for (const title of ['Temperatures table', 'Temperatures table (mocked)']) {
     await expect(dashboardPage.getPanelByTitle(title).data.first()).toBeVisible();

@@ -85,6 +85,11 @@ returns only the first page of entities. Use it e.g. in stat panels or alert rul
 The data source can also be used for annotation queries. Select at least one property in addition to the time
 property, otherwise Grafana finds no events.
 
+### Executed URL
+The query inspector of a panel (`Inspect` / `Query`) shows the URL the plugin requested from the OData service, also if
+the service rejected the query. The password and the values of additional parameters in the URL of the data source are
+replaced by `xxxxx`, so add them again before you use the URL elsewhere.
+
 ## Related Links
 * [Grafana](https://grafana.com) - the open source analytics & monitoring solution for many data sources
 * [Build a Grafana data source plugin](https://grafana.com/tutorials/build-a-data-source-plugin/) - a tutorial that 

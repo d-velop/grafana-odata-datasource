@@ -252,18 +252,16 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 
 	log.DefaultLogger.Debug("request response status", "status", resp.statusCode)
 	if err := statusError(resp); err != nil {
-		response.Error = err
-		return response
+		return failedResponse(query.RefID, resp, err)
 	}
 	if odata.IsMarkup(resp.body) {
-		response.Error = errors.New("the service returned XML or HTML, but only JSON is supported")
-		return response
+		return failedResponse(query.RefID, resp, errors.New("the service returned XML or HTML, but only JSON is supported"))
 	}
 	entries, err := odata.MapToResponse(resp.body)
 	if err != nil {
-		response.Error = err
-		return response
+		return failedResponse(query.RefID, resp, err)
 	}
+	frame.Meta.ExecutedQueryString = resp.executedUrl
 
 	if entries == nil {
 		frame.AppendNotices(UnknownResponseNotice())
@@ -299,20 +297,25 @@ func count(ctx context.Context, clientInstance ODataClient, query backend.DataQu
 		return response
 	}
 	if err := statusError(resp); err != nil {
-		response.Error = err
-		return response
+		return failedResponse(query.RefID, resp, err)
 	}
 	value, err := strconv.ParseInt(strings.TrimSpace(strings.TrimPrefix(string(resp.body), "\ufeff")), 10, 64)
 	if err != nil {
-		response.Error = errors.New("the service did not return a number for $count")
-		return response
+		return failedResponse(query.RefID, resp, errors.New("the service did not return a number for $count"))
 	}
 	frame := data.NewFrame(query.RefID, data.NewField("count", nil, []int64{value}))
+	frame.Meta = &data.FrameMeta{ExecutedQueryString: resp.executedUrl}
 	if ignoredFilterConditions > 0 {
 		frame.AppendNotices(IgnoredFilterConditionsNotice(ignoredFilterConditions))
 	}
 	response.Frames = append(response.Frames, frame)
 	return response
+}
+
+func failedResponse(refId string, resp *queryResponse, err error) backend.DataResponse {
+	frame := data.NewFrame(refId)
+	frame.Meta = &data.FrameMeta{ExecutedQueryString: resp.executedUrl}
+	return backend.DataResponse{Error: err, Frames: data.Frames{frame}}
 }
 
 func statusError(resp *queryResponse) error {

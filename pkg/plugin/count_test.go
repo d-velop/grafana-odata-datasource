@@ -146,6 +146,7 @@ func TestCount(t *testing.T) {
 			}
 			require.NoError(t, response.Error)
 			expected := data.NewFrame("A", data.NewField("count", nil, []int64{table.expectedCount}))
+			expected.Meta = &data.FrameMeta{ExecutedQueryString: response.Frames[0].Meta.ExecutedQueryString}
 			if table.expectedNotice != "" {
 				expected.AppendNotices(data.Notice{Severity: data.NoticeSeverityWarning, Text: table.expectedNotice})
 			}
