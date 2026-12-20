@@ -112,6 +112,9 @@ with those of release 1.2.1. The files are located in `pkg/plugin/testdata/compa
 A failing test means that existing installations would behave differently. If this is intended, add the difference to
 `changes-since-1.2.1.json` and describe it in the [CHANGELOG](CHANGELOG.md).
 
+The test sorts the recorded results by time if the query has a time property. Release 1.2.1 kept the order of the
+service, this is the only difference which is not listed per case.
+
 New cases have to be recorded with the code of the release. Copy the test and `cases.json` to a checkout of the tag and
 execute the following command there:
 

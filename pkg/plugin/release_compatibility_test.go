@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 	"time"
 
@@ -78,11 +79,38 @@ func TestCompatibilityWithRelease121(t *testing.T) {
 				require.NotEqual(t, expected, change.Outcome)
 				expected = change.Outcome
 			}
-			require.Equal(t, expected, execute(t, c))
+			require.Equal(t, sortedByTime(t, expected), execute(t, c))
 			delete(changes, c.Name)
 		})
 	}
 	require.Empty(t, changes)
+}
+
+func sortedByTime(t *testing.T, outcome compatibilityOutcome) compatibilityOutcome {
+	t.Helper()
+	if len(outcome.Fields) == 0 || outcome.Fields[0].Labels["time"] == "" {
+		return outcome
+	}
+	times := make([]time.Time, len(outcome.Fields[0].Values))
+	rows := make([]int, len(times))
+	for i, value := range outcome.Fields[0].Values {
+		rows[i] = i
+		if value != "null" {
+			timestamp, err := time.Parse(time.RFC3339Nano, value)
+			require.NoError(t, err)
+			times[i] = timestamp
+		}
+	}
+	slices.SortStableFunc(rows, func(a, b int) int { return times[a].Compare(times[b]) })
+	fields := slices.Clone(outcome.Fields)
+	for i, field := range fields {
+		fields[i].Values = make([]string, len(rows))
+		for j, row := range rows {
+			fields[i].Values[j] = field.Values[row]
+		}
+	}
+	outcome.Fields = fields
+	return outcome
 }
 
 func readCompatibilityFile(t *testing.T, name string, target any) {
