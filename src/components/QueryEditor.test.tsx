@@ -3,6 +3,11 @@ import React from 'react';
 import { ODataSource } from '../DataSource';
 import { Metadata, ODataQuery, Property, QueryFormat } from '../types';
 import { QueryEditor } from './QueryEditor';
+import { SeriesBySelect } from './SeriesBySelect';
+
+jest.mock('./SeriesBySelect', () => ({
+  SeriesBySelect: jest.fn(jest.requireActual('./SeriesBySelect').SeriesBySelect),
+}));
 
 const measuredAt: Property = { name: 'measuredAt', type: 'Edm.DateTimeOffset' };
 const recordedOn: Property = { name: 'recordedOn', type: 'Edm.Date' };
@@ -336,6 +341,21 @@ describe('QueryEditor', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Remove severity' })));
 
     expect(onChange).toHaveBeenCalledWith({ ...query, seriesProperties: [removed] });
+  });
+
+  it.each([
+    ['the same series properties', [severity, reading], [severity, reading], false],
+    ['still no series property', undefined, [], false],
+    ['another order', [severity, reading], [reading, severity], true],
+    ['fewer series properties', [severity, reading], [severity], true],
+    ['a replaced series property', [severity], [reading], true],
+  ])('updates the query only for a changed selection, reported: %s', async (_, seriesProperties, reported, isChange) => {
+    const { onChange, onRunQuery } = await renderEditor({ timeProperty: measuredAt, seriesProperties });
+
+    jest.mocked(SeriesBySelect).mock.lastCall![0].onChange(reported);
+
+    expect(onChange).toHaveBeenCalledTimes(isChange ? 1 : 0);
+    expect(onRunQuery).toHaveBeenCalledTimes(isChange ? 1 : 0);
   });
 
   it('does not show the time property as selected series property', async () => {

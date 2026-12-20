@@ -148,6 +148,10 @@ export class QueryEditor extends PureComponent<Props, State> {
   };
 
   onSeriesPropertiesChange = (seriesProperties: Property[]) => {
+    const current = this.props.query.seriesProperties ?? [];
+    if (current.length === seriesProperties.length && current.every(({ name }, i) => name === seriesProperties[i].name)) {
+      return;
+    }
     this.update({ ...this.props.query, seriesProperties });
   };
 

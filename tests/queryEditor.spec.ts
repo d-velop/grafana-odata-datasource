@@ -125,11 +125,15 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
       await choose(page, panelEditPage, 'Time property', 'time');
       await row.getByRole('button', { name: '+ Select' }).click();
       await choose(page, panelEditPage, 'Select property', 'temperature');
-      const response = queryResponseContaining(page, '"seriesProperties":[{"name":"room"');
+      const queryPart = '"seriesProperties":[{"name":"room"';
+      let queryCount = 0;
+      page.on('request', (req) => (queryCount += (req.postData() ?? '').includes(queryPart) ? 1 : 0));
+      const response = queryResponseContaining(page, queryPart);
       await choose(page, panelEditPage, 'Series by', 'room');
 
       await expect(response).toBeOK();
       expect(seriesLabelsOf(await (await response).json(), 'A')).toEqual(roomLabels);
+      expect(queryCount).toBe(1);
     });
 
     test('should query entity set within dashboard time range', async ({ panelEditPage, page }) => {
