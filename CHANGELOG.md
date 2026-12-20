@@ -42,6 +42,9 @@
 - Forward the cookies listed in `Allowed cookies` to the OData service also without `Forward OAuth Identity`
 - Keep template variables in filter values after the panel menu was opened, so that changing a variable queries its new value and saving the dashboard keeps the variable
 - Show the query editor when the data source is selected for annotations
+- Sort the result by time if a time property is selected. Alert rules and panels which use the last value picked the last
+  entity returned by the service, which is not necessarily the latest one. Tables now start with the earliest entity
+  unless the panel defines another order
 - Clear the selected entity set, property or operator in the query editor with the Delete or Backspace key
 - Escape apostrophes in text filter values. A value like `B's Beverages` caused an error before, values with doubled
   apostrophes like `B''s Beverages` keep working. Values of dashboard variables are always escaped, so variable values

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -275,13 +276,20 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 		response.Frames = seriesFrames(frame, columns, qm.SeriesProperties, entries, clientInstance.DateTimeLocation())
 		return response
 	}
+	var rows [][]interface{}
 	for _, entry := range entries {
 		object, ok := entry.(map[string]interface{})
 		if !ok {
 			// TODO: error handling
 			continue
 		}
-		frame.AppendRow(rowOf(object, columns, clientInstance.DateTimeLocation())...)
+		rows = append(rows, rowOf(object, columns, clientInstance.DateTimeLocation()))
+	}
+	if qm.TimeProperty != nil && qm.Format != formatLogs {
+		slices.SortStableFunc(rows, compareTime)
+	}
+	for _, row := range rows {
+		frame.AppendRow(row...)
 	}
 	response.Frames = append(response.Frames, frame)
 	return response

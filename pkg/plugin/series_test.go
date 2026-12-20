@@ -214,3 +214,47 @@ func TestQuery_SeriesByHasNoEffect(t *testing.T) {
 		})
 	}
 }
+
+func TestQuery_SortsByTime(t *testing.T) {
+	temperature := withPropertyOfType("temperature", odata.EdmDouble)
+	unit := withPropertyOfType("unit", odata.EdmString)
+	asReturned := []float64{21.5, 18, 21, 21.1, 17, 7, 8}
+	tables := []struct {
+		name     string
+		query    []func(*queryModel)
+		expected []float64
+	}{
+		{
+			name:     "with time property, missing times first and entities with the same time as returned",
+			query:    []func(*queryModel){withTimeProperty("time"), withProperties(temperature)},
+			expected: []float64{17, 7, 8, 21, 21.1, 18, 21.5},
+		},
+		{
+			name:     "not without time property",
+			query:    []func(*queryModel){withProperties(timeProp, temperature)},
+			expected: asReturned,
+		},
+		{
+			name:     "not for logs",
+			query:    []func(*queryModel){withTimeProperty("time"), withProperties(temperature), withLogsFormat(unit, nil)},
+			expected: asReturned,
+		},
+	}
+	for _, table := range tables {
+		t.Run(table.name, func(t *testing.T) {
+			// Act
+			response, _ := querySeries(t, measurements, table.query...)
+
+			// Assert
+			require.Len(t, response.Frames, 1)
+			field, _ := response.Frames[0].FieldByName("temperature")
+			var values []float64
+			for i := 0; i < field.Len(); i++ {
+				value, err := field.FloatAt(i)
+				require.NoError(t, err)
+				values = append(values, value)
+			}
+			require.Equal(t, table.expected, values)
+		})
+	}
+}

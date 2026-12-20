@@ -77,7 +77,7 @@ func TestQuery(t *testing.T) {
 			expected:          aDataResponse(withDefaultTestFrame()),
 		},
 		{
-			name: "success ordered",
+			name: "success sorted by time",
 			query: aDataQuery("defaultTestFrame", withQueryModel(withTimeProperty("time"),
 				withProperties(int32Prop, booleanProp, stringProp))),
 			mockODataResponse: anOdataResponse(
@@ -100,12 +100,6 @@ func TestQuery(t *testing.T) {
 				withField("boolean", []*bool{}),
 				withField("string", []*string{}),
 				withRow(
-					withRowValue(time.Date(2022, 1, 2, 0, 0, 0, 0, time.UTC)),
-					withRowValue(int32(10)),
-					withRowValue(false),
-					withRowValue("Hello"),
-				),
-				withRow(
 					withRowValue(time.Date(2000, 1, 2, 0, 0, 0, 0, time.UTC)),
 					nil, nil, nil,
 				),
@@ -113,6 +107,12 @@ func TestQuery(t *testing.T) {
 					withRowValue(time.Date(2010, 1, 2, 0, 0, 0, 0, time.UTC)),
 					nil, nil,
 					withRowValue("World"),
+				),
+				withRow(
+					withRowValue(time.Date(2022, 1, 2, 0, 0, 0, 0, time.UTC)),
+					withRowValue(int32(10)),
+					withRowValue(false),
+					withRowValue("Hello"),
 				),
 			)),
 		},
