@@ -145,11 +145,15 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
         await choose(page, panelEditPage, 'Time property', 'time');
         await row.getByRole('button', { name: '+ Filter condition' }).click();
 
+        const visibleSelect = (name: string) =>
+          row
+            .locator('.gf-form-select-box__control')
+            .filter({ has: page.getByRole('combobox', { name, exact: true }) });
         const rowBox = (await row.boundingBox())!;
         for (const field of [
-          row.getByRole('combobox', { name: 'Time property', exact: true }),
+          visibleSelect('Time property'),
+          visibleSelect('Filter operator'),
           row.getByRole('combobox', { name: 'Series by', exact: true }),
-          row.getByRole('combobox', { name: 'Filter operator', exact: true }),
           row.getByRole('textbox', { name: 'Filter value' }),
           row.getByRole('button', { name: '-', exact: true }),
         ]) {
