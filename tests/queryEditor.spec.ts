@@ -105,6 +105,19 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
       await expect(page.getByRole('tooltip')).toContainText('1 filter condition was ignored because it is incomplete.');
     });
 
+    test('should clear selections with the keyboard', async ({ panelEditPage, page }) => {
+      const row = panelEditPage.getQueryEditorRow('A');
+      await choose(page, panelEditPage, 'Entity set', 'Temperatures');
+      await choose(page, panelEditPage, 'Time property', 'time');
+
+      await row.getByRole('combobox', { name: 'Time property', exact: true }).press('Delete');
+      await expect(row.getByText('time', { exact: true })).toHaveCount(0);
+      await expect(row.getByText('Temperatures', { exact: true })).toBeVisible();
+
+      await row.getByRole('combobox', { name: 'Entity set', exact: true }).press('Backspace');
+      await expect(row.getByText('Temperatures', { exact: true })).toHaveCount(0);
+    });
+
     test('should query entity set within dashboard time range', async ({ panelEditPage, page }) => {
       const row = panelEditPage.getQueryEditorRow('A');
       await choose(page, panelEditPage, 'Entity set', 'Temperatures');
