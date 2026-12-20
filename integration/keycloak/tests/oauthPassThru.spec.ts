@@ -1,5 +1,7 @@
 import { expect, test } from '@grafana/plugin-e2e';
 
+test.use({ viewport: { width: 1280, height: 3000 } });
+
 test('health check of OData-Mock should succeed with forwarded Keycloak token', async ({
   gotoDataSourceConfigPage,
   readProvisionedDataSource,

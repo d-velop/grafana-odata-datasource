@@ -283,3 +283,66 @@ jobs:
             playwright-report/
             grafana-server.log
           retention-days: 5
+
+  keycloak-tests:
+    name: e2e test with Keycloak
+    needs: build
+    if: ${{ needs.build.outputs.has-e2e == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download plugin
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          name: ${{ needs.build.outputs.plugin-id }}-${{ needs.build.outputs.plugin-version }}
+
+      - name: Execute permissions on binary
+        run: chmod +x ./dist/gpx_*
+
+      - uses: pnpm/action-setup@v6.1.1
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dev dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Resolve dockerhost to the runner
+        run: echo '127.0.0.1 dockerhost' | sudo tee -a /etc/hosts
+
+      - name: Start Keycloak, test server and Grafana
+        run: ANONYMOUS_AUTH_ENABLED=false docker compose -f docker-compose.withKeycloak.yaml up -d --wait
+
+      - name: Wait for grafana server
+        uses: grafana/plugin-actions/wait-for-grafana@wait-for-grafana/v1.0.5
+        with:
+          url: http://dockerhost:3000/login
+
+      - name: Install Playwright Browsers
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Run Playwright tests
+        run: pnpm run e2e:keycloak
+
+      - name: Docker logs
+        if: ${{ failure() }}
+        run: docker compose -f docker-compose.withKeycloak.yaml logs --no-color > keycloak-setup.log
+
+      - name: Upload e2e report
+        uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: e2e-report-keycloak
+          path: |
+            playwright-report/
+            keycloak-setup.log
+          retention-days: 5

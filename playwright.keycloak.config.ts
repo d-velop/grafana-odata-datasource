@@ -5,7 +5,8 @@ export default defineConfig<PluginOptions>({
   testDir: './integration/keycloak/tests',
   retries: 0,
   workers: 1,
-  reporter: 'list',
+  forbidOnly: !!process.env.CI,
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'http://dockerhost:3000',
     launchOptions: {
