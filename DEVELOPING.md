@@ -247,7 +247,8 @@ For more information see: [test-server/README.md](test-server/README.md).
 ### E2E tests for Forward OAuth Identity
 
 The OAuth flow is covered by a separate Playwright suite in [integration/keycloak/tests](integration/keycloak/tests).
-It is not part of the CI pipeline and has to be run manually against the Keycloak setup:
+The CI runs it with a single Grafana version, the default of the Docker Compose setup. Run it locally against the Keycloak
+setup:
 
 ```bash
 pnpm run build
@@ -261,8 +262,8 @@ As a counter-check it verifies that `OData-Mock` rejects requests from a local G
 It also creates data sources with OAuth2 client credentials of the client `odata-client-credentials`, whose secret
 `1fakeClientCredentialsSecret0000` is part of `realm.json`, and checks them with a correct and a wrong secret.
 
-The test browser resolves `dockerhost` to `127.0.0.1` by itself, so the `/etc/hosts` entry is not required for this
-suite. Keycloak needs port `8080` on the host to be free.
+The tests also send requests outside of the browser, so the `/etc/hosts` entry described above is required for this suite.
+Keycloak needs port `8080` on the host to be free.
 
 ## Update create-plugin versions
 To update the plugin to use a newer version of the `create-plugin` tool, follow the instructions here:
