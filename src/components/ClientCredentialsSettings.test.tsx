@@ -51,6 +51,41 @@ describe('ClientCredentialsSettings', () => {
     });
   });
 
+  it.each([
+    ['oauth2-token-url', 'https://login.example.com/other', { oauth2TokenUrl: 'https://login.example.com/other' }],
+    ['oauth2-client-id', 'reporting', { oauth2ClientId: 'reporting' }],
+    ['oauth2-scopes', 'api://odata/.default', { oauth2Scopes: 'api://odata/.default' }],
+  ])('changes only the setting of %s', (inputId, value, expected) => {
+    const { options, onOptionsChange } = renderSettings(true);
+
+    fireEvent.change(document.getElementById(inputId)!, { target: { value } });
+
+    expect(onOptionsChange).toHaveBeenCalledTimes(1);
+    expect(onOptionsChange).toHaveBeenCalledWith({ ...options, jsonData: { ...jsonData, ...expected } });
+  });
+
+  it.each([
+    ['on', { urlSpaceEncoding: '%20' }, true],
+    ['off', jsonData, false],
+  ])('switches client credentials %s and keeps the other settings', (_, settings, expected) => {
+    const { options, onOptionsChange } = renderSettings(true, settings);
+
+    fireEvent.click(screen.getByRole('switch'));
+
+    expect(onOptionsChange).toHaveBeenCalledWith({
+      ...options,
+      jsonData: { ...settings, oauth2ClientCredentials: expected },
+    });
+  });
+
+  it('shows empty fields after client credentials are switched on', () => {
+    renderSettings(false, { urlSpaceEncoding: '%20', oauth2ClientCredentials: true });
+
+    for (const inputId of ['oauth2-token-url', 'oauth2-client-id', 'oauth2-client-secret', 'oauth2-scopes']) {
+      expect(document.getElementById(inputId)).toHaveValue('');
+    }
+  });
+
   it('hides the fields while client credentials are switched off', () => {
     renderSettings(false, { urlSpaceEncoding: '%20', oauth2ClientCredentials: false });
 

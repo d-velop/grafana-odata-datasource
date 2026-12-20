@@ -38,9 +38,18 @@ describe('ConfigEditor', () => {
     expect(onOptionsChange).not.toHaveBeenCalled();
   });
 
+  it('shows the defaults for a new data source', () => {
+    renderEditor({});
+
+    expect(screen.getByText('Auto')).toBeInTheDocument();
+    expect(screen.getByText('Coordinated Universal Time')).toBeInTheDocument();
+    expect(screen.getByText('Plus (+)')).toBeInTheDocument();
+  });
+
   it.each([
     ['config-odata-version', 'V2', { odataVersion: 'V2' }],
     ['config-date-time-timezone', 'Zurich', { dateTimeTimezone: 'Europe/Zurich' }],
+    ['config-url-space-encoding', 'Plus', { urlSpaceEncoding: '+' }],
   ])('changes only the setting of %s', (inputId, search, expected) => {
     const { options, onOptionsChange } = renderEditor(jsonDataOfRelease121);
 

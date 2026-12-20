@@ -10,7 +10,7 @@ module.exports = {
   coverageReporters: ['text', 'json-summary'],
   coverageThreshold: {
     global: {
-      statements: 72,
+      statements: 99,
     },
   },
 };
