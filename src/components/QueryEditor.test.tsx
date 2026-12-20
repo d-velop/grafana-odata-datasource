@@ -43,7 +43,7 @@ async function renderEditor(query: Partial<ODataQuery>, getResource = jest.fn().
   const onRunQuery = jest.fn();
   const datasource = { getResource } as unknown as ODataSource;
   const fullQuery = { refId: 'A', entitySet: events, ...query };
-  render(
+  const { unmount } = render(
     <QueryEditor
       datasource={datasource}
       query={fullQuery}
@@ -52,13 +52,19 @@ async function renderEditor(query: Partial<ODataQuery>, getResource = jest.fn().
     />
   );
   await act(async () => {});
-  return { query: fullQuery, onChange, onRunQuery };
+  return { query: fullQuery, onChange, onRunQuery, unmount };
 }
 
 function openSelect(label: string) {
   const input = screen.getByLabelText(label);
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 });
+}
+
+function clear(label: string, key: string) {
+  const input = screen.getByLabelText(label);
+  fireEvent.focus(input);
+  fireEvent.keyDown(input, { key });
 }
 
 function optionLabels() {
@@ -183,6 +189,30 @@ describe('QueryEditor', () => {
 
     expect(onChange).not.toHaveBeenCalled();
     expect(onRunQuery).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'Entity set',
+      { entitySet: undefined, timeProperty: null, properties: [], logLineProperty: null, logLevelProperty: null },
+    ],
+    ['Time property', { timeProperty: undefined }],
+    ['Log line', { logLineProperty: undefined }],
+    ['Log level', { logLevelProperty: undefined }],
+    ['Select property', { properties: [{ name: '', type: '' }] }],
+    ['Filter property', { filterConditions: [{ ...readingAboveOne, property: { name: '', type: '' } }] }],
+    ['Filter operator', { filterConditions: [{ ...readingAboveOne, operator: '' }] }],
+  ])('clears %s with the keyboard and runs the query', async (label, expected) => {
+    for (const key of ['Delete', 'Backspace']) {
+      const { query, onChange, onRunQuery, unmount } = await renderEditor(completeLogsQuery);
+
+      clear(label, key);
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith({ ...query, ...expected });
+      expect(onRunQuery).toHaveBeenCalledTimes(1);
+      unmount();
+    }
   });
 
   it.each([

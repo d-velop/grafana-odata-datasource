@@ -95,13 +95,13 @@ export class QueryEditor extends PureComponent<Props, State> {
     this.props.onRunQuery();
   };
 
-  onEntitySetChange = (option: SelectableValue<EntitySet>) => {
-    if (this.props.query.entitySet?.name === option.value?.name) {
+  onEntitySetChange = (option: SelectableValue<EntitySet> | null) => {
+    if (this.props.query.entitySet?.name === option?.value?.name) {
       return;
     }
     const { query } = this.props;
     const { metadata } = this.state;
-    const entitySet = option.value;
+    const entitySet = option?.value;
     const updatedQuery: ODataQuery = {
       ...query,
       entitySet,
@@ -120,37 +120,37 @@ export class QueryEditor extends PureComponent<Props, State> {
     );
   };
 
-  onTimePropertyChange = (option: SelectableValue<Property>) => {
-    if (this.props.query.timeProperty === option.value) {
+  onTimePropertyChange = (option: SelectableValue<Property> | null) => {
+    if (this.props.query.timeProperty === option?.value) {
       return;
     }
-    this.update({ ...this.props.query, timeProperty: option.value });
+    this.update({ ...this.props.query, timeProperty: option?.value });
   };
 
   onFormatChange = (format: QueryFormat) => {
     this.update({ ...this.props.query, format });
   };
 
-  onLogLinePropertyChange = (option: SelectableValue<Property>) => {
-    if (this.props.query.logLineProperty === option.value) {
+  onLogLinePropertyChange = (option: SelectableValue<Property> | null) => {
+    if (this.props.query.logLineProperty === option?.value) {
       return;
     }
-    this.update({ ...this.props.query, logLineProperty: option.value });
+    this.update({ ...this.props.query, logLineProperty: option?.value });
   };
 
-  onLogLevelPropertyChange = (option: SelectableValue<Property>) => {
-    if (this.props.query.logLevelProperty === option.value) {
+  onLogLevelPropertyChange = (option: SelectableValue<Property> | null) => {
+    if (this.props.query.logLevelProperty === option?.value) {
       return;
     }
-    this.update({ ...this.props.query, logLevelProperty: option.value });
+    this.update({ ...this.props.query, logLevelProperty: option?.value });
   };
 
-  onPropertyChange = (option: SelectableValue<Property>, index: number) => {
-    if (this.props.query.properties![index] === option.value) {
+  onPropertyChange = (option: SelectableValue<Property> | null, index: number) => {
+    if (this.props.query.properties![index] === option?.value) {
       return;
     }
     const properties = [...this.props.query.properties!];
-    properties[index] = option.value ?? { name: '', type: '' };
+    properties[index] = option?.value ?? { name: '', type: '' };
     this.update({ ...this.props.query, properties });
   };
 
@@ -179,12 +179,12 @@ export class QueryEditor extends PureComponent<Props, State> {
     this.update({ ...this.props.query, filterConditions });
   };
 
-  onFilterPropertyChange = (option: SelectableValue<Property>, index: number) => {
+  onFilterPropertyChange = (option: SelectableValue<Property> | null, index: number) => {
     const filterCondition = this.props.query.filterConditions![index];
-    if (option.value?.name === filterCondition.property.name) {
+    if (option?.value?.name === filterCondition.property.name) {
       return;
     }
-    const property = option.value
+    const property = option?.value
       ? { name: option.value.name, type: this.state.allProperties.find((item) => item.value?.name === option.value?.name)?.value?.type ?? '' }
       : { name: '', type: '' };
     const filterConditions = [...this.props.query.filterConditions!];
@@ -192,9 +192,9 @@ export class QueryEditor extends PureComponent<Props, State> {
     this.update({ ...this.props.query, filterConditions });
   };
 
-  onFilterOperatorChange = (option: SelectableValue<string>, index: number) => {
+  onFilterOperatorChange = (option: SelectableValue<string> | null, index: number) => {
     const filterCondition = this.props.query.filterConditions![index];
-    const operator = option.value ?? '';
+    const operator = option?.value ?? '';
     if (operator === filterCondition.operator) {
       return;
     }
