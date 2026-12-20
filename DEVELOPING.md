@@ -268,6 +268,20 @@ It also creates data sources with OAuth2 client credentials of the client `odata
 The tests also send requests outside of the browser, so the `/etc/hosts` entry described above is required for this suite.
 Keycloak needs port `8080` on the host to be free.
 
+### Screenshots
+The screenshots in the README and in the plugin catalog are generated. The script follows the example in the section
+`Getting started` of the README with the public Northwind service, so it fails if the example does not work anymore:
+
+```bash
+pnpm run build
+mage -v
+GRAFANA_VERSION=13.4.0 pnpm run server
+pnpm run screenshots
+```
+
+It writes `DataSource.png` and `QueryEditor.png` to [`src/img`](src/img) and needs network access. Set `GRAFANA_URL` if
+Grafana does not run at `http://localhost:3000`. It is not part of the CI pipeline.
+
 ## Update create-plugin versions
 To update the plugin to use a newer version of the `create-plugin` tool, follow the instructions here:
 <https://grafana.com/developers/plugin-tools/migration-guides/update-create-plugin-versions>.
