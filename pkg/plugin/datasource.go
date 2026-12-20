@@ -168,8 +168,7 @@ func (ds *ODataSource) CheckHealth(ctx context.Context, req *backend.CheckHealth
 			message = healthMessage(clientInstance.InspectProtocol(res))
 		} else {
 			status = backend.HealthStatusError
-			message = fmt.Sprintf("Health check failed, datasource exists but given path does not. "+
-				"Statuscode: %d", res.statusCode)
+			message = fmt.Sprintf("Health check failed: %s", unexpectedStatus(res.statusCode))
 		}
 	}
 	return &backend.CheckHealthResult{
@@ -196,7 +195,11 @@ func (ds *ODataSource) CallResource(ctx context.Context, req *backend.CallResour
 	ds.logTokenStatus(req.GetHTTPHeaders())
 	switch req.Path {
 	case "metadata":
-		return ds.getMetadata(ctx, req, sender)
+		if err := ds.getMetadata(ctx, req, sender); err != nil {
+			log.DefaultLogger.Error("Metadata could not be loaded", "err", err)
+			return sendError(sender, err)
+		}
+		return nil
 	default:
 		return sender.Send(&backend.CallResourceResponse{
 			Status: http.StatusNotFound,
@@ -336,6 +339,26 @@ func failedResponse(refId string, resp *queryResponse, err error) backend.DataRe
 	return backend.DataResponse{Error: err, Frames: data.Frames{frame}}
 }
 
+func sendError(sender backend.CallResourceResponseSender, err error) error {
+	body, _ := json.Marshal(map[string]string{"message": err.Error()})
+	return sender.Send(&backend.CallResourceResponse{
+		Status:  http.StatusBadGateway,
+		Headers: map[string][]string{"Content-Type": {"application/json"}},
+		Body:    body,
+	})
+}
+
+func unexpectedStatus(statusCode int) error {
+	switch statusCode {
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return fmt.Errorf("the service returned status code %d, check the credentials", statusCode)
+	case http.StatusNotFound:
+		return fmt.Errorf("the service returned status code %d, check the URL", statusCode)
+	default:
+		return fmt.Errorf("the service returned status code %d", statusCode)
+	}
+}
+
 func statusError(resp *queryResponse) error {
 	if resp.statusCode == http.StatusOK {
 		return nil
@@ -435,18 +458,16 @@ func (ds *ODataSource) getMetadata(ctx context.Context, req *backend.CallResourc
 
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("get metadata failed with status code %d", resp.StatusCode)
+		return unexpectedStatus(resp.StatusCode)
 	}
 	bodyBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
-		log.DefaultLogger.Error("error reading response body")
 		return err
 	}
 	var edmx odata.Edmx
 	err = xml.Unmarshal(bodyBytes, &edmx)
 	if err != nil {
-		log.DefaultLogger.Error("error unmarshalling response body")
-		return err
+		return fmt.Errorf("the service did not return its metadata as XML: %w", err)
 	}
 
 	metadata := schema{

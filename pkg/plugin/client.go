@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -43,13 +44,20 @@ type queryResponse struct {
 	executedUrl string
 }
 
-func (client *ODataClientImpl) get(ctx context.Context, url string, mimeType string) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+func (client *ODataClientImpl) get(ctx context.Context, requestUrl string, mimeType string) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, requestUrl, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error creating new request with context: %w", err)
 	}
 	req.Header.Set("Accept", mimeType)
-	return client.httpClient.Do(req)
+	response, err := client.httpClient.Do(req)
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		if service, err := parseServiceUrl(client.baseUrl); err == nil {
+			urlErr.URL = service.redact(req.URL)
+		}
+	}
+	return response, err
 }
 
 func (client *ODataClientImpl) GetServiceRoot(ctx context.Context) (*queryResponse, error) {

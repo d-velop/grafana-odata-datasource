@@ -1,6 +1,7 @@
 import React, { PureComponent } from 'react';
 import { Alert, Button, InlineFormLabel, LegacyForms, Input, RadioButtonGroup } from '@grafana/ui';
 import { QueryEditorProps, SelectableValue } from '@grafana/data';
+import { isFetchError } from '@grafana/runtime';
 import { ODataSource } from '../DataSource';
 import { EntitySet, Metadata, ODataOptions, ODataQuery, Property, FilterOperators, QueryFormat } from '../types';
 import { SeriesBySelect } from './SeriesBySelect';
@@ -49,7 +50,7 @@ export class QueryEditor extends PureComponent<Props, State> {
   }
 
   componentDidMount() {
-    this.dataSource.getResource('metadata').then((metadata: Metadata) => {
+    this.dataSource.getResource('metadata', undefined, { showErrorAlert: false }).then((metadata: Metadata) => {
       const entityType = this.props.query.entitySet?.entityType;
       this.setState({
         metadata: metadata,
@@ -61,8 +62,9 @@ export class QueryEditor extends PureComponent<Props, State> {
         textProperties: this.mapProperties(metadata, entityType, PropertyKind.Text),
         allProperties: this.mapProperties(metadata, entityType, PropertyKind.All),
       });
-    }).catch((err: Error) => {
-      this.setState({ metadataError: err?.message ?? 'Failed to load metadata' });
+    }).catch((err: unknown) => {
+      const { message } = (isFetchError(err) ? err.data : err) ?? {};
+      this.setState({ metadataError: message ?? 'The reason is unknown, see the Grafana log' });
     });
     const filterOperators: Array<SelectableValue<string>> = FilterOperators.map((operator) => ({
       label: operator,

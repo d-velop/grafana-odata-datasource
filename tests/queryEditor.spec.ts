@@ -150,3 +150,19 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
     });
   });
 }
+
+test('should show why the metadata cannot be loaded', async ({ createDataSource, dashboardPage, page }) => {
+  const ds = await createDataSource({
+    type: 'dvelop-odata-datasource',
+    name: `missing-service-${Date.now()}`,
+    url: 'http://test-server:4004/odata/v4/missing',
+  });
+  await dashboardPage.goto();
+  const panelEditPage = await dashboardPage.addPanel();
+  await panelEditPage.datasource.set(ds.name);
+
+  await expect(panelEditPage.getQueryEditorRow('A').getByRole('alert')).toContainText(
+    'the service returned status code 404, check the URL'
+  );
+  await expect(page.getByText('the service returned status code 404, check the URL')).toHaveCount(1);
+});

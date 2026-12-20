@@ -45,6 +45,10 @@
 - Sort the result by time if a time property is selected. Alert rules and panels which use the last value picked the last
   entity returned by the service, which is not necessarily the latest one. Tables now start with the earliest entity
   unless the panel defines another order
+- Show the reason in the query editor if the metadata of the service cannot be loaded
+- `Save & test` hints at the credentials or the URL depending on the status code of the service
+- Hide the password and the values of additional parameters of the data source URL in the error message if the service
+  cannot be reached
 - Clear the selected entity set, property or operator in the query editor with the Delete or Backspace key
 - Escape apostrophes in text filter values. A value like `B's Beverages` caused an error before, values with doubled
   apostrophes like `B''s Beverages` keep working. Values of dashboard variables are always escaped, so variable values

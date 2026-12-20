@@ -216,15 +216,16 @@ replaced by `xxxxx`, so add them again before you use the URL elsewhere.
 
 ### Common problems
 
-| Message or symptom                                                        | Cause                                                                                                                                                  |
-|---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Health check failed, datasource exists but given path does not`          | The service answered with an error. The status code at the end tells the reason, e.g. `401` for missing or wrong credentials and `404` for a wrong URL |
-| `The service is available, but it uses OData ... while ... is configured` | The `OData version` does not match the service, select `Auto`                                                                                          |
-| `Failed to load metadata` in the query editor                             | The service rejected the request for `$metadata` or did not return XML. The Grafana log contains the reason                                            |
-| `the service returned XML or HTML, but only JSON is supported`            | Often a login page, because the credentials are missing. `Save & test` can succeed in this case                                                        |
-| `get failed with status code ...`                                         | The service rejected the query. Its error message follows, if there is one. Check the executed URL                                                     |
-| Entities are missing                                                      | The service returns its data in pages, see the known limits. Compare the number of entities with the format `Count`                                    |
-| No data                                                                   | Check the time range and whether the time property has values. Choose `(None)` as time property to test the query without time range                   |
+| Message or symptom                                                        | Cause                                                                                                                                |
+|---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| `the service returned status code ..., check the credentials`             | The service rejected the credentials (`401` or `403`), check the settings in the section `Auth` or `OAuth2 client credentials`       |
+| `the service returned status code 404, check the URL`                     | The URL of the data source is not the service root                                                                                   |
+| `The service is available, but it uses OData ... while ... is configured` | The `OData version` does not match the service, select `Auto`                                                                        |
+| `Failed to load metadata` in the query editor                             | The reason is shown below the title. The service has to return `$metadata` as XML                                                    |
+| `the service returned XML or HTML, but only JSON is supported`            | Often a login page, because the credentials are missing. `Save & test` can succeed in this case                                      |
+| `get failed with status code ...`                                         | The service rejected the query. Its error message follows, if there is one. Check the executed URL                                   |
+| Entities are missing                                                      | The service returns its data in pages, see the known limits. Compare the number of entities with the format `Count`                  |
+| No data                                                                   | Check the time range and whether the time property has values. Choose `(None)` as time property to test the query without time range |
 
 ### Debug log
 Grafana logs every request of the plugin to the service with this setting in `grafana.ini`:
