@@ -160,6 +160,32 @@ jobs:
           path: ${{ steps.metadata.outputs.plugin-id }}
           retention-days: 5
 
+  integration-tests:
+    name: Integration tests with the local test server
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Go environment
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Start test server
+        run: docker compose up -d --wait test-server
+
+      - name: Run integration tests
+        run: go test -tags integration -v -timeout 60s -run TestIntegration/Local ./pkg/plugin/...
+
+      - name: Test server logs
+        if: failure()
+        run: docker compose logs test-server
+
   resolve-versions:
     name: Resolve e2e images
     runs-on: ubuntu-latest
