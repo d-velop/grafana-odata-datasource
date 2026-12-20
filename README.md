@@ -70,6 +70,15 @@ e.g. `B's Beverages` becomes `B''s Beverages`. Values with an even number of apo
 with doubled apostrophes keep working. Values of dashboard variables are always doubled. Insert a variable with
 `${variable:raw}` if its values already contain doubled apostrophes.
 
+### Series
+Select one or more properties in `Series by` to get one series per value, e.g. one line per room in a time series
+panel. The values become labels of the series, entities without a value form the series `null`. Every property except
+the time property can be used, also numbers like the ID of a sensor. Each combination of values is a series of its own,
+so avoid properties with many different values. The field is available for the format `Auto` with a time property.
+
+Alert rules evaluate each series on its own. They need a query with a single numeric property in `Select` and without
+text properties there.
+
 ### Logs
 Set the query option `Format` to `Logs` to show the result as log lines in Explore. `Log line` selects the text
 property shown as log line, `Log level` the text property used as log level. Without a selection the first text

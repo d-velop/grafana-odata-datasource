@@ -6,6 +6,16 @@ export function valuesOf(frame: DataFrameJSON, fieldName: string): unknown[] {
   return frame.data!.values[index];
 }
 
+export const roomLabels = ['Bathroom', 'Bedroom', "Children's room", 'Hallway', 'Kitchen', 'Living room', 'null'].map(
+  (room) => ({ room })
+);
+
+type QueryResult = { results: Record<string, { frames: DataFrameJSON[] }> };
+
+export function seriesLabelsOf({ results }: QueryResult, refId: string) {
+  return results[refId].frames.map((frame) => frame.schema!.fields.find((field) => field.type === 'number')!.labels);
+}
+
 type QueryResponses = { failed: string[]; succeeded: Response[] };
 
 export function collectQueryResponses(page: Page): QueryResponses {

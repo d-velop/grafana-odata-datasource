@@ -1,5 +1,6 @@
 import { expect, test, PanelEditPage } from '@grafana/plugin-e2e';
 import { Page } from '@playwright/test';
+import { roomLabels, seriesLabelsOf } from './frames';
 
 async function openSelect(page: Page, panelEditPage: PanelEditPage, select: string) {
   await panelEditPage.getQueryEditorRow('A').getByRole('combobox', { name: select, exact: true }).focus();
@@ -116,6 +117,23 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
 
       await row.getByRole('combobox', { name: 'Entity set', exact: true }).press('Backspace');
       await expect(row.getByText('Temperatures', { exact: true })).toHaveCount(0);
+    });
+
+    test('should return one series per value of the series properties', async ({ panelEditPage, page }) => {
+      const row = panelEditPage.getQueryEditorRow('A');
+      await choose(page, panelEditPage, 'Entity set', 'Temperatures');
+      await choose(page, panelEditPage, 'Time property', 'time');
+      await row.getByRole('button', { name: '+ Select' }).click();
+      await choose(page, panelEditPage, 'Select property', 'temperature');
+      const queryPart = '"seriesProperties":[{"name":"room"';
+      let queryCount = 0;
+      page.on('request', (req) => (queryCount += (req.postData() ?? '').includes(queryPart) ? 1 : 0));
+      const response = queryResponseContaining(page, queryPart);
+      await choose(page, panelEditPage, 'Series by', 'room');
+
+      await expect(response).toBeOK();
+      expect(seriesLabelsOf(await (await response).json(), 'A')).toEqual(roomLabels);
+      expect(queryCount).toBe(1);
     });
 
     test('should query entity set within dashboard time range', async ({ panelEditPage, page }) => {

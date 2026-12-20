@@ -526,6 +526,234 @@
       "fieldConfig": {
         "defaults": {
           "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "graph": false,
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "id": 28,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A01"
+          },
+          "entitySet": {
+            "entityType": "TestService.Temperatures",
+            "name": "Temperatures"
+          },
+          "properties": [
+            {
+              "name": "temperature",
+              "type": "Edm.Double"
+            }
+          ],
+          "refId": "A",
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "seriesProperties": [
+            {
+              "name": "room",
+              "type": "Edm.String"
+            }
+          ]
+        }
+      ],
+      "title": "Temperature by room",
+      "type": "timeseries",
+      "description": "Series by room: one line per room, the outdoor sensor without a room becomes null."
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A03"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "graph": false,
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "id": 29,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "dvelop-odata-datasource",
+            "uid": "PD461F79B494E0A03"
+          },
+          "entitySet": {
+            "entityType": "GrafanaMock.Temperature",
+            "name": "Temperatures"
+          },
+          "properties": [
+            {
+              "name": "temperature",
+              "type": "Edm.Double"
+            }
+          ],
+          "refId": "A",
+          "timeProperty": {
+            "name": "time",
+            "type": "Edm.DateTimeOffset"
+          },
+          "seriesProperties": [
+            {
+              "name": "room",
+              "type": "Edm.String"
+            }
+          ]
+        }
+      ],
+      "title": "Temperature by room (V2)",
+      "type": "timeseries",
+      "description": "Series by room: one line per room, the outdoor sensor without a room becomes null."
+    },
+    {
+      "datasource": {
+        "type": "dvelop-odata-datasource",
+        "uid": "PD461F79B494E0A01"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
             "mode": "thresholds"
           },
           "mappings": [],
@@ -545,7 +773,7 @@
         "h": 4,
         "w": 12,
         "x": 0,
-        "y": 20
+        "y": 28
       },
       "id": 13,
       "options": {
@@ -611,7 +839,7 @@
         "h": 4,
         "w": 12,
         "x": 12,
-        "y": 20
+        "y": 28
       },
       "id": 14,
       "options": {
@@ -656,7 +884,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 24
+        "y": 32
       },
       "id": 24,
       "panels": [],
@@ -702,7 +930,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 25
+        "y": 33
       },
       "id": 6,
       "options": {
@@ -814,7 +1042,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 25
+        "y": 33
       },
       "id": 8,
       "options": {
@@ -863,7 +1091,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 33
+        "y": 41
       },
       "id": 25,
       "panels": [],
@@ -879,7 +1107,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 34
+        "y": 42
       },
       "id": 11,
       "options": {
@@ -941,7 +1169,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 34
+        "y": 42
       },
       "id": 12,
       "options": {
@@ -1033,7 +1261,7 @@
         "h": 6,
         "w": 12,
         "x": 0,
-        "y": 42
+        "y": 50
       },
       "id": 15,
       "options": {
@@ -1137,7 +1365,7 @@
         "h": 6,
         "w": 12,
         "x": 12,
-        "y": 42
+        "y": 50
       },
       "id": 16,
       "options": {
@@ -1241,7 +1469,7 @@
         "h": 6,
         "w": 12,
         "x": 0,
-        "y": 48
+        "y": 56
       },
       "id": 17,
       "options": {
@@ -1345,7 +1573,7 @@
         "h": 6,
         "w": 12,
         "x": 12,
-        "y": 48
+        "y": 56
       },
       "id": 18,
       "options": {
@@ -1416,7 +1644,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 54
+        "y": 62
       },
       "id": 26,
       "panels": [],
@@ -1488,7 +1716,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 55
+        "y": 63
       },
       "id": 19,
       "options": {
@@ -1606,7 +1834,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 55
+        "y": 63
       },
       "id": 20,
       "options": {
@@ -1698,7 +1926,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 63
+        "y": 71
       },
       "id": 21,
       "options": {
@@ -1784,7 +2012,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 63
+        "y": 71
       },
       "id": 22,
       "options": {

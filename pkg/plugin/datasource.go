@@ -221,6 +221,8 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 		return count(ctx, clientInstance, query, qm, ignoredFilterConditions)
 	}
 
+	qm.SeriesProperties = effectiveSeriesProperties(qm)
+
 	// Prevent empty queries from being executed
 	if qm.TimeProperty == nil && len(qm.Properties) == 0 {
 		return response
@@ -269,20 +271,28 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 
 	log.DefaultLogger.Debug("query complete", "noOfEntities", len(entries))
 
+	if len(qm.SeriesProperties) > 0 {
+		response.Frames = seriesFrames(frame, columns, qm.SeriesProperties, entries, clientInstance.DateTimeLocation())
+		return response
+	}
 	for _, entry := range entries {
 		object, ok := entry.(map[string]interface{})
 		if !ok {
 			// TODO: error handling
 			continue
 		}
-		values := make([]interface{}, len(columns))
-		for i, column := range columns {
-			values[i] = odata.MapValue(object[column.property.Name], column.property.Type, clientInstance.DateTimeLocation())
-		}
-		frame.AppendRow(values...)
+		frame.AppendRow(rowOf(object, columns, clientInstance.DateTimeLocation())...)
 	}
 	response.Frames = append(response.Frames, frame)
 	return response
+}
+
+func rowOf(object map[string]interface{}, columns []frameColumn, dateTimeLocation *time.Location) []interface{} {
+	values := make([]interface{}, len(columns))
+	for i, column := range columns {
+		values[i] = odata.MapValue(object[column.property.Name], column.property.Type, dateTimeLocation)
+	}
+	return values
 }
 
 func count(ctx context.Context, clientInstance ODataClient, query backend.DataQuery, qm queryModel, ignoredFilterConditions int) backend.DataResponse {
@@ -349,7 +359,7 @@ func frameColumns(qm queryModel) []frameColumn {
 		columns = append(columns, frameColumn{name: logLevelFieldName, property: *logLevel})
 	}
 	for _, prop := range qm.Properties {
-		if isLogProperty(prop, logLine) || isLogProperty(prop, logLevel) {
+		if isLogProperty(prop, logLine) || isLogProperty(prop, logLevel) || containsProperty(qm.SeriesProperties, prop) {
 			continue
 		}
 		columns = append(columns, frameColumn{name: prop.Name, property: prop})
@@ -384,6 +394,11 @@ func selectedProperties(qm queryModel) []property {
 	for _, logProperty := range []*property{logLine, logLevel} {
 		if logProperty != nil && !containsProperty(props, *logProperty) {
 			props = append(props, *logProperty)
+		}
+	}
+	for _, prop := range qm.SeriesProperties {
+		if !containsProperty(props, prop) {
+			props = append(props, prop)
 		}
 	}
 	return props

@@ -3,6 +3,11 @@ import React from 'react';
 import { ODataSource } from '../DataSource';
 import { Metadata, ODataQuery, Property, QueryFormat } from '../types';
 import { QueryEditor } from './QueryEditor';
+import { SeriesBySelect } from './SeriesBySelect';
+
+jest.mock('./SeriesBySelect', () => ({
+  SeriesBySelect: jest.fn(jest.requireActual('./SeriesBySelect').SeriesBySelect),
+}));
 
 const measuredAt: Property = { name: 'measuredAt', type: 'Edm.DateTimeOffset' };
 const recordedOn: Property = { name: 'recordedOn', type: 'Edm.Date' };
@@ -67,6 +72,10 @@ function clear(label: string, key: string) {
   fireEvent.keyDown(input, { key });
 }
 
+async function openSeriesBy() {
+  await act(async () => fireEvent.click(screen.getByLabelText('Series by')));
+}
+
 function optionLabels() {
   return screen.getAllByRole('option').map((option) => option.textContent);
 }
@@ -77,6 +86,17 @@ function choose(label: string, option: string) {
 }
 
 describe('QueryEditor', () => {
+  beforeAll(() => {
+    const menuSize = { x: 0, y: 0, top: 0, left: 0, right: 400, bottom: 400, width: 400, height: 400 };
+    jest
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ ...menuSize, toJSON: () => menuSize } as DOMRect);
+    jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(menuSize.width);
+    jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(menuSize.height);
+  });
+
+  afterAll(() => jest.restoreAllMocks());
+
   it('resets the selections of the previous entity set when the entity set changes', async () => {
     const { onChange } = await renderEditor({
       timeProperty: measuredAt,
@@ -84,6 +104,7 @@ describe('QueryEditor', () => {
       format: QueryFormat.Logs,
       logLineProperty: message,
       logLevelProperty: severity,
+      seriesProperties: [severity],
     });
 
     choose('Entity set', 'Rooms');
@@ -95,6 +116,7 @@ describe('QueryEditor', () => {
         properties: [],
         logLineProperty: null,
         logLevelProperty: null,
+        seriesProperties: [],
       })
     );
   });
@@ -194,7 +216,14 @@ describe('QueryEditor', () => {
   it.each([
     [
       'Entity set',
-      { entitySet: undefined, timeProperty: null, properties: [], logLineProperty: null, logLevelProperty: null },
+      {
+        entitySet: undefined,
+        timeProperty: null,
+        properties: [],
+        logLineProperty: null,
+        logLevelProperty: null,
+        seriesProperties: [],
+      },
     ],
     ['Time property', { timeProperty: undefined }],
     ['Log line', { logLineProperty: undefined }],
@@ -277,6 +306,75 @@ describe('QueryEditor', () => {
     openSelect('Time property');
 
     expect(screen.queryAllByRole('option')).toEqual([]);
+  });
+
+  it('offers every property except the time property for the series', async () => {
+    await renderEditor({ timeProperty: measuredAt });
+
+    await openSeriesBy();
+
+    expect(optionLabels()).toEqual(['recordedOn', 'loggedAt', 'message', 'severity', 'reading']);
+  });
+
+  it('adds a series property with the type from the metadata and runs the query', async () => {
+    const { query, onChange, onRunQuery } = await renderEditor({
+      timeProperty: measuredAt,
+      seriesProperties: [severity],
+    });
+
+    await openSeriesBy();
+    await act(async () => fireEvent.click(screen.getByRole('option', { name: 'reading' })));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ ...query, seriesProperties: [severity, reading] });
+    expect(onRunQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes a series property and keeps one which is missing in the metadata', async () => {
+    const removed: Property = { name: 'removed', type: 'Edm.Int32' };
+    const { query, onChange } = await renderEditor({
+      timeProperty: measuredAt,
+      seriesProperties: [removed, severity],
+    });
+
+    await openSeriesBy();
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Remove severity' })));
+
+    expect(onChange).toHaveBeenCalledWith({ ...query, seriesProperties: [removed] });
+  });
+
+  it.each([
+    ['the same series properties', [severity, reading], [severity, reading], false],
+    ['still no series property', undefined, [], false],
+    ['another order', [severity, reading], [reading, severity], true],
+    ['fewer series properties', [severity, reading], [severity], true],
+    ['a replaced series property', [severity], [reading], true],
+  ])('updates the query only for a changed selection, reported: %s', async (_, seriesProperties, reported, isChange) => {
+    const { onChange, onRunQuery } = await renderEditor({ timeProperty: measuredAt, seriesProperties });
+
+    jest.mocked(SeriesBySelect).mock.lastCall![0].onChange(reported);
+
+    expect(onChange).toHaveBeenCalledTimes(isChange ? 1 : 0);
+    expect(onRunQuery).toHaveBeenCalledTimes(isChange ? 1 : 0);
+  });
+
+  it('does not show the time property as selected series property', async () => {
+    await renderEditor({ timeProperty: recordedOn, seriesProperties: [recordedOn, severity] });
+
+    await openSeriesBy();
+
+    expect(screen.getByRole('button', { name: 'Remove severity' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove recordedOn' })).toBeNull();
+  });
+
+  it.each([
+    ['without time property', { timeProperty: null }],
+    ['for the format Logs', { timeProperty: measuredAt, format: QueryFormat.Logs }],
+    ['for the format Count', { timeProperty: measuredAt, format: QueryFormat.Count }],
+  ])('hides the series properties %s', async (_, query) => {
+    await renderEditor({ ...query, seriesProperties: [severity] });
+
+    expect(screen.queryByLabelText('Series by')).toBeNull();
   });
 
   it('hides the selected properties for the format Count', async () => {
