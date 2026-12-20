@@ -85,6 +85,8 @@ function choose(label: string, option: string) {
   fireEvent.click(screen.getByRole('option', { name: option }));
 }
 
+const seeLog = 'The reason is unknown, see the Grafana log';
+
 describe('QueryEditor', () => {
   beforeAll(() => {
     const menuSize = { x: 0, y: 0, top: 0, left: 0, right: 400, bottom: 400, width: 400, height: 400 };
@@ -385,11 +387,20 @@ describe('QueryEditor', () => {
   });
 
   it.each([
-    ['the reason', new Error('Service unavailable'), 'Service unavailable'],
-    ['a general message without a reason', undefined, 'Failed to load metadata'],
+    [
+      'the reason from the backend',
+      { status: 502, data: { message: 'the service returned status code 401, check the credentials' }, config: {} },
+      'the service returned status code 401, check the credentials',
+    ],
+    ['the reason of another error', new Error('Network error'), 'Network error'],
+    ['where to look without data', { status: 502, data: undefined, config: {} }, seeLog],
+    ['where to look without a reason', undefined, seeLog],
   ])('shows %s if the metadata cannot be loaded', async (_, error, expected) => {
-    await renderEditor({}, jest.fn().mockRejectedValue(error));
+    const getResource = jest.fn().mockRejectedValue(error);
+
+    await renderEditor({}, getResource);
 
     expect(screen.getByRole('alert')).toHaveTextContent(new RegExp(`^Failed to load metadata${expected}$`));
+    expect(getResource).toHaveBeenCalledWith('metadata', undefined, { showErrorAlert: false });
   });
 });

@@ -4,10 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"encoding/xml"
-	"io"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
@@ -320,44 +319,64 @@ func TestNewODataSource_ReportsADataSourceWhichCannotBeCreated(t *testing.T) {
 		require.Contains(t, result.Message, expected)
 	})
 	t.Run("metadata", func(t *testing.T) {
+		// Arrange
+		sender := callResourceResponseSenderMock{}
+
 		// Act
 		err := ds.CallResource(context.Background(),
-			&backend.CallResourceRequest{PluginContext: pluginContext, Path: "metadata"}, &callResourceResponseSenderMock{})
+			&backend.CallResourceRequest{PluginContext: pluginContext, Path: "metadata"}, &sender)
 
 		// Assert
-		require.ErrorContains(t, err, expected)
+		require.NoError(t, err)
+		require.Contains(t, sentMessage(t, sender), expected)
 	})
 }
 
+func sentMessage(t *testing.T, sender callResourceResponseSenderMock) string {
+	t.Helper()
+	require.Equal(t, http.StatusBadGateway, sender.csr.Status)
+	require.Equal(t, []string{"application/json"}, sender.csr.Headers["Content-Type"])
+	var body struct {
+		Message string `json:"message"`
+	}
+	require.NoError(t, json.Unmarshal(sender.csr.Body, &body))
+	return body.Message
+}
+
 func TestCallResourceMetadataFailures(t *testing.T) {
+	respondWith := func(status int, body string) func(t *testing.T) ODataClient {
+		return func(t *testing.T) ODataClient {
+			return GetOC(t, "*", func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(status)
+				_, _ = w.Write([]byte(body))
+			})
+		}
+	}
 	tests := []struct {
-		name   string
-		client func(t *testing.T) ODataClient
-		check  func(t *testing.T, err error)
+		name     string
+		client   func(t *testing.T) ODataClient
+		expected string
 	}{
 		{
 			name: "service unreachable",
 			client: func(*testing.T) ODataClient {
 				return &ODataClientImpl{httpClient: &http.Client{}, baseUrl: unreachableServiceUrl()}
 			},
-			check: func(t *testing.T, err error) {
-				var urlErr *url.Error
-				require.ErrorAs(t, err, &urlErr)
-			},
+			expected: "connection refused",
+		},
+		{name: "unauthorized", client: respondWith(401, ""), expected: "the service returned status code 401, check the credentials"},
+		{name: "forbidden", client: respondWith(403, ""), expected: "the service returned status code 403, check the credentials"},
+		{name: "not found", client: respondWith(404, ""), expected: "the service returned status code 404, check the URL"},
+		{name: "error of the service", client: respondWith(500, ""), expected: "the service returned status code 500"},
+		{
+			name:     "metadata as JSON",
+			client:   respondWith(200, `{"$Version":"4.0"}`),
+			expected: "the service did not return its metadata as XML: EOF",
 		},
 		{
-			name:   "status not OK",
-			client: func(t *testing.T) ODataClient { return GetOC(t, "/not/found", nil) },
-			check: func(t *testing.T, err error) {
-				require.EqualError(t, err, "get metadata failed with status code 404")
-			},
-		},
-		{
-			name:   "response breaks off",
-			client: func(t *testing.T) ODataClient { return GetOC(t, "*", breaksOff("<edmx:Edmx")) },
-			check: func(t *testing.T, err error) {
-				require.ErrorIs(t, err, io.ErrUnexpectedEOF)
-			},
+			name:     "response breaks off",
+			client:   func(t *testing.T) ODataClient { return GetOC(t, "*", breaksOff("<edmx:Edmx")) },
+			expected: "unexpected EOF",
 		},
 	}
 	for _, tt := range tests {
@@ -372,8 +391,34 @@ func TestCallResourceMetadataFailures(t *testing.T) {
 			err := ds.CallResource(context.TODO(), &backend.CallResourceRequest{Path: "metadata"}, &sender)
 
 			// Assert
-			tt.check(t, err)
-			require.Nil(t, sender.csr)
+			require.NoError(t, err)
+			message := sentMessage(t, sender)
+			require.True(t, strings.HasSuffix(message, tt.expected), message)
 		})
+	}
+}
+
+func TestUnreachableService_HidesSecretsOfTheUrl(t *testing.T) {
+	// Arrange
+	host := strings.TrimPrefix(unreachableServiceUrl(), "http://")
+	ds := aDatasourceFor(t, "http://grafana:secret@"+host+"/odata?apikey=secret", `{}`)
+	sender := callResourceResponseSenderMock{}
+	request := aQueryDataRequest(withDataQuery("A", withQueryModel(withProperties(int32Prop))))
+
+	// Act
+	health, err := ds.CheckHealth(context.Background(), &backend.CheckHealthRequest{})
+	require.NoError(t, err)
+	require.NoError(t, ds.CallResource(context.Background(), &backend.CallResourceRequest{Path: "metadata"}, &sender))
+	result, err := ds.QueryData(context.Background(), &request)
+	require.NoError(t, err)
+
+	// Assert
+	for path, message := range map[string]string{
+		"/odata?apikey=xxxxx":                              health.Message,
+		"/odata/$metadata?apikey=xxxxx":                    sentMessage(t, sender),
+		"/odata/Temperatures?%24select=int32&apikey=xxxxx": result.Responses["A"].Error.Error(),
+	} {
+		require.Contains(t, message, "http://grafana:xxxxx@"+host+path)
+		require.NotContains(t, message, "secret")
 	}
 }

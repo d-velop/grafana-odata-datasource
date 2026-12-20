@@ -30,6 +30,18 @@ test('"Save & test" should fail when configuration is invalid', async ({
   await expect(configPage).toHaveAlert('error', { hasText: 'Health check failed' });
 });
 
+test('"Save & test" should hint at the URL when the service is not found', async ({
+  createDataSourceConfigPage,
+  readProvisionedDataSource,
+  page,
+}) => {
+  const ds = await readProvisionedDataSource<ODataOptions>({ fileName: 'datasources.yml' });
+  const configPage = await createDataSourceConfigPage({ type: ds.type });
+  await page.getByPlaceholder('http://localhost:5000/odata').fill('http://test-server:4004/odata/v4/missing');
+  await expect(configPage.saveAndTest()).not.toBeOK();
+  await expect(configPage).toHaveAlert('error', { hasText: 'the service returned status code 404, check the URL' });
+});
+
 test('should use automatic version detection by default', async ({
   createDataSourceConfigPage,
   readProvisionedDataSource,
