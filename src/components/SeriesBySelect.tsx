@@ -15,7 +15,7 @@ export function SeriesBySelect({ properties, selected, onChange }: Props) {
     [...properties, ...selected].find(({ name }) => name === value)!;
 
   return (
-    <>
+    <div className="gf-form" style={{ minWidth: 0 }}>
       <InlineFormLabel
         width={8}
         htmlFor={id}
@@ -23,14 +23,15 @@ export function SeriesBySelect({ properties, selected, onChange }: Props) {
       >
         Series by
       </InlineFormLabel>
-      <MultiCombobox
-        id={id}
-        width={40}
-        placeholder="(Property)"
-        options={properties.map(({ name }) => ({ label: name, value: name }))}
-        value={selected.map(({ name }) => name)}
-        onChange={(options) => onChange(options.map(propertyOf))}
-      />
-    </>
+      <div style={{ width: 320, minWidth: 0 }}>
+        <MultiCombobox
+          id={id}
+          placeholder="(Property)"
+          options={properties.map(({ name }) => ({ label: name, value: name }))}
+          value={selected.map(({ name }) => name)}
+          onChange={(options) => onChange(options.map(propertyOf))}
+        />
+      </div>
+    </div>
   );
 }

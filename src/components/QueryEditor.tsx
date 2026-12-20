@@ -262,6 +262,8 @@ export class QueryEditor extends PureComponent<Props, State> {
               onChange={(item) => this.onFilterPropertyChange(item, index)}
               options={allProperties}
             />
+          </div>
+          <div className="gf-form" style={{ flex: '0 0 112px' }}>
             <Select
               value={
                 filterCondition.operator
@@ -274,6 +276,8 @@ export class QueryEditor extends PureComponent<Props, State> {
               onChange={(item) => this.onFilterOperatorChange(item, index)}
               options={filterOperators}
             />
+          </div>
+          <div className="gf-form" style={{ flex: '1 1 200px' }}>
             <Input
               required={true}
               value={filterCondition.value}
@@ -304,6 +308,8 @@ export class QueryEditor extends PureComponent<Props, State> {
               onChange={this.onEntitySetChange}
               options={entitySets}
             />
+          </div>
+          <div className="gf-form">
             <InlineFormLabel width={8} tooltip="Time property">
               Time property
             </InlineFormLabel>
@@ -349,15 +355,17 @@ export class QueryEditor extends PureComponent<Props, State> {
               value={format}
               onChange={this.onFormatChange}
             />
-            {format === QueryFormat.Auto && timeProperty && (
-              <SeriesBySelect
-                properties={allProperties.map((item) => item.value!).filter(isNotTimeProperty)}
-                selected={seriesProperties.filter(isNotTimeProperty)}
-                onChange={this.onSeriesPropertiesChange}
-              />
-            )}
-            {format === QueryFormat.Logs && (
-              <>
+          </div>
+          {format === QueryFormat.Auto && timeProperty && (
+            <SeriesBySelect
+              properties={allProperties.map((item) => item.value!).filter(isNotTimeProperty)}
+              selected={seriesProperties.filter(isNotTimeProperty)}
+              onChange={this.onSeriesPropertiesChange}
+            />
+          )}
+          {format === QueryFormat.Logs && (
+            <>
+              <div className="gf-form">
                 <InlineFormLabel width={8} tooltip="Property shown as log line">
                   Log line
                 </InlineFormLabel>
@@ -369,6 +377,8 @@ export class QueryEditor extends PureComponent<Props, State> {
                   onChange={this.onLogLinePropertyChange}
                   options={textProperties}
                 />
+              </div>
+              <div className="gf-form">
                 <InlineFormLabel width={8} tooltip="Property used as log level">
                   Log level
                 </InlineFormLabel>
@@ -380,9 +390,9 @@ export class QueryEditor extends PureComponent<Props, State> {
                   onChange={this.onLogLevelPropertyChange}
                   options={textProperties}
                 />
-              </>
-            )}
-          </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     );

@@ -42,6 +42,7 @@
 - Forward the cookies listed in `Allowed cookies` to the OData service also without `Forward OAuth Identity`
 - Keep template variables in filter values after the panel menu was opened, so that changing a variable queries its new value and saving the dashboard keeps the variable
 - Show the query editor when the data source is selected for annotations
+- Wrap the fields of the query editor in narrow windows instead of cutting them off
 - Sort the result by time if a time property is selected. Alert rules and panels which use the last value picked the last
   entity returned by the service, which is not necessarily the latest one. Tables now start with the earliest entity
   unless the panel defines another order
