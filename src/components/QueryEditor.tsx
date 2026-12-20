@@ -3,6 +3,7 @@ import { Alert, Button, InlineFormLabel, LegacyForms, Input, RadioButtonGroup } 
 import { QueryEditorProps, SelectableValue } from '@grafana/data';
 import { ODataSource } from '../DataSource';
 import { EntitySet, Metadata, ODataOptions, ODataQuery, Property, FilterOperators, QueryFormat } from '../types';
+import { SeriesBySelect } from './SeriesBySelect';
 
 const { Select } = LegacyForms;
 
@@ -109,6 +110,7 @@ export class QueryEditor extends PureComponent<Props, State> {
       properties: [],
       logLineProperty: null,
       logLevelProperty: null,
+      seriesProperties: [],
     };
     this.setState(
       {
@@ -143,6 +145,10 @@ export class QueryEditor extends PureComponent<Props, State> {
       return;
     }
     this.update({ ...this.props.query, logLevelProperty: option?.value });
+  };
+
+  onSeriesPropertiesChange = (seriesProperties: Property[]) => {
+    this.update({ ...this.props.query, seriesProperties });
   };
 
   onPropertyChange = (option: SelectableValue<Property> | null, index: number) => {
@@ -212,6 +218,8 @@ export class QueryEditor extends PureComponent<Props, State> {
 
   render() {
     const { entitySets, timeProperties, textProperties, allProperties, filterOperators, metadataError } = this.state;
+    const { timeProperty, seriesProperties = [] } = this.props.query;
+    const isNotTimeProperty = (property: Property) => property.name !== timeProperty?.name;
     const format = this.props.query.format ?? QueryFormat.Auto;
     if (metadataError) {
       return <Alert title="Failed to load metadata" severity="error">{metadataError}</Alert>;
@@ -337,6 +345,13 @@ export class QueryEditor extends PureComponent<Props, State> {
               value={format}
               onChange={this.onFormatChange}
             />
+            {format === QueryFormat.Auto && timeProperty && (
+              <SeriesBySelect
+                properties={allProperties.map((item) => item.value!).filter(isNotTimeProperty)}
+                selected={seriesProperties.filter(isNotTimeProperty)}
+                onChange={this.onSeriesPropertiesChange}
+              />
+            )}
             {format === QueryFormat.Logs && (
               <>
                 <InlineFormLabel width={8} tooltip="Property shown as log line">

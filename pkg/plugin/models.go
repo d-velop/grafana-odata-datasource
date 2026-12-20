@@ -14,6 +14,7 @@ type queryModel struct {
 	Format           string            `json:"format"`
 	LogLineProperty  *property         `json:"logLineProperty"`
 	LogLevelProperty *property         `json:"logLevelProperty"`
+	SeriesProperties []property        `json:"seriesProperties"`
 }
 
 type schema struct {

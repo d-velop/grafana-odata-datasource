@@ -300,3 +300,35 @@ func TestMapValue_TimesAfterTransferToGrafana(t *testing.T) {
 		})
 	}
 }
+
+func TestLabelValue(t *testing.T) {
+	tables := []struct {
+		propertyType string
+		value        interface{}
+		expected     string
+	}{
+		{propertyType: EdmString, value: "Children's room", expected: "Children's room"},
+		{propertyType: EdmString, value: "", expected: ""},
+		{propertyType: "Edm.Guid", value: "0f8fad5b-d9cb-469f-a165-70867728950e", expected: "0f8fad5b-d9cb-469f-a165-70867728950e"},
+		{propertyType: EdmBoolean, value: true, expected: "true"},
+		{propertyType: EdmByte, value: 255.0, expected: "255"},
+		{propertyType: EdmInt32, value: 1234567.0, expected: "1234567"},
+		{propertyType: EdmInt64, value: "9007199254740993", expected: "9007199254740993"},
+		{propertyType: EdmSingle, value: 0.1, expected: "0.1"},
+		{propertyType: EdmDouble, value: 1234567890.5, expected: "1234567890.5"},
+		{propertyType: EdmDecimal, value: "12.50", expected: "12.5"},
+		{propertyType: EdmDate, value: "2022-04-21", expected: "2022-04-21"},
+		{propertyType: EdmDateTimeOffset, value: "2022-04-21T12:30:50.5Z", expected: "2022-04-21T12:30:50.5Z"},
+		{propertyType: EdmInt32, value: "no number", expected: "null"},
+		{propertyType: EdmString, value: nil, expected: "null"},
+	}
+	for _, table := range tables {
+		t.Run(table.propertyType+" "+table.expected, func(t *testing.T) {
+			// Act
+			result := LabelValue(table.value, table.propertyType, time.UTC)
+
+			// Assert
+			require.Equal(t, table.expected, result)
+		})
+	}
+}

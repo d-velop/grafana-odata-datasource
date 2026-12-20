@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -128,6 +129,27 @@ func MapValue(value interface{}, propertyType string, dateTimeLocation *time.Loc
 	default:
 		x := fmt.Sprint(value)
 		return &x
+	}
+}
+
+// LabelValue formats an OData value for the use as label, missing values and values which do not fit the type become null
+func LabelValue(value interface{}, propertyType string, dateTimeLocation *time.Location) string {
+	switch v := MapValue(value, propertyType, dateTimeLocation).(type) {
+	case nil:
+		return "null"
+	case *string:
+		return *v
+	case *float32:
+		return strconv.FormatFloat(float64(*v), 'f', -1, 32)
+	case *float64:
+		return strconv.FormatFloat(*v, 'f', -1, 64)
+	case *time.Time:
+		if propertyType == EdmDate {
+			return v.Format(time.DateOnly)
+		}
+		return v.Format(time.RFC3339Nano)
+	default:
+		return fmt.Sprint(reflect.Indirect(reflect.ValueOf(v)).Interface())
 	}
 }
 

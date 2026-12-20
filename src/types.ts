@@ -9,6 +9,7 @@ export interface ODataQuery extends DataQuery {
   format?: QueryFormat;
   logLineProperty?: Property | null;
   logLevelProperty?: Property | null;
+  seriesProperties?: Property[];
 }
 
 export enum QueryFormat {

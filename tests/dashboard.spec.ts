@@ -1,7 +1,7 @@
 import { expect, test } from '@grafana/plugin-e2e';
 import { collectQueryResponses, framesOf, valuesOf, waitForPanelResponses } from './frames';
 
-const panelQueryCount = 18;
+const panelQueryCount = 20;
 const knownDeviceEventMessage =
   /Window opened|Window closed|Motion detected|Light switched o(n|ff)|Heating set to|Self-test passed|Window open for 30 minutes|Battery low|Thermostat offline|Smoke detector not responding/;
 
@@ -10,7 +10,7 @@ test('provisioned test dashboard should render all panels without errors', async
   readProvisionedDashboard,
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 3000 });
+  await page.setViewportSize({ width: 1280, height: 3400 });
   const dashboard = await readProvisionedDashboard({ fileName: 'test_dashboard.json' });
   const queries = collectQueryResponses(page);
   const dashboardPage = await gotoDashboardPage(dashboard);
@@ -38,6 +38,13 @@ test('provisioned test dashboard should render all panels without errors', async
       const rooms = valuesOf(frame, 'room');
       expect(rooms.length).toBeGreaterThan(0);
       expect(new Set(rooms)).toEqual(new Set([room]));
+    }
+  }
+  for (const title of ['Temperature by room', 'Temperature by room (V2)']) {
+    const panel = dashboardPage.getPanelByTitle(title);
+    await panel.scrollIntoView();
+    for (const room of ['Kitchen', 'Bedroom', 'null']) {
+      await expect(panel.locator.getByText(`temperature ${room}`, { exact: true })).toBeVisible();
     }
   }
   for (const title of ['Temperatures count', 'Temperatures count (V2)']) {
