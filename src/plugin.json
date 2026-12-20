@@ -42,8 +42,8 @@
       }
     ],
     "screenshots": [
-      { "name": "Add Data Source", "path": "img/AddDataSource.png" },
-      { "name": "Create Query", "path": "img/CreateQuery.png" }
+      { "name": "Data source settings", "path": "img/DataSource.png" },
+      { "name": "Query editor", "path": "img/QueryEditor.png" }
     ],
     "version": "%VERSION%",
     "updated": "%TODAY%"
