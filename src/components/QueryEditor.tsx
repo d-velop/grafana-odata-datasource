@@ -32,7 +32,6 @@ const formatOptions: Array<SelectableValue<QueryFormat>> = [
 
 export class QueryEditor extends PureComponent<Props, State> {
   dataSource: ODataSource;
-  private _isMounted = false;
 
   constructor(props: Props) {
     super(props);
@@ -49,11 +48,7 @@ export class QueryEditor extends PureComponent<Props, State> {
   }
 
   componentDidMount() {
-    this._isMounted = true;
     this.dataSource.getResource('metadata').then((metadata: Metadata) => {
-      if (!this._isMounted) {
-        return;
-      }
       const entityType = this.props.query.entitySet?.entityType;
       this.setState({
         metadata: metadata,
@@ -66,9 +61,6 @@ export class QueryEditor extends PureComponent<Props, State> {
         allProperties: this.mapProperties(metadata, entityType, PropertyKind.All),
       });
     }).catch((err: Error) => {
-      if (!this._isMounted) {
-        return;
-      }
       this.setState({ metadataError: err?.message ?? 'Failed to load metadata' });
     });
     const filterOperators: Array<SelectableValue<string>> = FilterOperators.map((operator) => ({
@@ -78,10 +70,6 @@ export class QueryEditor extends PureComponent<Props, State> {
     this.setState({
       filterOperators: filterOperators,
     });
-  }
-
-  componentWillUnmount() {
-    this._isMounted = false;
   }
 
   mapProperties(metadata: Metadata | undefined, entityType: string | undefined, propertyKind: PropertyKind) {
@@ -140,9 +128,6 @@ export class QueryEditor extends PureComponent<Props, State> {
   };
 
   onFormatChange = (format: QueryFormat) => {
-    if ((this.props.query.format ?? QueryFormat.Auto) === format) {
-      return;
-    }
     this.update({ ...this.props.query, format });
   };
 
@@ -220,9 +205,6 @@ export class QueryEditor extends PureComponent<Props, State> {
 
   onFilterValueChange = (value: string, index: number) => {
     const filterCondition = this.props.query.filterConditions![index];
-    if (value === filterCondition.value) {
-      return;
-    }
     const filterConditions = [...this.props.query.filterConditions!];
     filterConditions[index] = { ...filterCondition, value };
     this.props.onChange({ ...this.props.query, filterConditions });

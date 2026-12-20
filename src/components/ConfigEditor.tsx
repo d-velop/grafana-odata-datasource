@@ -111,6 +111,7 @@ export const ConfigEditor: ComponentType<Props> = ({ options, onOptionsChange })
                 </p>
               }>
               <Select
+                inputId='config-url-space-encoding'
                 options={urlSpaceEncodings}
                 value={options.jsonData.urlSpaceEncoding?.length > 0
                   ? urlSpaceEncodings.find((type) => type.value === options.jsonData.urlSpaceEncoding)
