@@ -170,6 +170,9 @@ go test -tags integration -v -timeout 60s -run "TestIntegration/Local" ./pkg/plu
 
 If the server is not running, the local tests are skipped automatically with a hint on how to start it.
 
+The CI runs the local tests against the test server on every pull request. The tests with public services have to be run
+manually.
+
 ### Coverage
 
 To evaluate the backend test coverage execute the following command:
