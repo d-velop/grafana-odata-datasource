@@ -42,4 +42,5 @@ type filterCondition struct {
 	Property property `json:"property"`
 	Operator string   `json:"operator"`
 	Value    string   `json:"value"`
+	Values   []string `json:"values"`
 }

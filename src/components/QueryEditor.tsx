@@ -8,7 +8,7 @@ import { SeriesBySelect } from './SeriesBySelect';
 
 const { Select } = LegacyForms;
 
-type Props = QueryEditorProps<ODataSource, ODataQuery, ODataOptions>;
+type Props = QueryEditorProps<ODataSource, ODataQuery, ODataOptions> & { isVariable?: boolean };
 
 interface State {
   metadata: Metadata | undefined;
@@ -166,6 +166,21 @@ export class QueryEditor extends PureComponent<Props, State> {
     this.update({ ...this.props.query, properties });
   };
 
+  onVariableValueChange = (option: SelectableValue<Property> | null) => {
+    const [, text] = this.props.query.properties ?? [];
+    this.updateVariableProperties(option?.value, text);
+  };
+
+  onVariableTextChange = (option: SelectableValue<Property> | null) => {
+    const [value] = this.props.query.properties ?? [];
+    this.updateVariableProperties(value, option?.value);
+  };
+
+  updateVariableProperties = (value: Property | undefined, text: Property | undefined) => {
+    const properties = [value ?? { name: '', type: '' }, ...(text ? [text] : [])];
+    this.update({ ...this.props.query, properties });
+  };
+
   addProperty = () => {
     const properties = [...(this.props.query.properties ?? []), { name: '', type: '' }];
     this.props.onChange({ ...this.props.query, properties });
@@ -226,6 +241,8 @@ export class QueryEditor extends PureComponent<Props, State> {
     const { entitySets, timeProperties, textProperties, allProperties, filterOperators, metadataError } = this.state;
     const { timeProperty, seriesProperties = [] } = this.props.query;
     const isNotTimeProperty = (property: Property) => property.name !== timeProperty?.name;
+    const { isVariable } = this.props;
+    const [valueProperty, textProperty] = this.props.query.properties ?? [];
     const format = this.props.query.format ?? QueryFormat.Auto;
     if (metadataError) {
       return <Alert title="Failed to load metadata" severity="error">{metadataError}</Alert>;
@@ -325,7 +342,37 @@ export class QueryEditor extends PureComponent<Props, State> {
             />
           </div>
         </div>
-        {format !== QueryFormat.Count && (
+        {isVariable && (
+          <div className="gf-form-inline">
+            <div className="gf-form">
+              <InlineFormLabel width={8} tooltip="Property whose values the variable gets, they are used in filters">
+                Value
+              </InlineFormLabel>
+              <Select
+                value={allProperties.find((item) => item.value?.name === valueProperty?.name)}
+                isClearable={true}
+                placeholder="(Property)"
+                aria-label="Value"
+                onChange={this.onVariableValueChange}
+                options={allProperties}
+              />
+            </div>
+            <div className="gf-form">
+              <InlineFormLabel width={8} tooltip="Property shown in the list of the variable instead of the value">
+                Text
+              </InlineFormLabel>
+              <Select
+                value={allProperties.find((item) => item.value?.name === textProperty?.name)}
+                isClearable={true}
+                placeholder="(Same as value)"
+                aria-label="Text"
+                onChange={this.onVariableTextChange}
+                options={allProperties}
+              />
+            </div>
+          </div>
+        )}
+        {!isVariable && format !== QueryFormat.Count && (
           <>
             {listProperties}
             <div className="gf-form-inline">
@@ -343,59 +390,61 @@ export class QueryEditor extends PureComponent<Props, State> {
             + Filter condition
           </Button>
         </div>
-        <div className="gf-form-inline">
-          <div className="gf-form">
-            <InlineFormLabel
-              width={8}
-              tooltip="Logs shows the result as log lines in Explore, Count returns the number of matching entities"
-            >
-              Format
-            </InlineFormLabel>
-            <RadioButtonGroup
-              aria-label="Format"
-              options={formatOptions}
-              value={format}
-              onChange={this.onFormatChange}
-            />
+        {!isVariable && (
+          <div className="gf-form-inline">
+            <div className="gf-form">
+              <InlineFormLabel
+                width={8}
+                tooltip="Logs shows the result as log lines in Explore, Count returns the number of matching entities"
+              >
+                Format
+              </InlineFormLabel>
+              <RadioButtonGroup
+                aria-label="Format"
+                options={formatOptions}
+                value={format}
+                onChange={this.onFormatChange}
+              />
+            </div>
+            {format === QueryFormat.Auto && timeProperty && (
+              <SeriesBySelect
+                properties={allProperties.map((item) => item.value!).filter(isNotTimeProperty)}
+                selected={seriesProperties.filter(isNotTimeProperty)}
+                onChange={this.onSeriesPropertiesChange}
+              />
+            )}
+            {format === QueryFormat.Logs && (
+              <>
+                <div className="gf-form">
+                  <InlineFormLabel width={8} tooltip="Property shown as log line">
+                    Log line
+                  </InlineFormLabel>
+                  <Select
+                    value={textProperties.find((o) => o.value?.name === this.props.query.logLineProperty?.name)}
+                    isClearable={true}
+                    placeholder="(Property)"
+                    aria-label="Log line"
+                    onChange={this.onLogLinePropertyChange}
+                    options={textProperties}
+                  />
+                </div>
+                <div className="gf-form">
+                  <InlineFormLabel width={8} tooltip="Property used as log level">
+                    Log level
+                  </InlineFormLabel>
+                  <Select
+                    value={textProperties.find((o) => o.value?.name === this.props.query.logLevelProperty?.name)}
+                    isClearable={true}
+                    placeholder="(Property)"
+                    aria-label="Log level"
+                    onChange={this.onLogLevelPropertyChange}
+                    options={textProperties}
+                  />
+                </div>
+              </>
+            )}
           </div>
-          {format === QueryFormat.Auto && timeProperty && (
-            <SeriesBySelect
-              properties={allProperties.map((item) => item.value!).filter(isNotTimeProperty)}
-              selected={seriesProperties.filter(isNotTimeProperty)}
-              onChange={this.onSeriesPropertiesChange}
-            />
-          )}
-          {format === QueryFormat.Logs && (
-            <>
-              <div className="gf-form">
-                <InlineFormLabel width={8} tooltip="Property shown as log line">
-                  Log line
-                </InlineFormLabel>
-                <Select
-                  value={textProperties.find((o) => o.value?.name === this.props.query.logLineProperty?.name)}
-                  isClearable={true}
-                  placeholder="(Property)"
-                  aria-label="Log line"
-                  onChange={this.onLogLinePropertyChange}
-                  options={textProperties}
-                />
-              </div>
-              <div className="gf-form">
-                <InlineFormLabel width={8} tooltip="Property used as log level">
-                  Log level
-                </InlineFormLabel>
-                <Select
-                  value={textProperties.find((o) => o.value?.name === this.props.query.logLevelProperty?.name)}
-                  isClearable={true}
-                  placeholder="(Property)"
-                  aria-label="Log level"
-                  onChange={this.onLogLevelPropertyChange}
-                  options={textProperties}
-                />
-              </div>
-            </>
-          )}
-        </div>
+        )}
       </div>
     );
   }

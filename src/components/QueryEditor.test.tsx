@@ -123,6 +123,14 @@ describe('QueryEditor', () => {
     );
   });
 
+  it('shows value and text only for variables', async () => {
+    await renderEditor({});
+
+    expect(screen.queryByLabelText('Value')).toBeNull();
+    expect(screen.queryByLabelText('Text')).toBeNull();
+    expect(screen.getByRole('button', { name: '+ Select' })).toBeInTheDocument();
+  });
+
   it('offers only date and time properties as time property', async () => {
     await renderEditor({});
 

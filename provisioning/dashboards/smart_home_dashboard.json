@@ -116,7 +116,7 @@
       ],
       "title": "Average temperature",
       "type": "stat",
-      "description": "Mean of the room's temperatures within the dashboard time range. The last value would be random, because the plugin does not sort by time yet."
+      "description": "Mean of the temperatures in the selected rooms within the dashboard time range."
     },
     {
       "datasource": {
@@ -288,14 +288,14 @@
           },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "lineInterpolation": "smooth",
             "lineWidth": 2,
             "showPoints": "never",
             "spanNulls": true
           },
           "decimals": 1,
-          "displayName": "Temperature",
+          "displayName": "${__field.labels.room}",
           "unit": "celsius"
         },
         "overrides": []
@@ -311,7 +311,7 @@
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "single",
@@ -348,12 +348,18 @@
               "operator": "eq",
               "value": "$room"
             }
+          ],
+          "seriesProperties": [
+            {
+              "name": "room",
+              "type": "Edm.String"
+            }
           ]
         }
       ],
       "title": "Temperature in $room",
       "type": "timeseries",
-      "description": "Time series of the room's temperature. The title uses the variable."
+      "description": "Series by room: one line per selected room. The title uses the variable."
     },
     {
       "datasource": {
@@ -434,46 +440,34 @@
     "list": [
       {
         "current": {
-          "text": "Kitchen",
-          "value": "Kitchen"
+          "text": ["Kitchen"],
+          "value": ["Kitchen"]
         },
+        "datasource": {
+          "type": "dvelop-odata-datasource",
+          "uid": "PD461F79B494E0A01"
+        },
+        "includeAll": true,
+        "multi": true,
         "name": "room",
-        "options": [
-          {
-            "selected": false,
-            "text": "Living room",
-            "value": "Living room"
+        "query": {
+          "refId": "Variable",
+          "entitySet": {
+            "entityType": "TestService.Rooms",
+            "name": "Rooms"
           },
-          {
-            "selected": true,
-            "text": "Kitchen",
-            "value": "Kitchen"
-          },
-          {
-            "selected": false,
-            "text": "Bedroom",
-            "value": "Bedroom"
-          },
-          {
-            "selected": false,
-            "text": "Bathroom",
-            "value": "Bathroom"
-          },
-          {
-            "selected": false,
-            "text": "Children's room",
-            "value": "Children's room"
-          },
-          {
-            "selected": false,
-            "text": "Hallway",
-            "value": "Hallway"
-          }
-        ],
-        "query": "Living room,Kitchen,Bedroom,Bathroom,Children's room,Hallway",
-        "type": "custom",
+          "properties": [
+            {
+              "name": "name",
+              "type": "Edm.String"
+            }
+          ]
+        },
+        "refresh": 1,
+        "sort": 1,
+        "type": "query",
         "label": "Room",
-        "description": "Every panel filters by this room. Children's room checks that apostrophes in variable values are escaped."
+        "description": "The list comes from the entity set Rooms. Every panel filters by the selected rooms, All shows the outdoor sensor as well. Children's room checks that apostrophes in variable values are escaped."
       }
     ]
   },
