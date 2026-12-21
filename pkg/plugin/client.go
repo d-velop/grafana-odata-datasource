@@ -229,13 +229,28 @@ func mapSelect(properties []property) string {
 }
 
 func mapFilter(filterConditions []filterCondition, syntax odata.FilterSyntax) string {
-	var filter = ""
-	for index, element := range filterConditions {
-		filter += fmt.Sprintf("%s %s %s", element.Property.Name, element.Operator,
-			odata.FilterLiteral(element.Value, element.Property.Type, syntax))
-		if index < (len(filterConditions) - 1) {
-			filter += " and "
-		}
+	conditions := make([]string, len(filterConditions))
+	for i, condition := range filterConditions {
+		conditions[i] = mapFilterCondition(condition, syntax)
 	}
-	return filter
+	return strings.Join(conditions, " and ")
+}
+
+func mapFilterCondition(condition filterCondition, syntax odata.FilterSyntax) string {
+	if len(condition.Values) == 0 {
+		return mapComparison(condition, condition.Value, syntax)
+	}
+	comparisons := make([]string, len(condition.Values))
+	for i, value := range condition.Values {
+		comparisons[i] = mapComparison(condition, value, syntax)
+	}
+	if condition.Operator == "ne" {
+		return "(" + strings.Join(comparisons, " and ") + ")"
+	}
+	return "(" + strings.Join(comparisons, " or ") + ")"
+}
+
+func mapComparison(condition filterCondition, value string, syntax odata.FilterSyntax) string {
+	return fmt.Sprintf("%s %s %s", condition.Property.Name, condition.Operator,
+		odata.FilterLiteral(value, condition.Property.Type, syntax))
 }

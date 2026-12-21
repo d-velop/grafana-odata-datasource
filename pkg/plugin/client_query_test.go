@@ -115,6 +115,51 @@ func TestMapFilter(t *testing.T) {
 	}
 }
 
+func TestMapFilter_SeveralValues(t *testing.T) {
+	several := func(prop func(*property), operator string, values ...string) filterCondition {
+		condition := aFilterCondition(withFilterCondition(prop, operator, values[0]))
+		condition.Values = values
+		return *condition
+	}
+	tables := []struct {
+		name       string
+		conditions []filterCondition
+		protocol   odata.Protocol
+		expected   string
+	}{
+		{
+			name:       "eq matches one of the values",
+			conditions: []filterCondition{several(stringProp, "eq", "Kitchen", "Children''s room")},
+			expected:   "(string eq 'Kitchen' or string eq 'Children''s room')",
+		},
+		{
+			name:       "ne excludes all values",
+			conditions: []filterCondition{several(stringProp, "ne", "Kitchen", "Bedroom")},
+			expected:   "(string ne 'Kitchen' and string ne 'Bedroom')",
+		},
+		{
+			name:       "other conditions still have to match",
+			conditions: []filterCondition{*aFilterCondition(int32Eq5), several(int32Prop, "eq", "1", "2"), *aFilterCondition(int32Eq5)},
+			expected:   "int32 eq 5 and (int32 eq 1 or int32 eq 2) and int32 eq 5",
+		},
+		{
+			name:       "each value is written in the syntax of the service",
+			conditions: []filterCondition{several(withPropertyOfType("id", odata.EdmInt64), "eq", "1", "2")},
+			protocol:   odata.ProtocolLegacy,
+			expected:   "(id eq 1L or id eq 2L)",
+		},
+	}
+	for _, table := range tables {
+		t.Run(table.name, func(t *testing.T) {
+			// Act
+			result := mapFilter(table.conditions, odata.FilterSyntax{Protocol: table.protocol})
+
+			// Assert
+			assert.Equal(t, table.expected, result)
+		})
+	}
+}
+
 func TestBuildQueryUrl(t *testing.T) {
 	tables := []struct {
 		name             string

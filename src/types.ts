@@ -71,4 +71,5 @@ export interface FilterCondition {
   property: Property;
   operator: string;
   value: string;
+  values?: string[];
 }

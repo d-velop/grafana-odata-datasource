@@ -36,7 +36,7 @@ export function collectQueryResponses(page: Page): QueryResponses {
 
 export async function waitForPanelResponses(queries: QueryResponses, panelCount: number): Promise<Response[]> {
   const panelResponses = () =>
-    queries.succeeded.filter((res) => !(res.request().postData() ?? '').includes('"refId":"Anno"'));
+    queries.succeeded.filter((res) => !/"refId":"(Anno|Variable)"/.test(res.request().postData() ?? ''));
   await expect
     .poll(() => queries.failed.length + panelResponses().length, { timeout: 20_000 })
     .toBeGreaterThanOrEqual(panelCount);

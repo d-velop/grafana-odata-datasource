@@ -26,8 +26,6 @@ Known limits, improvements are planned:
   conditions to get all entities. The format `Count` is not affected.
 - Related entities (`$expand`), sorting (`$orderby`) and aggregation by the service (`$apply`) are not supported
   ([#863](https://github.com/d-velop/grafana-odata-datasource/issues/863)).
-- Dashboard variables can be used in filter values with a single value. They cannot be filled with values from the
-  service ([#111](https://github.com/d-velop/grafana-odata-datasource/issues/111)).
 
 See [COMPATIBILITY](https://github.com/d-velop/grafana-odata-datasource/blob/master/COMPATIBILITY.md) for the
 differences between the OData versions and the peculiarities of known services.
@@ -157,8 +155,18 @@ those of OData: `eq` (equal), `ne` (not equal), `gt` (greater than), `ge` (great
 - Incomplete conditions are ignored, the panel then shows a warning.
 
 ### Dashboard variables
-Variables can be used as filter values, e.g. `ShipCountry`, `eq` and `$country`. Create the variable with a fixed list
-of values, e.g. of the type `Custom`. The options `Multi-value` and `Include All option` are not supported.
+Variables of the type `Query` get their values from the service. Select the entity set and the property in `Value`,
+e.g. the entity set `Rooms` and the property `id`. `Text` is optional and selects the property shown in the list, e.g.
+the name of the room. Entities without a value are left out. Use filter conditions to limit the list, they can contain
+other variables, e.g. to list only the devices of the selected room.
+
+If the service returns its data in pages, the list only contains the values of the first page. An entity set with master
+data like `Rooms` is a better source than one with many measurements.
+
+Use the variable as filter value, e.g. `room`, `eq` and `$room`. With the option `Multi-value`, `eq` finds entities with
+one of the selected values and `ne` those with none of them. `All` removes the filter condition, so it also shows
+entities without a value and entities which are not in the list. If the list is limited on purpose, e.g. to customers in
+Germany, add the same filter condition to the panel.
 
 ### Apostrophes in text filters
 OData requires apostrophes in text values to be doubled. The plugin does this for filter values of text properties,

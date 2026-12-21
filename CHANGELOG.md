@@ -23,6 +23,9 @@
   the time range, also if the service returns only the first page of entities, e.g. for stat panels and alert rules
 - New query option `Series by`. It returns one series per value of the selected properties, e.g. one line per room in a
   time series panel or one alert per room
+- [#111](https://github.com/d-velop/grafana-odata-datasource/issues/111): Dashboard variables of the type `Query` get
+  their values from the service. The shown text can differ from the value, e.g. the name and the ID of a room
+- Filter conditions support variables with several values. `All` removes the filter condition
 - The query inspector shows the URL requested from the OData service, also if the query failed. The password and the
   values of additional parameters in the URL of the data source are hidden
 
