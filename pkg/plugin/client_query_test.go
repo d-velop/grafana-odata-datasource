@@ -160,6 +160,46 @@ func TestMapFilter_SeveralValues(t *testing.T) {
 	}
 }
 
+func TestMapFilter_Patterns(t *testing.T) {
+	tables := []struct {
+		name      string
+		condition *filterCondition
+		protocol  odata.Protocol
+		expected  string
+	}{
+		{
+			name:      "matchesPattern passes the pattern as text",
+			condition: aFilterCondition(withFilterCondition(stringProp, "matchesPattern", "^Kit.*|Bath")),
+			expected:  "matchesPattern(string,'^Kit.*|Bath')",
+		},
+		{
+			name:      "notMatchesPattern negates the pattern",
+			condition: aFilterCondition(withFilterCondition(stringProp, "notMatchesPattern", "room$")),
+			expected:  "not matchesPattern(string,'room$')",
+		},
+		{
+			name:      "the pattern stays text for other property types and older services",
+			condition: aFilterCondition(withFilterCondition(withPropertyOfType("id", odata.EdmInt64), "matchesPattern", "1")),
+			protocol:  odata.ProtocolLegacy,
+			expected:  "matchesPattern(id,'1')",
+		},
+		{
+			name:      "apostrophes in the pattern are escaped",
+			condition: aFilterCondition(withFilterCondition(stringProp, "matchesPattern", "Children's")),
+			expected:  "matchesPattern(string,'Children''s')",
+		},
+	}
+	for _, table := range tables {
+		t.Run(table.name, func(t *testing.T) {
+			// Act
+			result := mapFilter([]filterCondition{*table.condition}, odata.FilterSyntax{Protocol: table.protocol})
+
+			// Assert
+			assert.Equal(t, table.expected, result)
+		})
+	}
+}
+
 func TestBuildQueryUrl(t *testing.T) {
 	tables := []struct {
 		name             string

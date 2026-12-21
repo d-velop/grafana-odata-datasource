@@ -168,6 +168,17 @@ one of the selected values and `ne` those with none of them. `All` removes the f
 entities without a value and entities which are not in the list. If the list is limited on purpose, e.g. to customers in
 Germany, add the same filter condition to the panel.
 
+### Ad hoc filters
+A variable of the type `Ad hoc filters` with the OData data source adds filters to the panels of the dashboard without
+changing their queries. The keys are the properties of the entity sets used by the panels. A filter only applies to
+panels whose entity set has the property, the other panels stay unchanged. The values offered come from the first
+entity set with the property and, as for variables, only from the first page. Other values can be typed.
+
+The operators `=`, `!=`, `<`, `<=`, `>` and `>=` become `eq`, `ne`, `lt`, `le`, `gt` and `ge`. `=|` (one of) and `!=|`
+(not one of) accept several values. `=~` and `!~` send a regular expression unchanged to the function `matchesPattern`
+of OData 4.01. It uses the syntax of JavaScript and also matches parts of a value, e.g. `room` matches `Bedroom`.
+Services with an older OData version report an error.
+
 ### Apostrophes in text filters
 OData requires apostrophes in text values to be doubled. The plugin does this for filter values of text properties,
 e.g. `B's Beverages` becomes `B''s Beverages`. Values with an even number of apostrophes are sent unchanged, so values

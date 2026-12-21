@@ -26,6 +26,8 @@
 - [#111](https://github.com/d-velop/grafana-odata-datasource/issues/111): Dashboard variables of the type `Query` get
   their values from the service. The shown text can differ from the value, e.g. the name and the ID of a room
 - Filter conditions support variables with several values. `All` removes the filter condition
+- Ad hoc filters apply to every panel whose entity set has the property. `=|` and `!=|` accept several values, `=~` and
+  `!~` use the function `matchesPattern` of OData 4.01
 - The query inspector shows the URL requested from the OData service, also if the query failed. The password and the
   values of additional parameters in the URL of the data source are hidden
 

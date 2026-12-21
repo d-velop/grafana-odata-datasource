@@ -34,7 +34,7 @@ function optionsFrame(frame: DataFrame, valueProperty: Property, textProperty: P
   };
 }
 
-function textsOf(frame: DataFrame, property: Property): Array<string | undefined> {
+export function textsOf(frame: DataFrame, property: Property): Array<string | undefined> {
   const field = frame.fields.find(({ name }) => name === property.name);
   return (field?.values ?? []).map((value) => {
     if (value === null || value === undefined) {

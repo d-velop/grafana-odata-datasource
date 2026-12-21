@@ -9,6 +9,7 @@
   "logs": true,
   "alerting": true,
   "streaming": false,
+  "multiValueFilterOperators": true,
   "tracing": false,
   "executable": "gpx_odata",
   "info": {

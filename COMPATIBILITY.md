@@ -65,6 +65,9 @@ sent as entered, because dashboards created with release 1.2.1 or earlier may co
 The prefixes and suffixes matter. Northwind V3 rejects `Freight gt 100.5` and silently returns nothing for
 `Discount eq 0.15`.
 
+Regular expressions in ad hoc filters use the function `matchesPattern`, which OData 4.01 introduced. The local test
+server supports it, Northwind V2 and V4 report an unknown function.
+
 ## Values
 
 - V2 returns times as `/Date(<milliseconds>)/`. With an offset, e.g. `/Date(1591108237970+0120)/`, the milliseconds are

@@ -25,7 +25,7 @@
       "id": 6,
       "options": {
         "mode": "markdown",
-        "content": "Example of a real dashboard on the data of the test server: a smart home with six rooms. The end-to-end tests in `tests/smartHome.spec.ts` use it for dashboard variables. [OData-Test](/d/xAC3AEFln) covers the features of the plugin one by one."
+        "content": "Example of a real dashboard on the data of the test server: a smart home with six rooms. The end-to-end tests in `tests/smartHome.spec.ts` and `tests/adHocFilters.spec.ts` use it for dashboard variables and ad hoc filters. [OData-Test](/d/xAC3AEFln) covers the features of the plugin one by one."
       },
       "title": "",
       "type": "text"
@@ -468,6 +468,17 @@
         "type": "query",
         "label": "Room",
         "description": "The list comes from the entity set Rooms. Every panel filters by the selected rooms, All shows the outdoor sensor as well. Children's room checks that apostrophes in variable values are escaped."
+      },
+      {
+        "datasource": {
+          "type": "dvelop-odata-datasource",
+          "uid": "PD461F79B494E0A01"
+        },
+        "filters": [],
+        "name": "filters",
+        "label": "Filters",
+        "type": "adhoc",
+        "description": "Filters every panel whose entity set has the property, for example level for the events or isOutdoor for the temperatures. Panels without the property stay unchanged."
       }
     ]
   },
