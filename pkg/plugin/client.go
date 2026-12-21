@@ -251,6 +251,14 @@ func mapFilterCondition(condition filterCondition, syntax odata.FilterSyntax) st
 }
 
 func mapComparison(condition filterCondition, value string, syntax odata.FilterSyntax) string {
+	switch condition.Operator {
+	case "matchesPattern":
+		return fmt.Sprintf("matchesPattern(%s,%s)", condition.Property.Name,
+			odata.FilterLiteral(value, odata.EdmString, syntax))
+	case "notMatchesPattern":
+		return fmt.Sprintf("not matchesPattern(%s,%s)", condition.Property.Name,
+			odata.FilterLiteral(value, odata.EdmString, syntax))
+	}
 	return fmt.Sprintf("%s %s %s", condition.Property.Name, condition.Operator,
 		odata.FilterLiteral(value, condition.Property.Type, syntax))
 }
