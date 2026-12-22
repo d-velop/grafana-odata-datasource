@@ -25,6 +25,9 @@ To get an overview of the supported OData features in CDS/CAP, please visit
 
 The data model of the test server can be found in the file [db/data-model.cds](db/data-model.cds).
 
+The service returns `DeviceEvents` in pages of 100 entities and the other entity sets in pages of 1000, see
+[srv/test-service.cds](srv/test-service.cds).
+
 ## OData V2 Test
 Provides a OData V2 service that converts OData V2 requests into CDS OData V4 service calls and responses.
 

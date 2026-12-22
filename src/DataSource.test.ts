@@ -46,6 +46,18 @@ const aQuery = (): ODataQuery => ({
   ],
 });
 
+describe('row limit', () => {
+  it.each([
+    ['the row limit of the data source', { jsonData: { rowLimit: 500 } }, 500],
+    ['the default without a row limit', { jsonData: {} }, 10000],
+    ['the default without settings', {}, 10000],
+  ])('is %s', (_, instanceSettings, expected) => {
+    const dataSource = new ODataSource(instanceSettings as DataSourceInstanceSettings<ODataOptions>);
+
+    expect(dataSource.rowLimit).toBe(expected);
+  });
+});
+
 describe('applyTemplateVariables', () => {
   beforeEach(() => {
     selected.room = 'Room 1';

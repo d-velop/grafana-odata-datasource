@@ -34,6 +34,22 @@ type Response struct {
 	Value   []interface{} `json:"value"`
 }
 
+type Page struct {
+	Entries  []interface{}
+	NextLink string
+	Context  string
+}
+
+type pageResponse struct {
+	Response
+	Context        interface{} `json:"@odata.context"`
+	ShortContext   interface{} `json:"@context"`
+	LegacyContext  interface{} `json:"odata.metadata"`
+	NextLink       interface{} `json:"@odata.nextLink"`
+	ShortNextLink  interface{} `json:"@nextLink"`
+	LegacyNextLink interface{} `json:"odata.nextLink"`
+}
+
 type Edmx struct {
 	XMLName      xml.Name        `xml:"Edmx"`
 	Version      string          `xml:"Version,attr"`

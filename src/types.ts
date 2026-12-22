@@ -10,6 +10,7 @@ export interface ODataQuery extends DataQuery {
   logLineProperty?: Property | null;
   logLevelProperty?: Property | null;
   seriesProperties?: Property[];
+  rowLimit?: number;
 }
 
 export enum QueryFormat {
@@ -28,7 +29,10 @@ export interface ODataOptions extends DataSourceJsonData {
   oauth2TokenUrl?: string;
   oauth2ClientId?: string;
   oauth2Scopes?: string;
+  rowLimit?: number;
 }
+
+export const defaultRowLimit = 10000;
 
 export interface ODataSecureJsonData {
   oauth2ClientSecret?: string;

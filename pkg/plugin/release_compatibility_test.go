@@ -10,9 +10,11 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/httpclient"
 	"github.com/grafana/grafana-plugin-sdk-go/data"
@@ -134,10 +136,15 @@ func recordOutcomes(t *testing.T, cases []compatibilityCase, file string) {
 func execute(t *testing.T, c compatibilityCase) (outcome compatibilityOutcome) {
 	t.Helper()
 	var requests []string
+	lastPage := lastPageAfter(c.Response.Body)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests = append(requests, describeRequest(r))
 		for name, value := range c.Response.Headers {
 			w.Header().Set(name, value)
+		}
+		if lastPage != "" && strings.HasSuffix(r.URL.RequestURI(), lastPage) {
+			_, _ = w.Write([]byte(`{"value":[]}`))
+			return
 		}
 		w.WriteHeader(c.Response.Status)
 		_, _ = w.Write([]byte(c.Response.Body))
@@ -177,6 +184,14 @@ func execute(t *testing.T, c compatibilityCase) (outcome compatibilityOutcome) {
 	outcome = describeResponse(result.Responses["A"])
 	outcome.Requests = requests
 	return outcome
+}
+
+func lastPageAfter(body string) string {
+	page, err := odata.MapToPage([]byte(body))
+	if err != nil || page.NextLink == "" {
+		return ""
+	}
+	return "/" + page.NextLink
 }
 
 func withForwardedIdentity(ctx context.Context, token string) context.Context {

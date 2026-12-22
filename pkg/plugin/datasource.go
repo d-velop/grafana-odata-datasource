@@ -44,6 +44,7 @@ type DatasourceSettings struct {
 	OAuth2TokenURL          string   `json:"oauth2TokenUrl"`
 	OAuth2ClientID          string   `json:"oauth2ClientId"`
 	OAuth2Scopes            string   `json:"oauth2Scopes"`
+	RowLimit                int      `json:"rowLimit"`
 }
 
 func newDatasourceInstance(ctx context.Context, settings backend.DataSourceInstanceSettings) (instancemgmt.Instance, error) {
@@ -88,6 +89,7 @@ func newDatasourceInstance(ctx context.Context, settings backend.DataSourceInsta
 			baseUrl:          settings.URL,
 			urlSpaceEncoding: dsSettings.URLSpaceEncoding,
 			dateTimeLocation: dateTimeLocation,
+			rowLimit:         dsSettings.RowLimit,
 			compatibility:    compatibility{configured: protocolOfVersion(dsSettings.ODataVersion)},
 		},
 	}, nil
@@ -257,21 +259,24 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 	}
 
 	log.DefaultLogger.Debug("request response status", "status", resp.statusCode)
-	if err := statusError(resp); err != nil {
-		return failedResponse(query.RefID, resp, err)
-	}
-	if odata.IsMarkup(resp.body) {
-		return failedResponse(query.RefID, resp, errors.New("the service returned XML or HTML, but only JSON is supported"))
-	}
-	entries, err := odata.MapToResponse(resp.body)
+	page, err := readPage(resp)
 	if err != nil {
 		return failedResponse(query.RefID, resp, err)
 	}
 	frame.Meta.ExecutedQueryString = resp.executedUrl
 
-	if entries == nil {
+	if page.Entries == nil {
 		frame.AppendNotices(UnknownResponseNotice())
 	}
+	entries, notices, failed, err := followPages(ctx, clientInstance, resp, page, qm.RowLimit)
+	if failed != nil {
+		return failedResponse(query.RefID, failed, err)
+	}
+	if err != nil {
+		response.Error = err
+		return response
+	}
+	frame.AppendNotices(notices...)
 
 	log.DefaultLogger.Debug("query complete", "noOfEntities", len(entries))
 
@@ -296,6 +301,44 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 	}
 	response.Frames = append(response.Frames, frame)
 	return response
+}
+
+func readPage(resp *queryResponse) (odata.Page, error) {
+	if err := statusError(resp); err != nil {
+		return odata.Page{}, err
+	}
+	if odata.IsMarkup(resp.body) {
+		return odata.Page{}, errors.New("the service returned XML or HTML, but only JSON is supported")
+	}
+	return odata.MapToPage(resp.body)
+}
+
+func followPages(ctx context.Context, clientInstance ODataClient, resp *queryResponse,
+	page odata.Page, queryRowLimit int) ([]interface{}, []data.Notice, *queryResponse, error) {
+	entries := page.Entries
+	rowLimit := clientInstance.RowLimit()
+	if queryRowLimit > 0 {
+		rowLimit = queryRowLimit
+	}
+	for page.NextLink != "" && len(page.Entries) > 0 && len(entries) < rowLimit {
+		next, err := clientInstance.GetNextPage(ctx, resp, page)
+		var linkErr *nextLinkError
+		if errors.As(err, &linkErr) {
+			return entries, []data.Notice{UnfollowedNextLinkNotice(len(entries), linkErr)}, nil, nil
+		}
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		if page, err = readPage(next); err != nil {
+			return nil, nil, next, err
+		}
+		resp = next
+		entries = append(entries, page.Entries...)
+	}
+	if page.NextLink != "" && len(entries) >= rowLimit {
+		return entries, []data.Notice{RowLimitNotice(len(entries), queryRowLimit > 0)}, nil, nil
+	}
+	return entries, nil, nil, nil
 }
 
 func rowOf(object map[string]interface{}, columns []frameColumn, dateTimeLocation *time.Location) []interface{} {

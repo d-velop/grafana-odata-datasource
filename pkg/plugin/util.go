@@ -64,6 +64,20 @@ func IgnoredFilterConditionsNotice(count int) data.Notice {
 	return data.Notice{Severity: data.NoticeSeverityWarning, Text: text}
 }
 
+func RowLimitNotice(count int, limitedByQuery bool) data.Notice {
+	limitOwner := "the query or the data source"
+	if limitedByQuery {
+		limitOwner = "the query"
+	}
+	return data.Notice{Severity: data.NoticeSeverityWarning, Text: fmt.Sprintf("Only the first %d rows were loaded. "+
+		"Narrow the time range or the filters, or raise the row limit of %s.", count, limitOwner)}
+}
+
+func UnfollowedNextLinkNotice(count int, err error) data.Notice {
+	return data.Notice{Severity: data.NoticeSeverityWarning,
+		Text: fmt.Sprintf("Only the first %d rows were loaded, because %s.", count, err)}
+}
+
 func UnknownResponseNotice() data.Notice {
 	return data.Notice{Severity: data.NoticeSeverityWarning, Text: "The response does not contain a list of OData entities."}
 }

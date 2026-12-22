@@ -144,13 +144,78 @@ func TestResponseMapping(t *testing.T) {
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			entries, err := MapToResponse([]byte(tc.input))
+			page, err := MapToPage([]byte(tc.input))
 			require.NoError(t, err)
-			for _, entry := range entries {
+			for _, entry := range page.Entries {
 				object, ok := entry.(map[string]interface{})
 				require.Equal(t, true, ok)
 				require.Equal(t, "test", object["test"])
 			}
+		})
+	}
+}
+
+func TestMapToPage_ReadsTheNextLinkOfEachVersion(t *testing.T) {
+	testCases := []struct {
+		name             string
+		input            string
+		expectedEntries  int
+		expectedNextLink string
+		expectedContext  string
+	}{
+		{
+			name:             "V4",
+			input:            `{"@odata.context":"$metadata#Orders","value":[{},{}],"@odata.nextLink":"Orders?$skiptoken=2"}`,
+			expectedEntries:  2,
+			expectedNextLink: "Orders?$skiptoken=2",
+			expectedContext:  "$metadata#Orders",
+		},
+		{
+			name:             "V4.01 without the odata prefix",
+			input:            `{"@context":"$metadata#Orders","value":[{}],"@nextLink":"Orders?$skiptoken=1"}`,
+			expectedEntries:  1,
+			expectedNextLink: "Orders?$skiptoken=1",
+			expectedContext:  "$metadata#Orders",
+		},
+		{
+			name:             "V3",
+			input:            `{"odata.metadata":"http://host/svc/$metadata#Orders","value":[{}],"odata.nextLink":"../svc/Orders?$skiptoken=1"}`,
+			expectedEntries:  1,
+			expectedNextLink: "../svc/Orders?$skiptoken=1",
+			expectedContext:  "http://host/svc/$metadata#Orders",
+		},
+		{
+			name:             "V2",
+			input:            `{"d":{"results":[{},{},{}],"__next":"http://host/svc/Orders?$skiptoken=3"}}`,
+			expectedEntries:  3,
+			expectedNextLink: "http://host/svc/Orders?$skiptoken=3",
+		},
+		{
+			name:            "last page",
+			input:           `{"@odata.context":"$metadata#Orders","value":[{}]}`,
+			expectedEntries: 1,
+			expectedContext: "$metadata#Orders",
+		},
+		{
+			name:             "empty link before a filled one",
+			input:            `{"value":[],"@odata.nextLink":"","@nextLink":"Orders?$skiptoken=0"}`,
+			expectedNextLink: "Orders?$skiptoken=0",
+		},
+		{
+			name:  "link which is no text",
+			input: `{"value":[],"@odata.nextLink":42,"@odata.context":true}`,
+		},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			// Act
+			page, err := MapToPage([]byte(tc.input))
+
+			// Assert
+			require.NoError(t, err)
+			require.Len(t, page.Entries, tc.expectedEntries)
+			require.Equal(t, tc.expectedNextLink, page.NextLink)
+			require.Equal(t, tc.expectedContext, page.Context)
 		})
 	}
 }

@@ -135,6 +135,11 @@ export class QueryEditor extends PureComponent<Props, State> {
     this.update({ ...this.props.query, format });
   };
 
+  onRowLimitChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const rowLimit = parseInt(event.currentTarget.value, 10);
+    this.props.onChange({ ...this.props.query, rowLimit: rowLimit > 0 ? rowLimit : undefined });
+  };
+
   onLogLinePropertyChange = (option: SelectableValue<Property> | null) => {
     if (this.props.query.logLineProperty === option?.value) {
       return;
@@ -442,6 +447,26 @@ export class QueryEditor extends PureComponent<Props, State> {
                   />
                 </div>
               </>
+            )}
+            {format !== QueryFormat.Count && (
+              <div className="gf-form">
+                <InlineFormLabel
+                  width={8}
+                  tooltip="Services may return large results in pages. The query loads further pages until it has at least this many rows. Without a value, the row limit of the data source applies."
+                >
+                  Row limit
+                </InlineFormLabel>
+                <Input
+                  type="number"
+                  min={1}
+                  width={12}
+                  aria-label="Row limit"
+                  placeholder={String(this.props.datasource.rowLimit)}
+                  value={this.props.query.rowLimit ?? ''}
+                  onChange={this.onRowLimitChange}
+                  onBlur={this.props.onRunQuery}
+                />
+              </div>
             )}
           </div>
         )}

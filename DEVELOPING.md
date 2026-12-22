@@ -140,6 +140,9 @@ between the versions and the peculiarities of the services.
 Each filter runs with the version of the service set explicitly and with `Auto`. The expected results depend on the data
 of the public services, so a failing test can also be caused by changed data.
 
+Paging is tested with entity sets that the services return in pages: `Orders` at Northwind with 200 entities per page
+and `DeviceEvents` at the local test server with 100.
+
 The V2 endpoint of the local test server also accepts filters in V4 syntax. Use the tests with strict mock services in
 `pkg/plugin/compatibility_test.go` to verify the filter syntax.
 
