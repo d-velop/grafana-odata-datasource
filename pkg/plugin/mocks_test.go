@@ -49,6 +49,14 @@ func (client *clientMock) Get(_ context.Context, _ string, _ []property, _ []fil
 	return &queryResponse{statusCode: client.statusCode, body: client.body}, client.err
 }
 
+func (client *clientMock) GetNextPage(_ context.Context, _ *queryResponse, _ odata.Page) (*queryResponse, error) {
+	return &queryResponse{statusCode: client.statusCode, body: client.body}, client.err
+}
+
+func (client *clientMock) RowLimit() int {
+	return defaultRowLimit
+}
+
 func (client *clientMock) Count(_ context.Context, _ string, _ []filterCondition) (*queryResponse, error) {
 	return &queryResponse{statusCode: client.statusCode, body: client.body}, client.err
 }

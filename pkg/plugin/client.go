@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"path"
@@ -16,7 +17,18 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
 )
 
-const maxInspectedBodySize = 64 * 1024
+const (
+	maxInspectedBodySize = 64 * 1024
+	defaultRowLimit      = 10000
+)
+
+type nextLinkError struct {
+	reason string
+}
+
+func (err *nextLinkError) Error() string {
+	return err.reason
+}
 
 type ODataClient interface {
 	GetServiceRoot(ctx context.Context) (*queryResponse, error)
@@ -24,6 +36,8 @@ type ODataClient interface {
 	Get(ctx context.Context, entitySet string, properties []property,
 		filterConditions []filterCondition) (*queryResponse, error)
 	Count(ctx context.Context, entitySet string, filterConditions []filterCondition) (*queryResponse, error)
+	GetNextPage(ctx context.Context, previous *queryResponse, page odata.Page) (*queryResponse, error)
+	RowLimit() int
 	DateTimeLocation() *time.Location
 	InspectProtocol(response *queryResponse) (configured odata.Protocol, detected odata.Protocol)
 }
@@ -33,6 +47,7 @@ type ODataClientImpl struct {
 	baseUrl          string
 	urlSpaceEncoding string
 	dateTimeLocation *time.Location
+	rowLimit         int
 	compatibility    compatibility
 }
 
@@ -80,6 +95,13 @@ func (client *ODataClientImpl) DateTimeLocation() *time.Location {
 	return client.dateTimeLocation
 }
 
+func (client *ODataClientImpl) RowLimit() int {
+	if client.rowLimit <= 0 {
+		return defaultRowLimit
+	}
+	return client.rowLimit
+}
+
 func (client *ODataClientImpl) InspectProtocol(response *queryResponse) (configured odata.Protocol, detected odata.Protocol) {
 	return client.compatibility.inspect(response)
 }
@@ -103,6 +125,26 @@ func (client *ODataClientImpl) Count(ctx context.Context, entitySet string, filt
 	return client.execute(ctx, path.Join(entitySet, odata.Count), nil, filterConditions, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
 		return client.send(ctx, requestUrl, "text/plain, application/json")
 	})
+}
+
+func (client *ODataClientImpl) GetNextPage(ctx context.Context, previous *queryResponse, page odata.Page) (*queryResponse, error) {
+	service, err := parseServiceUrl(client.baseUrl)
+	if err != nil {
+		return nil, err
+	}
+	nextUrl, err := service.nextPageUrl(previous.requestUrl, page)
+	if err != nil {
+		return nil, err
+	}
+	if client.compatibility.formatRequired.Load() {
+		nextUrl = withJsonFormat(nextUrl)
+	}
+	response, err := client.query(ctx, nextUrl)
+	if err != nil {
+		return nil, err
+	}
+	response.executedUrl = service.redact(response.requestUrl)
+	return response, nil
 }
 
 func (client *ODataClientImpl) execute(ctx context.Context, resourcePath string, properties []property, filterConditions []filterCondition, request requester) (*queryResponse, error) {
@@ -180,6 +222,57 @@ func (service serviceUrl) redact(requestUrl *url.URL) string {
 	}
 	redacted.RawQuery = strings.Join(parameters, "&")
 	return redacted.Redacted()
+}
+
+func (service serviceUrl) nextPageUrl(requestUrl *url.URL, page odata.Page) (*url.URL, error) {
+	base := requestUrl
+	if contextUrl, err := url.Parse(page.Context); err == nil {
+		base = requestUrl.ResolveReference(contextUrl)
+	}
+	link, err := url.Parse(page.NextLink)
+	if err != nil {
+		return nil, &nextLinkError{reason: "the link of the service to the next page is invalid"}
+	}
+	nextUrl := base.ResolveReference(link)
+	if !sameOrigin(nextUrl, &service.url) {
+		return nil, &nextLinkError{reason: "the service links the next page to another host"}
+	}
+	if nextUrl.User == nil {
+		nextUrl.User = service.url.User
+	}
+	nextUrl.RawQuery = withMissingParams(nextUrl, service.params)
+	return nextUrl, nil
+}
+
+func sameOrigin(a *url.URL, b *url.URL) bool {
+	return a.Scheme == b.Scheme && strings.EqualFold(a.Hostname(), b.Hostname()) && portOf(a) == portOf(b)
+}
+
+func portOf(u *url.URL) string {
+	if port := u.Port(); port != "" {
+		return port
+	}
+	if u.Scheme == "https" {
+		return "443"
+	}
+	return "80"
+}
+
+func withMissingParams(requestUrl *url.URL, params url.Values) string {
+	present := requestUrl.Query()
+	parameters := []string{}
+	if requestUrl.RawQuery != "" {
+		parameters = append(parameters, requestUrl.RawQuery)
+	}
+	for _, name := range slices.Sorted(maps.Keys(params)) {
+		if present.Has(name) {
+			continue
+		}
+		for _, value := range params[name] {
+			parameters = append(parameters, url.QueryEscape(name)+"="+url.QueryEscape(value))
+		}
+	}
+	return strings.Join(parameters, "&")
 }
 
 func buildQueryUrl(service serviceUrl, entitySet string, properties []property, filterConditions []filterCondition, urlSpaceEncoding string, syntax odata.FilterSyntax) *url.URL {

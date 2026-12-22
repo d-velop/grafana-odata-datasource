@@ -15,6 +15,7 @@ type queryModel struct {
 	LogLineProperty  *property         `json:"logLineProperty"`
 	LogLevelProperty *property         `json:"logLevelProperty"`
 	SeriesProperties []property        `json:"seriesProperties"`
+	RowLimit         int               `json:"rowLimit"`
 }
 
 type schema struct {

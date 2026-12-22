@@ -104,6 +104,49 @@
       ]
     }
   },
+  "response with count and next link": {
+    "reason": "The plugin loads the next page the service links to",
+    "outcome": {
+      "requests": [
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json",
+        "GET /odata/Things?$skip=3 | Accept: application/json",
+        "GET /odata/Things?%24filter=time+ge+2022-04-21T12%3A00%3A00Z+and+time+le+2022-04-21T18%3A00%3A00Z&%24select=number%2Ctext%2Ctime | Accept: application/json",
+        "GET /odata/Things?$skip=3 | Accept: application/json"
+      ],
+      "fields": [
+        {
+          "name": "time",
+          "type": "[]*time.Time",
+          "labels": {
+            "time": "time"
+          },
+          "values": [
+            "2022-04-21T12:30:50Z",
+            "2022-04-21T11:30:50.123Z",
+            "null"
+          ]
+        },
+        {
+          "name": "number",
+          "type": "[]*float64",
+          "values": [
+            "1.5",
+            "null",
+            "2"
+          ]
+        },
+        {
+          "name": "text",
+          "type": "[]*string",
+          "values": [
+            "a",
+            "b",
+            "null"
+          ]
+        }
+      ]
+    }
+  },
   "response with status 400": {
     "reason": "The error message of the service is shown",
     "outcome": {

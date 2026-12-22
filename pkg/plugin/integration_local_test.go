@@ -112,6 +112,7 @@ func init() {
 			version:             "V4",
 			requiresLocalServer: true,
 			filterTests:         testPrimitivesFilterTests,
+			pagedEntitySet:      "DeviceEvents",
 		},
 		referenceSystem{
 			name:                "Local test server V2 (localhost:4004)",
@@ -119,6 +120,7 @@ func init() {
 			version:             "V2",
 			requiresLocalServer: true,
 			filterTests:         testPrimitivesFilterTests,
+			pagedEntitySet:      "DeviceEvents",
 		},
 	)
 }

@@ -13,7 +13,7 @@ import {
 } from '@grafana/data';
 import { DataSourceWithBackend, getTemplateSrv, isFetchError } from '@grafana/runtime';
 import { from, lastValueFrom, mergeMap, Observable } from 'rxjs';
-import { EntitySet, FilterCondition, Metadata, ODataOptions, ODataQuery, Property } from './types';
+import { defaultRowLimit, EntitySet, FilterCondition, Metadata, ODataOptions, ODataQuery, Property } from './types';
 import { ODataVariableSupport, textsOf } from './VariableSupport';
 
 const allValue = '$__all';
@@ -41,9 +41,11 @@ export class ODataSource extends DataSourceWithBackend<ODataQuery, ODataOptions>
   annotations = {};
   private metadataRequest?: Promise<Metadata>;
   private metadata?: Metadata;
+  readonly rowLimit: number;
 
   constructor(instanceSettings: DataSourceInstanceSettings<ODataOptions>) {
     super(instanceSettings);
+    this.rowLimit = instanceSettings.jsonData?.rowLimit ?? defaultRowLimit;
     this.variables = new ODataVariableSupport(this);
   }
 

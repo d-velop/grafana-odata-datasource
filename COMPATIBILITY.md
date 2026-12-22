@@ -83,6 +83,21 @@ server supports it, Northwind V2 and V4 report an unknown function.
 - Types without special handling are shown as text, e.g. `Edm.Binary`, `Edm.Duration`, `Edm.Time`, `Edm.TimeOfDay`,
   `Edm.Stream` and geographic types.
 
+## Pages
+
+Services may return a part of the result and link to the next page. The plugin follows these links up to the row limit
+of the query or the data source.
+
+| Version           | Link to the next page                       | Form in the tested services |
+|-------------------|---------------------------------------------|-----------------------------|
+| V4                | `@odata.nextLink`, in 4.01 also `@nextLink` | Relative                    |
+| V3                | `odata.nextLink`                            | Relative                    |
+| V2 and V3 verbose | `__next` in `d`                             | Absolute                    |
+
+Relative links are resolved against the context URL of the response, otherwise against the URL of the request. The
+plugin only follows links to the scheme, host and port of the data source URL, so credentials are not sent elsewhere.
+Parameters of the data source URL that a link leaves out are added again, because Northwind drops unknown parameters.
+
 ## Known services
 
 The integration tests use the following services, see [DEVELOPING.md](DEVELOPING.md#integration-tests).

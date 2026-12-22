@@ -17,8 +17,8 @@ function renderEditor(jsonData: object) {
     jsonData,
     secureJsonFields: {},
   } as unknown as DataSourceSettings<ODataOptions>;
-  render(<ConfigEditor options={options} onOptionsChange={onOptionsChange} />);
-  return { options, onOptionsChange };
+  const { rerender } = render(<ConfigEditor options={options} onOptionsChange={onOptionsChange} />);
+  return { options, onOptionsChange, rerender };
 }
 
 function choose(inputId: string, search: string) {
@@ -44,6 +44,39 @@ describe('ConfigEditor', () => {
     expect(screen.getByText('Auto')).toBeInTheDocument();
     expect(screen.getByText('Coordinated Universal Time')).toBeInTheDocument();
     expect(screen.getByText('Plus (+)')).toBeInTheDocument();
+    expect(screen.getByRole('spinbutton', { name: 'Row limit' })).toHaveValue(null);
+    expect(screen.getByRole('spinbutton', { name: 'Row limit' })).toHaveAttribute('placeholder', '10000');
+  });
+
+  it('shows the configured row limit', () => {
+    renderEditor({ rowLimit: 500 });
+
+    expect(screen.getByRole('spinbutton', { name: 'Row limit' })).toHaveValue(500);
+  });
+
+  it('empties the row limit when it is removed', () => {
+    const { options, onOptionsChange, rerender } = renderEditor({ rowLimit: 500 });
+
+    rerender(<ConfigEditor options={{ ...options, jsonData: {} as ODataOptions }} onOptionsChange={onOptionsChange} />);
+
+    expect(screen.getByRole('spinbutton', { name: 'Row limit' })).toHaveValue(null);
+  });
+
+  it.each([
+    ['2500', 2500],
+    ['', undefined],
+    ['0', undefined],
+    ['-5', undefined],
+  ])('changes only the row limit to %p', (value, expected) => {
+    const { options, onOptionsChange } = renderEditor({ ...jsonDataOfRelease121, rowLimit: 500 });
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Row limit' }), { target: { value } });
+
+    expect(onOptionsChange).toHaveBeenCalledTimes(1);
+    expect(onOptionsChange).toHaveBeenCalledWith({
+      ...options,
+      jsonData: { ...jsonDataOfRelease121, rowLimit: expected },
+    });
   });
 
   it.each([

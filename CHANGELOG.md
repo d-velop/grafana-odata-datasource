@@ -30,6 +30,10 @@
   `!~` use the function `matchesPattern` of OData 4.01
 - The query inspector shows the URL requested from the OData service, also if the query failed. The password and the
   values of additional parameters in the URL of the data source are hidden
+- [#480](https://github.com/d-velop/grafana-odata-datasource/issues/480),
+  [#535](https://github.com/d-velop/grafana-odata-datasource/issues/535): Load the further pages a service links to, up
+  to the new data source setting `Row limit` of 10000 rows by default. A warning shows if the limit leaves pages out
+  A query can set its own `Row limit`, also above the one of the data source
 
 ### Breaking Changes
 - Requires Grafana 12.4 or later, the oldest version that still receives security fixes from Grafana Labs

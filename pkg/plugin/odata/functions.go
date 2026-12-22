@@ -193,25 +193,39 @@ func mapNumber(value float64, propertyType string) interface{} {
 	}
 }
 
-func MapToResponse(bodyBytes []byte) ([]interface{}, error) {
-	var response Response
+func MapToPage(bodyBytes []byte) (Page, error) {
+	var response pageResponse
 	err := json.Unmarshal(trimStart(bodyBytes), &response)
 	if err != nil {
-		return nil, err
+		return Page{}, err
+	}
+	page := Page{
+		Context:  firstText(response.Context, response.ShortContext, response.LegacyContext),
+		NextLink: firstText(response.NextLink, response.ShortNextLink, response.LegacyNextLink),
 	}
 	if response.Value != nil {
-		return response.Value, nil
+		page.Entries = response.Value
 	} else if response.D != nil {
 		switch d := response.D.(type) {
 		case map[string]interface{}:
 			if results, ok := d["results"].([]interface{}); ok {
-				return results, nil
+				page.Entries = results
+				page.NextLink = firstText(d["__next"])
 			}
 		case []interface{}:
-			return d, nil
+			page.Entries = d
 		}
 	} else if results, ok := response.Results.([]interface{}); ok {
-		return results, nil
+		page.Entries = results
 	}
-	return nil, nil
+	return page, nil
+}
+
+func firstText(values ...interface{}) string {
+	for _, value := range values {
+		if text, ok := value.(string); ok && text != "" {
+			return text
+		}
+	}
+	return ""
 }

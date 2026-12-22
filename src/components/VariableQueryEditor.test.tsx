@@ -46,6 +46,7 @@ describe('VariableQueryEditor', () => {
     expect(screen.queryByLabelText('Select property')).toBeNull();
     expect(screen.queryByLabelText('Series by')).toBeNull();
     expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.queryByLabelText('Row limit')).toBeNull();
   });
 
   it('shows the value as text by default', async () => {

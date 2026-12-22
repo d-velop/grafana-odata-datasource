@@ -3,9 +3,9 @@ import {
   InternalTimeZones,
   SelectableValue
 } from '@grafana/data';
-import {DataSourceHttpSettings, FieldSet, InlineField, InlineFieldRow, Select, TimeZonePicker} from '@grafana/ui';
+import {DataSourceHttpSettings, FieldSet, InlineField, InlineFieldRow, Input, Select, TimeZonePicker} from '@grafana/ui';
 import React, {ComponentType, useCallback} from 'react';
-import {ODataOptions, ODataSecureJsonData, URLSpaceEncoding, ODataVersion} from '../types';
+import {defaultRowLimit, ODataOptions, ODataSecureJsonData, URLSpaceEncoding, ODataVersion} from '../types';
 import {ClientCredentialsSettings} from './ClientCredentialsSettings';
 
 type Props = DataSourcePluginOptionsEditorProps<ODataOptions, ODataSecureJsonData>;
@@ -42,6 +42,17 @@ export const ConfigEditor: ComponentType<Props> = ({ options, onOptionsChange })
       jsonData: {
         ...options.jsonData,
         dateTimeTimezone,
+      },
+    });
+  }, [onOptionsChange, options]);
+
+  const onRowLimitChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const rowLimit = parseInt(event.currentTarget.value, 10);
+    onOptionsChange({
+      ...options,
+      jsonData: {
+        ...options.jsonData,
+        rowLimit: rowLimit > 0 ? rowLimit : undefined,
       },
     });
   }, [onOptionsChange, options]);
@@ -118,6 +129,27 @@ export const ConfigEditor: ComponentType<Props> = ({ options, onOptionsChange })
                   : URLSpaceEncoding.Plus}
                 className='width-10'
                 onChange={onURLSpaceEncodingChange}
+              />
+            </InlineField>
+          </InlineFieldRow>
+          <InlineFieldRow>
+            <InlineField
+              label='Row limit'
+              labelWidth={26}
+              tooltip={
+                <p>
+                  Services may return large results in pages. A query loads further pages until it has at least this
+                  many rows. Without a value, the limit is {defaultRowLimit}.
+                </p>
+              }>
+              <Input
+                id='config-row-limit'
+                type='number'
+                min={1}
+                placeholder={String(defaultRowLimit)}
+                value={options.jsonData.rowLimit ?? ''}
+                width={20}
+                onChange={onRowLimitChange}
               />
             </InlineField>
           </InlineFieldRow>

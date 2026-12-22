@@ -20,10 +20,6 @@ Requirements:
 - The service provides its metadata (`$metadata`) as XML and its data as JSON
 
 Known limits, improvements are planned:
-- If a service returns its data in pages, only the first page is shown
-  ([#480](https://github.com/d-velop/grafana-odata-datasource/issues/480),
-  [#535](https://github.com/d-velop/grafana-odata-datasource/issues/535)). Narrow the time range or add filter
-  conditions to get all entities. The format `Count` is not affected.
 - Related entities (`$expand`), sorting (`$orderby`) and aggregation by the service (`$apply`) are not supported
   ([#863](https://github.com/d-velop/grafana-odata-datasource/issues/863)).
 
@@ -108,6 +104,13 @@ a time zone are sent unchanged.
 The `URL space encoding` setting can be used to specify the encoding of spaces in URLs. `Percent` uses `%20` (see RFC
 3986), while `Plus` uses `+` (used in form data). E.g. `$filter=value%20EQ%201` vs. `$filter=value+EQ+1`.
 
+### Row limit
+Services may return large results in pages and link to the next page. The plugin follows these links until a query has
+at least as many rows as the `Row limit`, 10000 by default. If the limit leaves pages out, the panel shows a warning.
+Narrow the time range or the filters, or raise the limit. The plugin only follows links to the host of the data source
+URL and adds the parameters of the URL that a link leaves out.
+A query can set a limit of its own, see [Row limit of a query](#row-limit-of-a-query).
+
 ### Provisioning
 All settings can be
 [provisioned](https://grafana.com/docs/grafana/latest/administration/provisioning/#data-sources) with a YAML file. Leave
@@ -124,6 +127,7 @@ datasources:
       odataVersion: Auto # Auto, V2, V3 or V4
       urlSpaceEncoding: '%20' # '+' is the default
       dateTimeTimezone: Europe/Berlin # UTC is the default
+      rowLimit: 50000 # 10000 is the default
       httpHeaderName1: X-Api-Key
       oauth2ClientCredentials: true
       oauth2TokenUrl: https://login.example.com/oauth2/token
@@ -160,7 +164,7 @@ e.g. the entity set `Rooms` and the property `id`. `Text` is optional and select
 the name of the room. Entities without a value are left out. Use filter conditions to limit the list, they can contain
 other variables, e.g. to list only the devices of the selected room.
 
-If the service returns its data in pages, the list only contains the values of the first page. An entity set with master
+The [row limit](#row-limit) of the data source also limits the list. An entity set with master
 data like `Rooms` is a better source than one with many measurements.
 
 Use the variable as filter value, e.g. `room`, `eq` and `$room`. With the option `Multi-value`, `eq` finds entities with
@@ -172,7 +176,7 @@ Germany, add the same filter condition to the panel.
 A variable of the type `Ad hoc filters` with the OData data source adds filters to the panels of the dashboard without
 changing their queries. The keys are the properties of the entity sets used by the panels. A filter only applies to
 panels whose entity set has the property, the other panels stay unchanged. The values offered come from the first
-entity set with the property and, as for variables, only from the first page. Other values can be typed.
+entity set with the property and, as for variables, are limited by the row limit. Other values can be typed.
 
 The operators `=`, `!=`, `<`, `<=`, `>` and `>=` become `eq`, `ne`, `lt`, `le`, `gt` and `ge`. `=|` (one of) and `!=|`
 (not one of) accept several values. `=~` and `!~` send a regular expression unchanged to the function `matchesPattern`
@@ -200,7 +204,13 @@ property, otherwise as table.
 ### Count
 Set the query option `Format` to `Count` to get the number of entities which match the filter conditions and the time
 range, as a single value named `count`. The plugin requests it with `$count`, so the number is right even if the service
-returns only the first page of entities. Use it e.g. in stat panels or alert rules.
+returns more entities than the row limit. Use it e.g. in stat panels or alert rules.
+
+### Row limit of a query
+The query option `Row limit` replaces the [row limit](#row-limit) of the data source for this query, also with a higher
+value, e.g. for a table that needs more rows than the other panels. Without a value, the limit of the data source
+applies, the field shows it as placeholder. The warning then names the query and the data source, otherwise only the
+query. The option is missing for `Count`, which loads no pages, and for variables.
 
 ## Annotations and alerting
 
@@ -224,7 +234,7 @@ Keep in mind:
   `input data must be a wide series but got type long`. Use them in `Series by` or in filter conditions instead.
 - Select only one numeric property. Several values get the same labels, and Grafana rejects them.
 - Dashboard variables are not replaced in alert rules. Enter fixed values in the filter conditions.
-- If the service returns its data in pages, only the first page is evaluated. `Count` is not affected.
+- The row limit of the query or the data source also applies to alert rules. `Count` is not affected.
 
 ## Troubleshooting
 
@@ -243,7 +253,8 @@ replaced by `xxxxx`, so add them again before you use the URL elsewhere.
 | `Failed to load metadata` in the query editor                             | The reason is shown below the title. The service has to return `$metadata` as XML                                                    |
 | `the service returned XML or HTML, but only JSON is supported`            | Often a login page, because the credentials are missing. `Save & test` can succeed in this case                                      |
 | `get failed with status code ...`                                         | The service rejected the query. Its error message follows, if there is one. Check the executed URL                                   |
-| Entities are missing                                                      | The service returns its data in pages, see the known limits. Compare the number of entities with the format `Count`                  |
+| Entities are missing                                                      | The row limit left pages out, the panel shows a warning. Raise the `Row limit` of the query or data source, or narrow the query      |
+| `... because the service links the next page to another host`             | The links to the next page use another host or scheme than the data source URL, e.g. behind a proxy                                  |
 | No data                                                                   | Check the time range and whether the time property has values. Choose `(None)` as time property to test the query without time range |
 
 ### Debug log

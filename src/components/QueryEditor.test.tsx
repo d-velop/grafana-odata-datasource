@@ -43,10 +43,14 @@ const completeLogsQuery: Partial<ODataQuery> = {
   logLevelProperty: severity,
 };
 
-async function renderEditor(query: Partial<ODataQuery>, getResource = jest.fn().mockResolvedValue(metadata)) {
+async function renderEditor(
+  query: Partial<ODataQuery>,
+  getResource = jest.fn().mockResolvedValue(metadata),
+  rowLimit = 10000
+) {
   const onChange = jest.fn();
   const onRunQuery = jest.fn();
-  const datasource = { getResource } as unknown as ODataSource;
+  const datasource = { getResource, rowLimit } as unknown as ODataSource;
   const fullQuery = { refId: 'A', entitySet: events, ...query };
   const { unmount } = render(
     <QueryEditor
@@ -387,11 +391,45 @@ describe('QueryEditor', () => {
     expect(screen.queryByLabelText('Series by')).toBeNull();
   });
 
-  it('hides the selected properties for the format Count', async () => {
+  it('hides the selected properties and the row limit for the format Count', async () => {
     await renderEditor({ properties: [reading], format: QueryFormat.Count });
 
     expect(screen.queryByLabelText('Select property')).toBeNull();
     expect(screen.queryByRole('button', { name: '+ Select' })).toBeNull();
+    expect(screen.queryByLabelText('Row limit')).toBeNull();
+  });
+
+  it('shows the row limit of the data source as placeholder', async () => {
+    await renderEditor({}, undefined, 500);
+
+    const input = screen.getByLabelText('Row limit');
+    expect(input).toHaveValue(null);
+    expect(input).toHaveAttribute('placeholder', '500');
+  });
+
+  it.each([QueryFormat.Auto, QueryFormat.Logs])('shows the row limit of the query for %s', async (format) => {
+    await renderEditor({ format, rowLimit: 2500 }, undefined, 500);
+
+    expect(screen.getByLabelText('Row limit')).toHaveValue(2500);
+  });
+
+  it.each([
+    ['2500', 2500],
+    ['', undefined],
+    ['0', undefined],
+    ['-5', undefined],
+  ])('sets the row limit of the query to %p and runs the query only on leaving the field', async (value, expected) => {
+    const { query, onChange, onRunQuery } = await renderEditor({ rowLimit: 100 });
+    const input = screen.getByLabelText('Row limit');
+
+    fireEvent.change(input, { target: { value } });
+
+    expect(onChange).toHaveBeenCalledWith({ ...query, rowLimit: expected });
+    expect(onRunQuery).not.toHaveBeenCalled();
+
+    fireEvent.blur(input);
+
+    expect(onRunQuery).toHaveBeenCalledTimes(1);
   });
 
   it.each([
