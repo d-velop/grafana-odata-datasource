@@ -3,10 +3,8 @@ package plugin
 import (
 	"context"
 	"encoding/json"
-	"encoding/xml"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"slices"
 	"strconv"
@@ -45,6 +43,7 @@ type DatasourceSettings struct {
 	OAuth2ClientID          string   `json:"oauth2ClientId"`
 	OAuth2Scopes            string   `json:"oauth2Scopes"`
 	RowLimit                int      `json:"rowLimit"`
+	StableOrder             *bool    `json:"stableOrder"`
 }
 
 func newDatasourceInstance(ctx context.Context, settings backend.DataSourceInstanceSettings) (instancemgmt.Instance, error) {
@@ -90,6 +89,7 @@ func newDatasourceInstance(ctx context.Context, settings backend.DataSourceInsta
 			urlSpaceEncoding: dsSettings.URLSpaceEncoding,
 			dateTimeLocation: dateTimeLocation,
 			rowLimit:         dsSettings.RowLimit,
+			stableOrder:      dsSettings.StableOrder == nil || *dsSettings.StableOrder,
 			compatibility:    compatibility{configured: protocolOfVersion(dsSettings.ODataVersion)},
 		},
 	}, nil
@@ -252,7 +252,8 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 	}
 
 	resp, err := clientInstance.Get(ctx, qm.EntitySet.Name, selectedProperties(qm),
-		append(qm.FilterConditions, TimeRangeToFilter(query.TimeRange, qm.TimeProperty)...))
+		append(qm.FilterConditions, TimeRangeToFilter(query.TimeRange, qm.TimeProperty)...),
+		queryOptions{orderBy: qm.OrderBy, top: qm.Top})
 	if err != nil {
 		response.Error = err
 		return response
@@ -268,7 +269,7 @@ func (ds *ODataSource) query(ctx context.Context, clientInstance ODataClient, qu
 	if page.Entries == nil {
 		frame.AppendNotices(UnknownResponseNotice())
 	}
-	entries, notices, failed, err := followPages(ctx, clientInstance, resp, page, qm.RowLimit)
+	entries, notices, failed, err := followPages(ctx, clientInstance, resp, page, qm.RowLimit, qm.Top)
 	if failed != nil {
 		return failedResponse(query.RefID, failed, err)
 	}
@@ -314,13 +315,20 @@ func readPage(resp *queryResponse) (odata.Page, error) {
 }
 
 func followPages(ctx context.Context, clientInstance ODataClient, resp *queryResponse,
-	page odata.Page, queryRowLimit int) ([]interface{}, []data.Notice, *queryResponse, error) {
+	page odata.Page, queryRowLimit int, top int) ([]interface{}, []data.Notice, *queryResponse, error) {
 	entries := page.Entries
+	if top > 0 && len(entries) > top {
+		return entries[:top], []data.Notice{IgnoredTopNotice(top)}, nil, nil
+	}
 	rowLimit := clientInstance.RowLimit()
 	if queryRowLimit > 0 {
 		rowLimit = queryRowLimit
 	}
-	for page.NextLink != "" && len(page.Entries) > 0 && len(entries) < rowLimit {
+	limit := rowLimit
+	if top > 0 && top < limit {
+		limit = top
+	}
+	for page.NextLink != "" && len(page.Entries) > 0 && len(entries) < limit {
 		next, err := clientInstance.GetNextPage(ctx, resp, page)
 		var linkErr *nextLinkError
 		if errors.As(err, &linkErr) {
@@ -334,6 +342,9 @@ func followPages(ctx context.Context, clientInstance ODataClient, resp *queryRes
 		}
 		resp = next
 		entries = append(entries, page.Entries...)
+	}
+	if top > 0 && len(entries) >= top {
+		return entries[:top], nil, nil, nil
 	}
 	if page.NextLink != "" && len(entries) >= rowLimit {
 		return entries, []data.Notice{RowLimitNotice(len(entries), queryRowLimit > 0)}, nil, nil
@@ -493,24 +504,9 @@ func (ds *ODataSource) getMetadata(ctx context.Context, req *backend.CallResourc
 	if err != nil {
 		return err
 	}
-	resp, err := clientInstance.GetMetadata(ctx)
-
+	edmx, err := readEdmx(clientInstance.GetMetadata(ctx))
 	if err != nil {
 		return err
-	}
-
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
-		return unexpectedStatus(resp.StatusCode)
-	}
-	bodyBytes, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return err
-	}
-	var edmx odata.Edmx
-	err = xml.Unmarshal(bodyBytes, &edmx)
-	if err != nil {
-		return fmt.Errorf("the service did not return its metadata as XML: %w", err)
 	}
 
 	metadata := schema{
@@ -534,6 +530,15 @@ func (ds *ODataSource) getMetadata(ctx context.Context, req *backend.CallResourc
 					QualifiedName: qualifiedName,
 					Properties:    properties,
 				}
+			}
+			for _, enumType := range s.EnumTypes {
+				metadata.EnumTypes = append(metadata.EnumTypes, s.Namespace+"."+enumType.Name)
+			}
+			for _, definition := range s.TypeDefinitions {
+				if metadata.TypeDefinitions == nil {
+					metadata.TypeDefinitions = map[string]string{}
+				}
+				metadata.TypeDefinitions[s.Namespace+"."+definition.Name] = definition.UnderlyingType
 			}
 			for _, ec := range s.EntityContainers {
 				for _, es := range ec.EntitySet {

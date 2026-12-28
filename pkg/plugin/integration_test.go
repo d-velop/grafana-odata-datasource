@@ -34,7 +34,9 @@ type referenceSystem struct {
 	version             string // "V2", "V3", "V4"
 	requiresLocalServer bool   // if true: skip when localhost:4004 is not reachable
 	filterTests         []filterTestCase
-	pagedEntitySet      string // entity set which the service returns in pages
+	pagedEntitySet      string   // entity set which the service returns in pages
+	orderedProperty     property // property of the paged entity set to sort by
+	repeatedProperty    property // property of the paged entity set with repeated values
 }
 
 var referenceSystems []referenceSystem
@@ -227,11 +229,11 @@ func TestIntegration_QueryWithFilter(t *testing.T) {
 				t.Run(tc.name, func(t *testing.T) {
 					props, conds := withResolvedTypes(types, tc.entitySet, tc.properties, tc.filterConditions)
 
-					autoResp, err := newIntegrationClient(autoDetected).Get(context.Background(), tc.entitySet, props, conds)
+					autoResp, err := newIntegrationClient(autoDetected).Get(context.Background(), tc.entitySet, props, conds, queryOptions{})
 					require.NoError(t, err)
 					require.Equal(t, http.StatusOK, autoResp.statusCode, "server rejected filter of the auto mode")
 
-					resp, err := newIntegrationClient(rs).Get(context.Background(), tc.entitySet, props, conds)
+					resp, err := newIntegrationClient(rs).Get(context.Background(), tc.entitySet, props, conds, queryOptions{})
 					require.NoError(t, err)
 					require.Equal(t, http.StatusOK, resp.statusCode,
 						"server rejected filter — check filter syntax for version %s", rs.version)
@@ -272,26 +274,92 @@ func TestIntegration_Paging(t *testing.T) {
 			if rs.requiresLocalServer && !isPortOpen("localhost", "4004") {
 				t.Skip("local test server not running — start with: cd test-server && pnpm start")
 			}
-			client := newIntegrationClient(rs)
-			resp, err := client.Get(context.Background(), rs.pagedEntitySet, nil, nil)
-			require.NoError(t, err)
-			require.Equal(t, http.StatusOK, resp.statusCode)
-			page, err := odata.MapToPage(resp.body)
-			require.NoError(t, err)
-			require.NotEmpty(t, page.NextLink, "the service must return the entity set in pages")
-			entries := page.Entries
+			entries, pages := readAllPages(t, newIntegrationClient(rs), rs.pagedEntitySet, queryOptions{})
 
-			for requests := 1; page.NextLink != ""; requests++ {
-				require.Less(t, requests, 20, "the service must not link pages endlessly")
-				resp, err = client.GetNextPage(context.Background(), resp, page)
-				require.NoError(t, err)
-				require.Equal(t, http.StatusOK, resp.statusCode, "the service rejected %s", resp.executedUrl)
-				page, err = odata.MapToPage(resp.body)
-				require.NoError(t, err)
-				entries = append(entries, page.Entries...)
-			}
-
+			require.Greater(t, pages, 1, "the service must return the entity set in pages")
 			assert.Equal(t, fetchUnfilteredCount(t, rs, rs.pagedEntitySet), len(entries))
 		})
+	}
+}
+
+func readAllPages(t *testing.T, client *ODataClientImpl, entitySet string, options queryOptions) ([]interface{}, int) {
+	t.Helper()
+	resp, err := client.Get(context.Background(), entitySet, nil, nil, options)
+	require.NoError(t, err)
+	require.Equal(t, http.StatusOK, resp.statusCode, "the service rejected %s", resp.executedUrl)
+	page, err := odata.MapToPage(resp.body)
+	require.NoError(t, err)
+	entries := page.Entries
+	pages := 1
+	for ; page.NextLink != ""; pages++ {
+		require.Less(t, pages, 20, "the service must not link pages endlessly")
+		resp, err = client.GetNextPage(context.Background(), resp, page)
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.statusCode, "the service rejected %s", resp.executedUrl)
+		page, err = odata.MapToPage(resp.body)
+		require.NoError(t, err)
+		entries = append(entries, page.Entries...)
+	}
+	return entries, pages
+}
+
+func TestIntegration_OrderByAndTop(t *testing.T) {
+	const top = 250
+	for _, rs := range referenceSystems {
+		if rs.orderedProperty.Name == "" {
+			continue
+		}
+		t.Run(rs.name, func(t *testing.T) {
+			if rs.requiresLocalServer && !isPortOpen("localhost", "4004") {
+				t.Skip("local test server not running — start with: cd test-server && pnpm start")
+			}
+			options := queryOptions{orderBy: []orderByKey{{Property: rs.orderedProperty, Direction: "desc"}}, top: top}
+
+			entries, _ := readAllPages(t, newIntegrationClient(rs), rs.pagedEntitySet, options)
+
+			require.Len(t, entries, min(top, fetchUnfilteredCount(t, rs, rs.pagedEntitySet)))
+			previous := orderedValue(t, entries[0], rs.orderedProperty)
+			for _, entry := range entries[1:] {
+				current := orderedValue(t, entry, rs.orderedProperty)
+				require.GreaterOrEqual(t, previous, current, "the service must return %s descending", rs.orderedProperty.Name)
+				previous = current
+			}
+		})
+	}
+}
+
+func TestIntegration_StableOrder(t *testing.T) {
+	for _, rs := range referenceSystems {
+		if rs.repeatedProperty.Name == "" {
+			continue
+		}
+		t.Run(rs.name, func(t *testing.T) {
+			if rs.requiresLocalServer && !isPortOpen("localhost", "4004") {
+				t.Skip("local test server not running — start with: cd test-server && pnpm start")
+			}
+			client := newIntegrationClient(rs)
+			client.stableOrder = true
+			options := queryOptions{orderBy: []orderByKey{{Property: rs.repeatedProperty, Direction: "asc"}}}
+
+			entries, pages := readAllPages(t, client, rs.pagedEntitySet, options)
+
+			require.Greater(t, pages, 1, "the service must return the entity set in pages")
+			assert.Equal(t, fetchUnfilteredCount(t, rs, rs.pagedEntitySet), len(entries))
+		})
+	}
+}
+
+func orderedValue(t *testing.T, entry interface{}, prop property) int64 {
+	t.Helper()
+	object, ok := entry.(map[string]interface{})
+	require.True(t, ok)
+	switch value := odata.MapValue(object[prop.Name], prop.Type, time.UTC).(type) {
+	case *time.Time:
+		return value.UnixMilli()
+	case *int32:
+		return int64(*value)
+	default:
+		require.Failf(t, "unexpected value", "%s has the value %v", prop.Name, value)
+		return 0
 	}
 }

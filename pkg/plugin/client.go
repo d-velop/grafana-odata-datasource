@@ -10,7 +10,9 @@ import (
 	"net/url"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/d-velop/grafana-odata-datasource/pkg/plugin/odata"
@@ -30,11 +32,16 @@ func (err *nextLinkError) Error() string {
 	return err.reason
 }
 
+type queryOptions struct {
+	orderBy []orderByKey
+	top     int
+}
+
 type ODataClient interface {
 	GetServiceRoot(ctx context.Context) (*queryResponse, error)
 	GetMetadata(ctx context.Context) (*http.Response, error)
 	Get(ctx context.Context, entitySet string, properties []property,
-		filterConditions []filterCondition) (*queryResponse, error)
+		filterConditions []filterCondition, options queryOptions) (*queryResponse, error)
 	Count(ctx context.Context, entitySet string, filterConditions []filterCondition) (*queryResponse, error)
 	GetNextPage(ctx context.Context, previous *queryResponse, page odata.Page) (*queryResponse, error)
 	RowLimit() int
@@ -49,6 +56,9 @@ type ODataClientImpl struct {
 	dateTimeLocation *time.Location
 	rowLimit         int
 	compatibility    compatibility
+	stableOrder      bool
+	keyMutex         sync.Mutex
+	keyProperties    map[string][]string
 }
 
 type queryResponse struct {
@@ -115,14 +125,48 @@ func (client *ODataClientImpl) GetMetadata(ctx context.Context) (*http.Response,
 	return client.get(ctx, requestUrl.String(), "application/xml")
 }
 
-func (client *ODataClientImpl) Get(ctx context.Context, entitySet string, properties []property, filterConditions []filterCondition) (*queryResponse, error) {
-	return client.execute(ctx, entitySet, properties, filterConditions, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
+func (client *ODataClientImpl) Get(ctx context.Context, entitySet string, properties []property, filterConditions []filterCondition, options queryOptions) (*queryResponse, error) {
+	if client.stableOrder {
+		options.orderBy = client.withKeyProperties(ctx, entitySet, options.orderBy)
+	}
+	return client.execute(ctx, entitySet, properties, filterConditions, options, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
 		return client.compatibility.request(ctx, client, requestUrl)
 	})
 }
 
+func (client *ODataClientImpl) withKeyProperties(ctx context.Context, entitySet string, orderBy []orderByKey) []orderByKey {
+	if mapOrderBy(orderBy) == "" {
+		return orderBy
+	}
+	keyProperties, err := client.keyPropertiesOf(ctx, entitySet)
+	if err != nil {
+		log.DefaultLogger.Warn("Key properties for a stable order could not be loaded", "err", err)
+		return orderBy
+	}
+	result := slices.Clone(orderBy)
+	for _, name := range keyProperties {
+		if !slices.ContainsFunc(orderBy, func(key orderByKey) bool { return key.Property.Name == name }) {
+			result = append(result, orderByKey{Property: property{Name: name}, Direction: "asc"})
+		}
+	}
+	return result
+}
+
+func (client *ODataClientImpl) keyPropertiesOf(ctx context.Context, entitySet string) ([]string, error) {
+	client.keyMutex.Lock()
+	defer client.keyMutex.Unlock()
+	if client.keyProperties == nil {
+		edmx, err := readEdmx(client.GetMetadata(ctx))
+		if err != nil {
+			return nil, err
+		}
+		client.keyProperties = keyPropertiesByEntitySet(edmx)
+	}
+	return client.keyProperties[entitySet], nil
+}
+
 func (client *ODataClientImpl) Count(ctx context.Context, entitySet string, filterConditions []filterCondition) (*queryResponse, error) {
-	return client.execute(ctx, path.Join(entitySet, odata.Count), nil, filterConditions, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
+	return client.execute(ctx, path.Join(entitySet, odata.Count), nil, filterConditions, queryOptions{}, func(ctx context.Context, requestUrl *url.URL) (*queryResponse, error) {
 		return client.send(ctx, requestUrl, "text/plain, application/json")
 	})
 }
@@ -147,14 +191,14 @@ func (client *ODataClientImpl) GetNextPage(ctx context.Context, previous *queryR
 	return response, nil
 }
 
-func (client *ODataClientImpl) execute(ctx context.Context, resourcePath string, properties []property, filterConditions []filterCondition, request requester) (*queryResponse, error) {
+func (client *ODataClientImpl) execute(ctx context.Context, resourcePath string, properties []property, filterConditions []filterCondition, options queryOptions, request requester) (*queryResponse, error) {
 	service, err := parseServiceUrl(client.baseUrl)
 	if err != nil {
 		return nil, err
 	}
 	response, err := client.compatibility.adapt(ctx, client, func(protocol odata.Protocol) *url.URL {
 		syntax := odata.FilterSyntax{Protocol: protocol, DateTimeLocation: client.DateTimeLocation()}
-		return buildQueryUrl(service, resourcePath, properties, filterConditions, client.urlSpaceEncoding, syntax)
+		return buildQueryUrl(service, resourcePath, properties, filterConditions, options, client.urlSpaceEncoding, syntax)
 	}, request)
 	if err != nil {
 		return nil, err
@@ -275,7 +319,7 @@ func withMissingParams(requestUrl *url.URL, params url.Values) string {
 	return strings.Join(parameters, "&")
 }
 
-func buildQueryUrl(service serviceUrl, entitySet string, properties []property, filterConditions []filterCondition, urlSpaceEncoding string, syntax odata.FilterSyntax) *url.URL {
+func buildQueryUrl(service serviceUrl, entitySet string, properties []property, filterConditions []filterCondition, options queryOptions, urlSpaceEncoding string, syntax odata.FilterSyntax) *url.URL {
 	requestUrl := service.url
 	requestUrl.Path = path.Join(requestUrl.Path, entitySet)
 	params := url.Values{}
@@ -289,6 +333,13 @@ func buildQueryUrl(service serviceUrl, entitySet string, properties []property, 
 	selectParam := mapSelect(properties)
 	if len(selectParam) > 0 {
 		params.Add(odata.Select, selectParam)
+	}
+	orderByParam := mapOrderBy(options.orderBy)
+	if len(orderByParam) > 0 {
+		params.Add(odata.OrderBy, orderByParam)
+	}
+	if options.top > 0 {
+		params.Add(odata.Top, strconv.Itoa(options.top))
 	}
 	encodedUrl := params.Encode()
 	if urlSpaceEncoding == "%20" {
@@ -309,6 +360,21 @@ func withJsonFormat(requestUrl *url.URL) *url.URL {
 	}
 	result.RawQuery += parameter
 	return &result
+}
+
+func mapOrderBy(keys []orderByKey) string {
+	var result []string
+	for _, key := range keys {
+		if key.Property.Name == "" {
+			continue
+		}
+		direction := "asc"
+		if key.Direction == "desc" {
+			direction = "desc"
+		}
+		result = append(result, key.Property.Name+" "+direction)
+	}
+	return strings.Join(result, ",")
 }
 
 func mapSelect(properties []property) string {

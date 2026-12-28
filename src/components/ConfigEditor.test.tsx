@@ -80,6 +80,32 @@ describe('ConfigEditor', () => {
   });
 
   it.each([
+    ['release 1.2.1', jsonDataOfRelease121, true],
+    ['a new data source', {}, true],
+    ['stable order switched on', { stableOrder: true }, true],
+    ['stable order switched off', { stableOrder: false }, false],
+  ])('shows the stable order of %s', (_, jsonData, expected) => {
+    renderEditor(jsonData);
+
+    expect(document.getElementById('config-stable-order')).toHaveProperty('checked', expected);
+  });
+
+  it.each([
+    [{}, false],
+    [{ stableOrder: false }, true],
+  ])('changes only the stable order of %p', (stableOrder, expected) => {
+    const { options, onOptionsChange } = renderEditor({ ...jsonDataOfRelease121, ...stableOrder });
+
+    fireEvent.click(document.getElementById('config-stable-order')!);
+
+    expect(onOptionsChange).toHaveBeenCalledTimes(1);
+    expect(onOptionsChange).toHaveBeenCalledWith({
+      ...options,
+      jsonData: { ...jsonDataOfRelease121, stableOrder: expected },
+    });
+  });
+
+  it.each([
     ['config-odata-version', 'V2', { odataVersion: 'V2' }],
     ['config-date-time-timezone', 'Zurich', { dateTimeTimezone: 'Europe/Zurich' }],
     ['config-url-space-encoding', 'Plus', { urlSpaceEncoding: '+' }],

@@ -231,7 +231,7 @@ func TestBuildQueryUrl(t *testing.T) {
 			require.NoError(t, err)
 
 			// Act
-			builtUrl := buildQueryUrl(service, table.entitySet, table.properties, table.filterConditions, "+", odata.FilterSyntax{})
+			builtUrl := buildQueryUrl(service, table.entitySet, table.properties, table.filterConditions, queryOptions{}, "+", odata.FilterSyntax{})
 
 			// Assert
 			assert.Equal(t, table.expected, builtUrl.String())
@@ -276,7 +276,7 @@ func TestGetEntities(t *testing.T) {
 			client := GetOC(t, "*", table.handlerCallback)
 
 			// Act
-			resp, err := client.Get(context.TODO(), "Temperatures", []property{aProperty(int32Prop)}, someFilterConditions(int32Eq5))
+			resp, err := client.Get(context.TODO(), "Temperatures", []property{aProperty(int32Prop)}, someFilterConditions(int32Eq5), queryOptions{})
 
 			// Assert
 			if table.expectedError == nil {
@@ -350,7 +350,7 @@ func TestInvalidServiceUrl(t *testing.T) {
 	// Act
 	_, serviceRootErr := client.GetServiceRoot(context.TODO())
 	_, metadataErr := client.GetMetadata(context.TODO())
-	_, getErr := client.Get(context.TODO(), "Temperatures", nil, nil)
+	_, getErr := client.Get(context.TODO(), "Temperatures", nil, nil, queryOptions{})
 	_, countErr := client.Count(context.TODO(), "Temperatures", nil)
 
 	// Assert
@@ -364,7 +364,7 @@ func TestInvalidQueryInServiceUrl(t *testing.T) {
 	client := &ODataClientImpl{httpClient: &http.Client{}, baseUrl: "http://localhost/odata?sap-client=%zz"}
 
 	// Act
-	_, getErr := client.Get(context.TODO(), "Temperatures", nil, nil)
+	_, getErr := client.Get(context.TODO(), "Temperatures", nil, nil, queryOptions{})
 	_, countErr := client.Count(context.TODO(), "Temperatures", nil)
 
 	// Assert
@@ -378,7 +378,7 @@ func TestResponseBreaksOff(t *testing.T) {
 
 	// Act
 	serviceRoot, serviceRootErr := client.GetServiceRoot(context.TODO())
-	_, getErr := client.Get(context.TODO(), "Temperatures", nil, nil)
+	_, getErr := client.Get(context.TODO(), "Temperatures", nil, nil, queryOptions{})
 
 	// Assert
 	require.NoError(t, serviceRootErr)
