@@ -137,6 +137,9 @@ between the versions and the peculiarities of the services.
 | `pkg/plugin/integration_public_test.go` | Public internet services (Northwind, OData.svc, Swiss Parliament, Dutch Parliament, USGS) |
 | `pkg/plugin/integration_local_test.go`  | Local test server (V4 and V2 via OData V2 adapter)                                        |
 
+All files need the build tag `integration`. The tests with public services additionally need the build tag `public`,
+without it they are not compiled.
+
 Each filter runs with the version of the service set explicitly and with `Auto`. The expected results depend on the data
 of the public services, so a failing test can also be caused by changed data.
 
@@ -157,7 +160,7 @@ mage testIntegration
 Or directly via `go test`:
 
 ```bash
-go test -tags integration -v -timeout 120s -run TestIntegration ./pkg/plugin/...
+go test -tags integration,public -v -timeout 120s -run TestIntegration ./pkg/plugin/...
 ```
 
 #### Run only local tests
@@ -171,13 +174,14 @@ cd test-server && pnpm start
 Then run only the local integration tests:
 
 ```bash
-go test -tags integration -v -timeout 60s -run "TestIntegration/Local" ./pkg/plugin/...
+go test -tags integration -v -timeout 60s -run TestIntegration ./pkg/plugin/...
 ```
 
 If the server is not running, the local tests are skipped automatically with a hint on how to start it.
 
 The CI runs the local tests against the test server on every pull request. The tests with public services have to be run
 manually.
+The CI builds without the tag `public`, so no test there calls a public service.
 
 ### Coverage
 

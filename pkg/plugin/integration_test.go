@@ -263,32 +263,6 @@ func TestIntegration_QueryWithFilter(t *testing.T) {
 	}
 }
 
-func TestIntegration_TimeZoneOfDateTime(t *testing.T) {
-	location, err := time.LoadLocation("Europe/Zurich")
-	require.NoError(t, err)
-	client := newIntegrationClient(referenceSystem{baseURL: "https://ws.parlament.ch/odata.svc", version: "Auto"})
-	client.dateTimeLocation = location
-	start := property{Name: "Start", Type: odata.EdmDateTime}
-	startWithOffset := property{Name: "StartTimeWithTimezone", Type: odata.EdmDateTimeOffset}
-
-	resp, err := client.Get(context.Background(), "Transcript", []property{start, startWithOffset}, []filterCondition{
-		{Property: start, Operator: "ge", Value: "2020-06-02T12:30:00Z"},
-		{Property: start, Operator: "le", Value: "2020-06-02T12:32:00Z"},
-	})
-	require.NoError(t, err)
-	require.Equal(t, http.StatusOK, resp.statusCode)
-	page, err := odata.MapToPage(resp.body)
-	require.NoError(t, err)
-	require.NotEmpty(t, page.Entries)
-
-	for _, entry := range page.Entries {
-		object := entry.(map[string]interface{})
-		local := odata.MapValue(object[start.Name], start.Type, location).(*time.Time)
-		withOffset := odata.MapValue(object[startWithOffset.Name], startWithOffset.Type, location).(*time.Time)
-		assert.WithinDuration(t, *withOffset, *local, time.Second)
-	}
-}
-
 func TestIntegration_Paging(t *testing.T) {
 	for _, rs := range referenceSystems {
 		if rs.pagedEntitySet == "" {
