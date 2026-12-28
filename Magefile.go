@@ -22,7 +22,7 @@ func TestIntegration() error {
 		timeout = t
 	}
 	return sh.RunV("go", "test",
-		"-tags", "integration",
+		"-tags", "integration,public",
 		"-v",
 		"-timeout", timeout,
 		"-run", "TestIntegration",
