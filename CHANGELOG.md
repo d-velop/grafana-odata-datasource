@@ -34,6 +34,10 @@
   [#535](https://github.com/d-velop/grafana-odata-datasource/issues/535): Load the further pages a service links to, up
   to the new data source setting `Row limit` of 10000 rows by default. A warning shows if the limit leaves pages out
   A query can set its own `Row limit`, also above the one of the data source
+- New query options `Order by` and `Top`. They sort the entities on the service and limit their number, e.g. to the
+  newest 100 log lines
+- New data source setting `Stable order`, on by default. It adds the key properties to `Order by`, so that pages and
+  `Top` return every entity exactly once
 
 ### Breaking Changes
 - Requires Grafana 12.4 or later, the oldest version that still receives security fixes from Grafana Labs

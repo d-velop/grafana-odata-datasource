@@ -45,7 +45,7 @@ func (client *clientMock) GetMetadata(_ context.Context) (*http.Response, error)
 		Body: io.NopCloser(bytes.NewReader(client.body))}, client.err
 }
 
-func (client *clientMock) Get(_ context.Context, _ string, _ []property, _ []filterCondition) (*queryResponse, error) {
+func (client *clientMock) Get(_ context.Context, _ string, _ []property, _ []filterCondition, _ queryOptions) (*queryResponse, error) {
 	return &queryResponse{statusCode: client.statusCode, body: client.body}, client.err
 }
 

@@ -3,7 +3,16 @@ import {
   InternalTimeZones,
   SelectableValue
 } from '@grafana/data';
-import {DataSourceHttpSettings, FieldSet, InlineField, InlineFieldRow, Input, Select, TimeZonePicker} from '@grafana/ui';
+import {
+  DataSourceHttpSettings,
+  FieldSet,
+  InlineField,
+  InlineFieldRow,
+  InlineSwitch,
+  Input,
+  Select,
+  TimeZonePicker
+} from '@grafana/ui';
 import React, {ComponentType, useCallback} from 'react';
 import {defaultRowLimit, ODataOptions, ODataSecureJsonData, URLSpaceEncoding, ODataVersion} from '../types';
 import {ClientCredentialsSettings} from './ClientCredentialsSettings';
@@ -20,6 +29,16 @@ export const ConfigEditor: ComponentType<Props> = ({ options, onOptionsChange })
           urlSpaceEncoding: urlSpaceEncoding || '+',
         },
       });
+  }, [onOptionsChange, options]);
+
+  const onStableOrderChange = useCallback((stableOrder: boolean) => {
+    onOptionsChange({
+      ...options,
+      jsonData: {
+        ...options.jsonData,
+        stableOrder,
+      },
+    });
   }, [onOptionsChange, options]);
 
   const urlSpaceEncodings = Object.entries(URLSpaceEncoding)
@@ -129,6 +148,23 @@ export const ConfigEditor: ComponentType<Props> = ({ options, onOptionsChange })
                   : URLSpaceEncoding.Plus}
                 className='width-10'
                 onChange={onURLSpaceEncodingChange}
+              />
+            </InlineField>
+          </InlineFieldRow>
+          <InlineFieldRow>
+            <InlineField
+              label='Stable order'
+              labelWidth={26}
+              tooltip={
+                <p>
+                  Adds the key properties to <i>Order by</i>, so that the service returns every entity exactly once
+                  across pages. Turn it off if the service rejects ordering by its keys.
+                </p>
+              }>
+              <InlineSwitch
+                id='config-stable-order'
+                value={options.jsonData.stableOrder ?? true}
+                onChange={(event) => onStableOrderChange(event.currentTarget.checked)}
               />
             </InlineField>
           </InlineFieldRow>

@@ -1,9 +1,18 @@
 import React, { PureComponent } from 'react';
 import { Alert, Button, InlineFormLabel, LegacyForms, Input, RadioButtonGroup } from '@grafana/ui';
-import { QueryEditorProps, SelectableValue } from '@grafana/data';
+import { CoreApp, QueryEditorProps, SelectableValue } from '@grafana/data';
 import { isFetchError } from '@grafana/runtime';
 import { ODataSource } from '../DataSource';
-import { EntitySet, Metadata, ODataOptions, ODataQuery, Property, FilterOperators, QueryFormat } from '../types';
+import {
+  EntitySet,
+  Metadata,
+  ODataOptions,
+  ODataQuery,
+  OrderDirection,
+  Property,
+  FilterOperators,
+  QueryFormat,
+} from '../types';
 import { SeriesBySelect } from './SeriesBySelect';
 
 const { Select } = LegacyForms;
@@ -16,6 +25,7 @@ interface State {
   timeProperties: Array<SelectableValue<Property>>;
   textProperties: Array<SelectableValue<Property>>;
   allProperties: Array<SelectableValue<Property>>;
+  sortableProperties: Array<SelectableValue<Property>>;
   filterOperators: Array<SelectableValue<string>>;
   metadataError: string | undefined;
 }
@@ -24,12 +34,43 @@ enum PropertyKind {
   Time = 1,
   All = 2,
   Text = 3,
+  Sortable = 4,
 }
+
+const sortableTypes = [
+  'Edm.String',
+  'Edm.Boolean',
+  'Edm.Guid',
+  'Edm.Byte',
+  'Edm.SByte',
+  'Edm.Int16',
+  'Edm.Int32',
+  'Edm.Int64',
+  'Edm.Single',
+  'Edm.Double',
+  'Edm.Decimal',
+  'Edm.Date',
+  'Edm.DateTime',
+  'Edm.DateTimeOffset',
+  'Edm.TimeOfDay',
+  'Edm.Time',
+  'Edm.Duration',
+];
+
+const isSortable = (metadata: Metadata, type: string) =>
+  sortableTypes.includes(type) ||
+  (metadata.enumTypes ?? []).includes(type) ||
+  sortableTypes.includes(metadata.typeDefinitions?.[type] ?? '');
 
 const formatOptions: Array<SelectableValue<QueryFormat>> = [
   { label: 'Auto', value: QueryFormat.Auto },
   { label: 'Logs', value: QueryFormat.Logs },
   { label: 'Count', value: QueryFormat.Count },
+];
+
+const directionOptions: Array<SelectableValue<OrderDirection>> = [
+  { label: 'Asc', value: OrderDirection.Asc },
+  { label: 'Desc', value: OrderDirection.Desc },
 ];
 
 export class QueryEditor extends PureComponent<Props, State> {
@@ -44,6 +85,7 @@ export class QueryEditor extends PureComponent<Props, State> {
       timeProperties: [],
       textProperties: [],
       allProperties: [],
+      sortableProperties: [],
       filterOperators: [],
       metadataError: undefined,
     };
@@ -61,6 +103,7 @@ export class QueryEditor extends PureComponent<Props, State> {
         timeProperties: this.mapProperties(metadata, entityType, PropertyKind.Time),
         textProperties: this.mapProperties(metadata, entityType, PropertyKind.Text),
         allProperties: this.mapProperties(metadata, entityType, PropertyKind.All),
+        sortableProperties: this.mapProperties(metadata, entityType, PropertyKind.Sortable),
       });
     }).catch((err: unknown) => {
       const { message } = (isFetchError(err) ? err.data : err) ?? {};
@@ -79,12 +122,14 @@ export class QueryEditor extends PureComponent<Props, State> {
     if (!metadata || !entityType || !metadata.entityTypes[entityType]) {
       return [];
     }
-    return (propertyKind === PropertyKind.All ? [] : [{ label: '(None)', value: undefined as Property | undefined }])
+    const withoutNone = propertyKind === PropertyKind.All || propertyKind === PropertyKind.Sortable;
+    return (withoutNone ? [] : [{ label: '(None)', value: undefined as Property | undefined }])
       .concat(metadata.entityTypes[entityType].properties
         .filter(property =>
           propertyKind === PropertyKind.All ||
           (propertyKind === PropertyKind.Time && (property.type === 'Edm.DateTimeOffset' || property.type === 'Edm.DateTime' || property.type === 'Edm.Date')) ||
-          (propertyKind === PropertyKind.Text && property.type === 'Edm.String')
+          (propertyKind === PropertyKind.Text && property.type === 'Edm.String') ||
+          (propertyKind === PropertyKind.Sortable && isSortable(metadata, property.type))
         )
         .map(property => ({
           label: property.name,
@@ -113,12 +158,14 @@ export class QueryEditor extends PureComponent<Props, State> {
       logLineProperty: null,
       logLevelProperty: null,
       seriesProperties: [],
+      orderBy: [],
     };
     this.setState(
       {
         timeProperties: this.mapProperties(metadata, entitySet?.entityType, PropertyKind.Time),
         textProperties: this.mapProperties(metadata, entitySet?.entityType, PropertyKind.Text),
         allProperties: this.mapProperties(metadata, entitySet?.entityType, PropertyKind.All),
+        sortableProperties: this.mapProperties(metadata, entitySet?.entityType, PropertyKind.Sortable),
       },
       () => this.update(updatedQuery)
     );
@@ -138,6 +185,16 @@ export class QueryEditor extends PureComponent<Props, State> {
   onRowLimitChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const rowLimit = parseInt(event.currentTarget.value, 10);
     this.props.onChange({ ...this.props.query, rowLimit: rowLimit > 0 ? rowLimit : undefined });
+  };
+
+  onTopChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const top = parseInt(event.currentTarget.value, 10);
+    const { query } = this.props;
+    const updatedQuery: ODataQuery = { ...query, top: top > 0 ? top : undefined };
+    if (top > 0 && query.timeProperty && !query.orderBy?.some((key) => key.property.name)) {
+      updatedQuery.orderBy = [{ property: query.timeProperty, direction: OrderDirection.Desc }];
+    }
+    this.props.onChange(updatedQuery);
   };
 
   onLogLinePropertyChange = (option: SelectableValue<Property> | null) => {
@@ -235,6 +292,36 @@ export class QueryEditor extends PureComponent<Props, State> {
     this.update({ ...this.props.query, filterConditions });
   };
 
+  addOrderByKey = () => {
+    const orderBy = [
+      ...(this.props.query.orderBy ?? []),
+      { property: { name: '', type: '' }, direction: OrderDirection.Asc },
+    ];
+    this.props.onChange({ ...this.props.query, orderBy });
+  };
+
+  removeOrderByKey = (index: number) => {
+    const orderBy = [...this.props.query.orderBy!];
+    orderBy.splice(index, 1);
+    this.update({ ...this.props.query, orderBy });
+  };
+
+  onOrderByPropertyChange = (option: SelectableValue<Property> | null, index: number) => {
+    const key = this.props.query.orderBy![index];
+    if (option?.value?.name === key.property.name) {
+      return;
+    }
+    const orderBy = [...this.props.query.orderBy!];
+    orderBy[index] = { ...key, property: option?.value ?? { name: '', type: '' } };
+    this.update({ ...this.props.query, orderBy });
+  };
+
+  onOrderByDirectionChange = (direction: OrderDirection, index: number) => {
+    const orderBy = [...this.props.query.orderBy!];
+    orderBy[index] = { ...orderBy[index], direction };
+    this.update({ ...this.props.query, orderBy });
+  };
+
   onFilterValueChange = (value: string, index: number) => {
     const filterCondition = this.props.query.filterConditions![index];
     const filterConditions = [...this.props.query.filterConditions!];
@@ -243,12 +330,26 @@ export class QueryEditor extends PureComponent<Props, State> {
   };
 
   render() {
-    const { entitySets, timeProperties, textProperties, allProperties, filterOperators, metadataError } = this.state;
-    const { timeProperty, seriesProperties = [] } = this.props.query;
+    const {
+      entitySets,
+      timeProperties,
+      textProperties,
+      allProperties,
+      sortableProperties,
+      filterOperators,
+      metadataError,
+    } = this.state;
+    const { timeProperty, seriesProperties = [], top } = this.props.query;
     const isNotTimeProperty = (property: Property) => property.name !== timeProperty?.name;
     const { isVariable } = this.props;
     const [valueProperty, textProperty] = this.props.query.properties ?? [];
     const format = this.props.query.format ?? QueryFormat.Auto;
+    const topCountsAllSeries =
+      this.props.app === CoreApp.UnifiedAlerting &&
+      format === QueryFormat.Auto &&
+      !!timeProperty &&
+      !!top &&
+      seriesProperties.some(isNotTimeProperty);
     if (metadataError) {
       return <Alert title="Failed to load metadata" severity="error">{metadataError}</Alert>;
     }
@@ -316,6 +417,37 @@ export class QueryEditor extends PureComponent<Props, State> {
             </Button>
           </div>
         </div>
+    ));
+    const listOrderBy = this.props.query.orderBy?.map((key, index) => (
+      <div key={index} className="gf-form-inline">
+        <div className="gf-form">
+          <InlineFormLabel
+            width={8}
+            tooltip="Sorts the entities on the service and decides which ones Top returns. With the format Auto and a time property, the panel shows them ordered by time."
+          >
+            Order by
+          </InlineFormLabel>
+          <Select
+            value={sortableProperties.find((item) => item.value?.name === key.property.name)}
+            isClearable={true}
+            placeholder="(Property)"
+            aria-label="Order by property"
+            onChange={(item) => this.onOrderByPropertyChange(item, index)}
+            options={sortableProperties}
+          />
+        </div>
+        <div className="gf-form">
+          <RadioButtonGroup
+            aria-label="Order direction"
+            options={directionOptions}
+            value={key.direction}
+            onChange={(direction) => this.onOrderByDirectionChange(direction, index)}
+          />
+          <Button variant={'secondary'} aria-label="Remove order by" onClick={() => this.removeOrderByKey(index)}>
+            -
+          </Button>
+        </div>
+      </div>
     ));
     return (
       <div>
@@ -395,6 +527,16 @@ export class QueryEditor extends PureComponent<Props, State> {
             + Filter condition
           </Button>
         </div>
+        {!isVariable && format !== QueryFormat.Count && (
+          <>
+            {listOrderBy}
+            <div className={'gf-form'}>
+              <Button variant={'secondary'} onClick={this.addOrderByKey}>
+                + Order by
+              </Button>
+            </div>
+          </>
+        )}
         {!isVariable && (
           <div className="gf-form-inline">
             <div className="gf-form">
@@ -449,26 +591,50 @@ export class QueryEditor extends PureComponent<Props, State> {
               </>
             )}
             {format !== QueryFormat.Count && (
-              <div className="gf-form">
-                <InlineFormLabel
-                  width={8}
-                  tooltip="Services may return large results in pages. The query loads further pages until it has at least this many rows. Without a value, the row limit of the data source applies."
-                >
-                  Row limit
-                </InlineFormLabel>
-                <Input
-                  type="number"
-                  min={1}
-                  width={12}
-                  aria-label="Row limit"
-                  placeholder={String(this.props.datasource.rowLimit)}
-                  value={this.props.query.rowLimit ?? ''}
-                  onChange={this.onRowLimitChange}
-                  onBlur={this.props.onRunQuery}
-                />
+              <div style={{ display: 'flex', flexWrap: 'wrap' }}>
+                <div className="gf-form">
+                  <InlineFormLabel
+                    width={8}
+                    tooltip="The query returns at most this many entities, the first ones in the order of Order by. Without Order by, the service chooses which entities it returns. Top counts the entities of all series together. Without a value, the query returns all matching entities up to the row limit."
+                  >
+                    Top
+                  </InlineFormLabel>
+                  <Input
+                    type="number"
+                    min={1}
+                    width={12}
+                    aria-label="Top"
+                    value={this.props.query.top ?? ''}
+                    onChange={this.onTopChange}
+                    onBlur={this.props.onRunQuery}
+                  />
+                </div>
+                <div className="gf-form">
+                  <InlineFormLabel
+                    width={8}
+                    tooltip="Services may return large results in pages. The query loads further pages until it has at least this many rows. Without a value, the row limit of the data source applies."
+                  >
+                    Row limit
+                  </InlineFormLabel>
+                  <Input
+                    type="number"
+                    min={1}
+                    width={12}
+                    aria-label="Row limit"
+                    placeholder={String(this.props.datasource.rowLimit)}
+                    value={this.props.query.rowLimit ?? ''}
+                    onChange={this.onRowLimitChange}
+                    onBlur={this.props.onRunQuery}
+                  />
+                </div>
               </div>
             )}
           </div>
+        )}
+        {topCountsAllSeries && (
+          <Alert title="Top counts the entities of all series together" severity="warning">
+            A series that is missing from the result resolves its alert. Narrow the time range instead.
+          </Alert>
         )}
       </div>
     );

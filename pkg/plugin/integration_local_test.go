@@ -113,6 +113,8 @@ func init() {
 			requiresLocalServer: true,
 			filterTests:         testPrimitivesFilterTests,
 			pagedEntitySet:      "DeviceEvents",
+			orderedProperty:     property{Name: "time", Type: "Edm.DateTimeOffset"},
+			repeatedProperty:    property{Name: "level", Type: "Edm.String"},
 		},
 		referenceSystem{
 			name:                "Local test server V2 (localhost:4004)",
@@ -121,6 +123,8 @@ func init() {
 			requiresLocalServer: true,
 			filterTests:         testPrimitivesFilterTests,
 			pagedEntitySet:      "DeviceEvents",
+			orderedProperty:     property{Name: "time", Type: "Edm.DateTimeOffset"},
+			repeatedProperty:    property{Name: "level", Type: "Edm.String"},
 		},
 	)
 }

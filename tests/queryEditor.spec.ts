@@ -60,6 +60,36 @@ for (const name of ['OData-Test', 'OData-Test-V2']) {
       await expect(panelEditPage.panel.data).toHaveText(['Kitchen']);
     });
 
+    test('should return the first entities in the chosen order', async ({ panelEditPage, page }) => {
+      const row = panelEditPage.getQueryEditorRow('A');
+      await choose(page, panelEditPage, 'Entity set', 'Rooms');
+      await row.getByRole('button', { name: '+ Select' }).click();
+      await choose(page, panelEditPage, 'Select property', 'name');
+      await row.getByRole('button', { name: '+ Order by' }).click();
+      await choose(page, panelEditPage, 'Order by property', 'name');
+      await row.getByRole('radio', { name: 'Desc' }).check();
+      const response = queryResponseContaining(page, '"top":2');
+      await row.getByRole('spinbutton', { name: 'Top' }).fill('2');
+      await row.getByRole('spinbutton', { name: 'Top' }).blur();
+
+      await expect(response).toBeOK();
+      await expect(panelEditPage.panel.data).toHaveText(['Living room', 'Kitchen']);
+    });
+
+    test('should add the key properties to the order', async ({ panelEditPage, page }) => {
+      const row = panelEditPage.getQueryEditorRow('A');
+      await choose(page, panelEditPage, 'Entity set', 'Rooms');
+      await row.getByRole('button', { name: '+ Select' }).click();
+      await choose(page, panelEditPage, 'Select property', 'name');
+      await row.getByRole('button', { name: '+ Order by' }).click();
+      const response = queryResponseContaining(page, '"orderBy":[{"property":{"name":"name"');
+      await choose(page, panelEditPage, 'Order by property', 'name');
+
+      const body = await (await response).json();
+      const executedUrl = decodeURIComponent(body.results.A.frames[0].schema.meta.executedQueryString);
+      expect(executedUrl).toContain('$orderby=name asc,id asc');
+    });
+
     test('should query text filter value with apostrophe', async ({ panelEditPage, page }) => {
       const row = panelEditPage.getQueryEditorRow('A');
       await choose(page, panelEditPage, 'Entity set', 'Rooms');

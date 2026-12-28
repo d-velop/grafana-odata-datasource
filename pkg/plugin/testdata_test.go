@@ -345,6 +345,19 @@ func withEntityType(name string, builders ...func(*odata.EntityType)) func(n *od
 	}
 }
 
+func withEnumType(name string) func(n *odata.Schema) {
+	return func(schema *odata.Schema) {
+		schema.EnumTypes = append(schema.EnumTypes, &odata.EnumType{Name: name})
+	}
+}
+
+func withTypeDefinition(name string, underlyingType string) func(n *odata.Schema) {
+	return func(schema *odata.Schema) {
+		schema.TypeDefinitions = append(schema.TypeDefinitions,
+			&odata.TypeDefinition{Name: name, UnderlyingType: underlyingType})
+	}
+}
+
 func withEntityContainer(name string, builders ...func(*odata.EntityContainer)) func(n *odata.Schema) {
 	return func(schema *odata.Schema) {
 		schema.EntityContainers = append(schema.EntityContainers, anOdataEntityContainer(name, builders...))

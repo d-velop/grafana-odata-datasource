@@ -192,6 +192,23 @@ func TestCallResourceMetadata(t *testing.T) {
 					withPropertyResource("property-name", "property-type")),
 				withEntitySetResource("entity-set-name", "some-namespace.entity-set-name")),
 		},
+		{
+			name: "Enumeration types and type definitions",
+			respXml: anOdataEdmx("4.0",
+				withDataService(
+					withSchema("first",
+						withEnumType("Gender"),
+						withTypeDefinition("Weight", "Edm.Decimal")),
+					withSchema("second",
+						withEnumType("Level"),
+						withEnumType("Color"),
+						withTypeDefinition("Code", "Edm.String")))),
+			expRespCode: 200,
+			expResponse: aSchema(func(resource *schema) {
+				resource.EnumTypes = []string{"first.Gender", "second.Level", "second.Color"}
+				resource.TypeDefinitions = map[string]string{"first.Weight": "Edm.Decimal", "second.Code": "Edm.String"}
+			}),
+		},
 	}
 
 	for _, table := range tables {

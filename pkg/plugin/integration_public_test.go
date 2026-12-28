@@ -169,25 +169,31 @@ var odataSvcFilterTests = []filterTestCase{
 func init() {
 	referenceSystems = append(referenceSystems,
 		referenceSystem{
-			name:           "Northwind V2 (services.odata.org)",
-			baseURL:        "https://services.odata.org/V2/Northwind/Northwind.svc",
-			version:        "V2",
-			filterTests:    northwindFilterTests,
-			pagedEntitySet: "Orders",
+			name:             "Northwind V2 (services.odata.org)",
+			baseURL:          "https://services.odata.org/V2/Northwind/Northwind.svc",
+			version:          "V2",
+			filterTests:      northwindFilterTests,
+			pagedEntitySet:   "Orders",
+			orderedProperty:  property{Name: "OrderID", Type: "Edm.Int32"},
+			repeatedProperty: property{Name: "ShipCountry", Type: "Edm.String"},
 		},
 		referenceSystem{
-			name:           "Northwind V3 (services.odata.org)",
-			baseURL:        "https://services.odata.org/V3/Northwind/Northwind.svc",
-			version:        "V3",
-			filterTests:    northwindFilterTests,
-			pagedEntitySet: "Orders",
+			name:             "Northwind V3 (services.odata.org)",
+			baseURL:          "https://services.odata.org/V3/Northwind/Northwind.svc",
+			version:          "V3",
+			filterTests:      northwindFilterTests,
+			pagedEntitySet:   "Orders",
+			orderedProperty:  property{Name: "OrderID", Type: "Edm.Int32"},
+			repeatedProperty: property{Name: "ShipCountry", Type: "Edm.String"},
 		},
 		referenceSystem{
-			name:           "Northwind V4 (services.odata.org)",
-			baseURL:        "https://services.odata.org/V4/Northwind/Northwind.svc",
-			version:        "V4",
-			filterTests:    northwindFilterTests,
-			pagedEntitySet: "Orders",
+			name:             "Northwind V4 (services.odata.org)",
+			baseURL:          "https://services.odata.org/V4/Northwind/Northwind.svc",
+			version:          "V4",
+			filterTests:      northwindFilterTests,
+			pagedEntitySet:   "Orders",
+			orderedProperty:  property{Name: "OrderID", Type: "Edm.Int32"},
+			repeatedProperty: property{Name: "ShipCountry", Type: "Edm.String"},
 		},
 		referenceSystem{
 			name:        "OData V3 demo (services.odata.org)",
@@ -233,7 +239,7 @@ func TestIntegration_TimeZoneOfDateTime(t *testing.T) {
 	resp, err := client.Get(context.Background(), "Transcript", []property{start, startWithOffset}, []filterCondition{
 		{Property: start, Operator: "ge", Value: "2020-06-02T12:30:00Z"},
 		{Property: start, Operator: "le", Value: "2020-06-02T12:32:00Z"},
-	})
+	}, queryOptions{})
 	require.NoError(t, err)
 	require.Equal(t, http.StatusOK, resp.statusCode)
 	page, err := odata.MapToPage(resp.body)

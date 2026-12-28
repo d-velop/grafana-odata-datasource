@@ -16,11 +16,15 @@ type queryModel struct {
 	LogLevelProperty *property         `json:"logLevelProperty"`
 	SeriesProperties []property        `json:"seriesProperties"`
 	RowLimit         int               `json:"rowLimit"`
+	OrderBy          []orderByKey      `json:"orderBy"`
+	Top              int               `json:"top"`
 }
 
 type schema struct {
-	EntityTypes map[string]entityType `json:"entityTypes"`
-	EntitySets  map[string]entitySet  `json:"entitySets"`
+	EntityTypes     map[string]entityType `json:"entityTypes"`
+	EntitySets      map[string]entitySet  `json:"entitySets"`
+	EnumTypes       []string              `json:"enumTypes,omitempty"`
+	TypeDefinitions map[string]string     `json:"typeDefinitions,omitempty"`
 }
 
 type entityType struct {
@@ -37,6 +41,11 @@ type entitySet struct {
 type property struct {
 	Name string `json:"name"`
 	Type string `json:"type"`
+}
+
+type orderByKey struct {
+	Property  property `json:"property"`
+	Direction string   `json:"direction"`
 }
 
 type filterCondition struct {

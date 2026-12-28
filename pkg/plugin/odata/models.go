@@ -24,6 +24,8 @@ const (
 	Select   = "$select"
 	Format   = "$format"
 	Count    = "$count"
+	OrderBy  = "$orderby"
+	Top      = "$top"
 )
 
 // Response represents different response formats from OData V2 to V4 and different implementations. It is used to
@@ -67,7 +69,20 @@ type Schema struct {
 	Namespace        string             `xml:"Namespace,attr"`
 	XmlNs            string             `xml:"xmlns,attr"`
 	EntityTypes      []*EntityType      `xml:"EntityType"`
+	EnumTypes        []*EnumType        `xml:"EnumType"`
+	TypeDefinitions  []*TypeDefinition  `xml:"TypeDefinition"`
 	EntityContainers []*EntityContainer `xml:"EntityContainer"`
+}
+
+type EnumType struct {
+	XMLName xml.Name `xml:"EnumType"`
+	Name    string   `xml:"Name,attr"`
+}
+
+type TypeDefinition struct {
+	XMLName        xml.Name `xml:"TypeDefinition"`
+	Name           string   `xml:"Name,attr"`
+	UnderlyingType string   `xml:"UnderlyingType,attr"`
 }
 
 type EntityType struct {

@@ -47,6 +47,8 @@ describe('VariableQueryEditor', () => {
     expect(screen.queryByLabelText('Series by')).toBeNull();
     expect(screen.queryByRole('radiogroup')).toBeNull();
     expect(screen.queryByLabelText('Row limit')).toBeNull();
+    expect(screen.queryByRole('button', { name: '+ Order by' })).toBeNull();
+    expect(screen.queryByLabelText('Top')).toBeNull();
   });
 
   it('shows the value as text by default', async () => {

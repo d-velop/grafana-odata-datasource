@@ -20,7 +20,7 @@ Requirements:
 - The service provides its metadata (`$metadata`) as XML and its data as JSON
 
 Known limits, improvements are planned:
-- Related entities (`$expand`), sorting (`$orderby`) and aggregation by the service (`$apply`) are not supported
+- Related entities (`$expand`) and aggregation by the service (`$apply`) are not supported
   ([#863](https://github.com/d-velop/grafana-odata-datasource/issues/863)).
 
 See [COMPATIBILITY](https://github.com/d-velop/grafana-odata-datasource/blob/master/COMPATIBILITY.md) for the
@@ -103,6 +103,14 @@ a time zone are sent unchanged.
 ### URL space encoding
 The `URL space encoding` setting can be used to specify the encoding of spaces in URLs. `Percent` uses `%20` (see RFC
 3986), while `Plus` uses `+` (used in form data). E.g. `$filter=value%20EQ%201` vs. `$filter=value+EQ+1`.
+Some services reject `+`, e.g. SAP CAP answers with status 400. Choose `Percent` for them.
+
+### Stable order
+`Stable order` is on by default. If a query uses `Order by`, the plugin adds the key properties of the entity set as
+last order, unless the order contains them already. Some services lose or repeat entities between pages if the order is
+not unique, e.g. Northwind V4 returns only 768 of 830 orders sorted by `ShipCountry`. The plugin reads the keys once
+from the metadata of the service, also for alert rules. If the metadata cannot be loaded, the query runs without them.
+Turn the setting off if the service rejects ordering by its keys.
 
 ### Row limit
 Services may return large results in pages and link to the next page. The plugin follows these links until a query has
@@ -189,6 +197,26 @@ e.g. `B's Beverages` becomes `B''s Beverages`. Values with an even number of apo
 with doubled apostrophes keep working. Values of dashboard variables are always doubled. Insert a variable with
 `${variable:raw}` if its values already contain doubled apostrophes.
 
+### Order by and Top
+`+ Order by` sorts the entities on the service by one or more properties, each `Asc` or `Desc`. It offers only
+properties the service can sort by, so no binary data, lists, geo types or structured types. `Top` limits the result to
+this many entities, the first ones in that order, e.g. the 10 orders with the highest freight or the newest 100 log
+lines. If the service returns them in pages, the plugin loads pages until it has `Top` entities, at most up to the row
+limit. Without `Top`, the result contains all matching entities.
+
+Without `Order by`, the service chooses which entities `Top` returns. If `Top` gets a value while `Order by` is empty,
+the editor therefore adds the time property, if one is selected, with `Desc`, so the newest entities come. Remove it to
+let the service choose. `Top` counts the entities of all series together, so a series is missing if none of its
+entities is among the first ones. If a service ignores `Top` and returns more entities, the panel shows the first ones
+in the order of the service and a warning. The plugin adds the key properties as last order, see
+[Stable order](#stable-order).
+
+With the format `Auto` and a time property, the panel still shows the entities ordered by time, so time series and
+alert rules keep working. The order then only decides which entities `Top` returns. To show a table in another order,
+click the column title or use the transformation `Sort by`. Choosing `(None)` as time property also keeps the order of
+the service, but the time range then no longer limits the entities. Both options are missing for `Count` and for
+variables.
+
 ### Series
 Select one or more properties in `Series by` to get one series per value, e.g. one line per room in a time series
 panel. The values become labels of the series, entities without a value form the series `null`. Every property except
@@ -235,6 +263,10 @@ Keep in mind:
 - Select only one numeric property. Several values get the same labels, and Grafana rejects them.
 - Dashboard variables are not replaced in alert rules. Enter fixed values in the filter conditions.
 - The row limit of the query or the data source also applies to alert rules. `Count` is not affected.
+  Add `Order by` on the time property with `Desc`, so the row limit leaves out the oldest entities and `Last` stays the
+  latest value.
+- Do not use `Top` together with `Series by`. `Top` counts the entities of all series together, and a series that is
+  missing from the result resolves its alert. Narrow the time range instead.
 
 ## Troubleshooting
 

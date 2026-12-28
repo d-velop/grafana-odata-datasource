@@ -11,6 +11,8 @@ export interface ODataQuery extends DataQuery {
   logLevelProperty?: Property | null;
   seriesProperties?: Property[];
   rowLimit?: number;
+  orderBy?: OrderByKey[];
+  top?: number;
 }
 
 export enum QueryFormat {
@@ -30,6 +32,7 @@ export interface ODataOptions extends DataSourceJsonData {
   oauth2ClientId?: string;
   oauth2Scopes?: string;
   rowLimit?: number;
+  stableOrder?: boolean;
 }
 
 export const defaultRowLimit = 10000;
@@ -53,6 +56,8 @@ export enum ODataVersion {
 export interface Metadata {
   entityTypes: { [name: string]: EntityType };
   entitySets: { [name: string]: EntitySet };
+  enumTypes?: string[];
+  typeDefinitions?: { [name: string]: string };
 }
 
 export interface EntityType {
@@ -69,6 +74,16 @@ export interface EntitySet {
 export interface Property {
   name: string;
   type: string;
+}
+
+export enum OrderDirection {
+  Asc = 'asc',
+  Desc = 'desc',
+}
+
+export interface OrderByKey {
+  property: Property;
+  direction: OrderDirection;
 }
 
 export interface FilterCondition {

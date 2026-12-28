@@ -1,7 +1,8 @@
+import { CoreApp } from '@grafana/data';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { ODataSource } from '../DataSource';
-import { Metadata, ODataQuery, Property, QueryFormat } from '../types';
+import { Metadata, ODataQuery, OrderDirection, Property, QueryFormat } from '../types';
 import { QueryEditor } from './QueryEditor';
 import { SeriesBySelect } from './SeriesBySelect';
 
@@ -34,10 +35,13 @@ const metadata: Metadata = {
 const events = metadata.entitySets.Events;
 const readingAboveOne = { property: reading, operator: 'gt', value: '1' };
 
+const newestFirst = { property: measuredAt, direction: OrderDirection.Desc };
+
 const completeLogsQuery: Partial<ODataQuery> = {
   timeProperty: measuredAt,
   properties: [reading],
   filterConditions: [readingAboveOne],
+  orderBy: [newestFirst],
   format: QueryFormat.Logs,
   logLineProperty: message,
   logLevelProperty: severity,
@@ -46,7 +50,8 @@ const completeLogsQuery: Partial<ODataQuery> = {
 async function renderEditor(
   query: Partial<ODataQuery>,
   getResource = jest.fn().mockResolvedValue(metadata),
-  rowLimit = 10000
+  rowLimit = 10000,
+  app?: CoreApp
 ) {
   const onChange = jest.fn();
   const onRunQuery = jest.fn();
@@ -58,6 +63,7 @@ async function renderEditor(
       query={fullQuery}
       onChange={onChange}
       onRunQuery={onRunQuery}
+      app={app}
     />
   );
   await act(async () => {});
@@ -111,6 +117,7 @@ describe('QueryEditor', () => {
       logLineProperty: message,
       logLevelProperty: severity,
       seriesProperties: [severity],
+      orderBy: [newestFirst],
     });
 
     choose('Entity set', 'Rooms');
@@ -123,6 +130,7 @@ describe('QueryEditor', () => {
         logLineProperty: null,
         logLevelProperty: null,
         seriesProperties: [],
+        orderBy: [],
       })
     );
   });
@@ -200,6 +208,7 @@ describe('QueryEditor', () => {
     ['Log level', 'message', { logLevelProperty: message }],
     ['Select property', 'message', { properties: [message] }],
     ['Filter operator', 'ne', { filterConditions: [{ ...readingAboveOne, operator: 'ne' }] }],
+    ['Order by property', 'reading', { orderBy: [{ ...newestFirst, property: reading }] }],
   ])('changes only the chosen setting and runs the query when %s is set to %s', async (label, option, expected) => {
     const { query, onChange, onRunQuery } = await renderEditor(completeLogsQuery);
 
@@ -218,6 +227,7 @@ describe('QueryEditor', () => {
     ['Select property', 'reading'],
     ['Filter property', 'reading'],
     ['Filter operator', 'gt'],
+    ['Order by property', 'measuredAt'],
   ])('does not run the query when %s is set to %s again', async (label, option) => {
     const { onChange, onRunQuery } = await renderEditor(completeLogsQuery);
 
@@ -237,6 +247,7 @@ describe('QueryEditor', () => {
         logLineProperty: null,
         logLevelProperty: null,
         seriesProperties: [],
+        orderBy: [],
       },
     ],
     ['Time property', { timeProperty: undefined }],
@@ -245,6 +256,7 @@ describe('QueryEditor', () => {
     ['Select property', { properties: [{ name: '', type: '' }] }],
     ['Filter property', { filterConditions: [{ ...readingAboveOne, property: { name: '', type: '' } }] }],
     ['Filter operator', { filterConditions: [{ ...readingAboveOne, operator: '' }] }],
+    ['Order by property', { orderBy: [{ ...newestFirst, property: { name: '', type: '' } }] }],
   ])('clears %s with the keyboard and runs the query', async (label, expected) => {
     for (const key of ['Delete', 'Backspace']) {
       const { query, onChange, onRunQuery, unmount } = await renderEditor(completeLogsQuery);
@@ -391,12 +403,229 @@ describe('QueryEditor', () => {
     expect(screen.queryByLabelText('Series by')).toBeNull();
   });
 
-  it('hides the selected properties and the row limit for the format Count', async () => {
-    await renderEditor({ properties: [reading], format: QueryFormat.Count });
+  it('hides the selected properties, the order, top and the row limit for the format Count', async () => {
+    await renderEditor({ properties: [reading], orderBy: [newestFirst], top: 10, format: QueryFormat.Count });
 
     expect(screen.queryByLabelText('Select property')).toBeNull();
     expect(screen.queryByRole('button', { name: '+ Select' })).toBeNull();
+    expect(screen.queryByLabelText('Order by property')).toBeNull();
+    expect(screen.queryByRole('button', { name: '+ Order by' })).toBeNull();
+    expect(screen.queryByLabelText('Top')).toBeNull();
     expect(screen.queryByLabelText('Row limit')).toBeNull();
+  });
+
+  it.each([QueryFormat.Auto, QueryFormat.Logs])('shows the order and top of the query for %s', async (format) => {
+    await renderEditor({ format, orderBy: [newestFirst], top: 100 });
+
+    expect(screen.getByText('measuredAt')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Desc' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Asc' })).not.toBeChecked();
+    expect(screen.getByLabelText('Top')).toHaveValue(100);
+  });
+
+  it('adds an empty order key without running the query', async () => {
+    const { query, onChange, onRunQuery } = await renderEditor(completeLogsQuery);
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Order by' }));
+
+    expect(onChange).toHaveBeenCalledWith({
+      ...query,
+      orderBy: [newestFirst, { property: { name: '', type: '' }, direction: OrderDirection.Asc }],
+    });
+    expect(onRunQuery).not.toHaveBeenCalled();
+  });
+
+  it('adds the first order key to a query without one', async () => {
+    const { query, onChange } = await renderEditor({});
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Order by' }));
+
+    expect(onChange).toHaveBeenCalledWith({
+      ...query,
+      orderBy: [{ property: { name: '', type: '' }, direction: OrderDirection.Asc }],
+    });
+  });
+
+  it('changes the direction of an order key and runs the query', async () => {
+    const { query, onChange, onRunQuery } = await renderEditor(completeLogsQuery);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Asc' }));
+
+    expect(onChange).toHaveBeenCalledWith({ ...query, orderBy: [{ ...newestFirst, direction: OrderDirection.Asc }] });
+    expect(onRunQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes the chosen order key and runs the query', async () => {
+    const { query, onChange, onRunQuery } = await renderEditor({
+      ...completeLogsQuery,
+      orderBy: [newestFirst, { property: reading, direction: OrderDirection.Asc }],
+    });
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove order by' })[0]);
+
+    expect(onChange).toHaveBeenCalledWith({
+      ...query,
+      orderBy: [{ property: reading, direction: OrderDirection.Asc }],
+    });
+    expect(onRunQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['10', 10],
+    ['', undefined],
+    ['0', undefined],
+    ['-1', undefined],
+  ])('sets top to %p and runs the query only on leaving the field', async (value, expected) => {
+    const { query, onChange, onRunQuery } = await renderEditor({ top: 100 });
+    const input = screen.getByLabelText('Top');
+
+    fireEvent.change(input, { target: { value } });
+
+    expect(onChange).toHaveBeenCalledWith({ ...query, top: expected });
+    expect(onRunQuery).not.toHaveBeenCalled();
+
+    fireEvent.blur(input);
+
+    expect(onRunQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers only properties the service can sort by for the order', async () => {
+    const sortableTypes = [
+      'Edm.String',
+      'Edm.Boolean',
+      'Edm.Guid',
+      'Edm.Byte',
+      'Edm.SByte',
+      'Edm.Int16',
+      'Edm.Int32',
+      'Edm.Int64',
+      'Edm.Single',
+      'Edm.Double',
+      'Edm.Decimal',
+      'Edm.Date',
+      'Edm.DateTime',
+      'Edm.DateTimeOffset',
+      'Edm.TimeOfDay',
+      'Edm.Time',
+      'Edm.Duration',
+    ];
+    const otherTypes = [
+      'Edm.Binary',
+      'Edm.Stream',
+      'Edm.GeographyPoint',
+      'Edm.GeometryPolygon',
+      'Collection(Edm.String)',
+      'Test.Address',
+      'Test.Shape',
+    ];
+    const things = { name: 'Things', entityType: 'Test.Thing' };
+    const getResource = jest.fn().mockResolvedValue({
+      entityTypes: {
+        'Test.Thing': {
+          name: 'Thing',
+          qualifiedName: 'Test.Thing',
+          properties: [...sortableTypes, ...otherTypes, 'Test.Level', 'Test.Weight'].map((type) => ({
+            name: type,
+            type,
+          })),
+        },
+      },
+      entitySets: { Things: things },
+      enumTypes: ['Test.Level'],
+      typeDefinitions: { 'Test.Weight': 'Edm.Decimal', 'Test.Shape': 'Edm.GeographyPoint' },
+    });
+    await renderEditor(
+      { entitySet: things, orderBy: [{ property: { name: '', type: '' }, direction: OrderDirection.Asc }] },
+      getResource
+    );
+
+    openSelect('Order by property');
+
+    expect(optionLabels()).toEqual([...sortableTypes, 'Test.Level', 'Test.Weight']);
+  });
+
+  it('does not offer types for the order which the metadata does not describe', async () => {
+    const things = { name: 'Things', entityType: 'Test.Thing' };
+    const getResource = jest.fn().mockResolvedValue({
+      entityTypes: {
+        'Test.Thing': {
+          name: 'Thing',
+          qualifiedName: 'Test.Thing',
+          properties: [reading, { name: 'level', type: 'Test.Level' }, { name: 'photo', type: 'Edm.Binary' }],
+        },
+      },
+      entitySets: { Things: things },
+    });
+    await renderEditor(
+      { entitySet: things, orderBy: [{ property: { name: '', type: '' }, direction: OrderDirection.Asc }] },
+      getResource
+    );
+
+    openSelect('Order by property');
+
+    expect(optionLabels()).toEqual(['reading']);
+  });
+
+  it.each([
+    ['without order', { timeProperty: measuredAt }, '10', { top: 10, orderBy: [newestFirst] }],
+    [
+      'with an empty order key',
+      { timeProperty: measuredAt, orderBy: [{ property: { name: '', type: '' }, direction: OrderDirection.Asc }] },
+      '10',
+      { top: 10, orderBy: [newestFirst] },
+    ],
+    [
+      'with an order',
+      { timeProperty: measuredAt, orderBy: [{ property: reading, direction: OrderDirection.Asc }] },
+      '10',
+      { top: 10, orderBy: [{ property: reading, direction: OrderDirection.Asc }] },
+    ],
+    ['without time property', {}, '10', { top: 10 }],
+    ['when top is cleared', { timeProperty: measuredAt, top: 5 }, '', { top: undefined }],
+  ])('orders by the time property descending for top only %s', async (_, given, value, expected) => {
+    const { query, onChange, onRunQuery } = await renderEditor(given);
+
+    fireEvent.change(screen.getByLabelText('Top'), { target: { value } });
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0]).toStrictEqual({ ...query, ...expected });
+    expect(onRunQuery).not.toHaveBeenCalled();
+  });
+
+  const topWithSeries = { timeProperty: measuredAt, seriesProperties: [severity], top: 10 };
+
+  it('warns in alert rules that top counts the entities of all series together', async () => {
+    await renderEditor(topWithSeries, undefined, undefined, CoreApp.UnifiedAlerting);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Top counts the entities of all series together' +
+        'A series that is missing from the result resolves its alert. Narrow the time range instead.'
+    );
+  });
+
+  it.each([
+    ['in panels', topWithSeries, CoreApp.PanelEditor],
+    ['in Explore', topWithSeries, CoreApp.Explore],
+    ['without app', topWithSeries, undefined],
+    ['without top', { ...topWithSeries, top: undefined }, CoreApp.UnifiedAlerting],
+    ['without series', { ...topWithSeries, seriesProperties: [] }, CoreApp.UnifiedAlerting],
+    ['with the time property as series', { ...topWithSeries, seriesProperties: [measuredAt] }, CoreApp.UnifiedAlerting],
+    ['without time property', { ...topWithSeries, timeProperty: null }, CoreApp.UnifiedAlerting],
+    ['for logs', { ...topWithSeries, format: QueryFormat.Logs }, CoreApp.UnifiedAlerting],
+  ])('does not warn about top and series %s', async (_, query, app) => {
+    await renderEditor(query, undefined, undefined, app);
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps top and the row limit together when the row wraps', async () => {
+    await renderEditor({});
+
+    const top = screen.getByLabelText('Top').closest('.gf-form')!;
+    const rowLimit = screen.getByLabelText('Row limit').closest('.gf-form')!;
+    expect(top.parentElement).toBe(rowLimit.parentElement);
+    expect(top.parentElement).not.toHaveClass('gf-form-inline');
+    expect(top.parentElement).toHaveStyle({ display: 'flex', flexWrap: 'wrap' });
   });
 
   it('shows the row limit of the data source as placeholder', async () => {

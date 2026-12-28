@@ -98,6 +98,23 @@ Relative links are resolved against the context URL of the response, otherwise a
 plugin only follows links to the scheme, host and port of the data source URL, so credentials are not sent elsewhere.
 Parameters of the data source URL that a link leaves out are added again, because Northwind drops unknown parameters.
 
+With `Top`, the plugin stops as soon as it has this many entities. Some services treat `$top` as page size and link
+further pages, e.g. Microsoft Graph.
+
+### Order across pages
+
+A service has to sort the entities across pages in a unique order, otherwise entities with the same value at the
+border of a page can be lost or repeated. The services differ:
+
+- ASP.NET Core OData, SAP CAP and WCF Data Services add the key properties themselves. Northwind V2 and V3 return all
+  830 orders sorted by `ShipCountry` (measured).
+- Northwind V4 links the next page only with the value of the order, e.g. `$skiptoken='Denmark'` for customers sorted
+  by `Country`, and returns 768 of 830 orders sorted by `ShipCountry` (measured).
+- Microsoft Dataverse asks clients to include unique values in the order.
+
+With the data source setting `Stable order`, on by default, the plugin adds the key properties of the entity set as last
+order, e.g. `$orderby=ShipCountry asc,OrderID asc`. Northwind V4 then returns all 830 orders.
+
 ## Known services
 
 The integration tests use the following services, see [DEVELOPING.md](DEVELOPING.md#integration-tests).
@@ -129,3 +146,5 @@ These services are useful to examine special cases manually:
 - Services which do not return JSON are not supported. If a service returns XML, the plugin tries `$format=json` once
   per query and remembers it if it works.
 - SAP Gateway and SharePoint have not been tested.
+- In SAP Gateway, the developer of a service has to implement `$filter`, `$orderby` and `$top`. A service may ignore
+  them, then the filter conditions, `Order by` or `Top` have no effect.

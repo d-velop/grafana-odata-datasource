@@ -73,6 +73,11 @@ func RowLimitNotice(count int, limitedByQuery bool) data.Notice {
 		"Narrow the time range or the filters, or raise the row limit of %s.", count, limitOwner)}
 }
 
+func IgnoredTopNotice(top int) data.Notice {
+	return data.Notice{Severity: data.NoticeSeverityWarning,
+		Text: fmt.Sprintf("The service ignored Top. The panel shows the first %d rows in the order of the service.", top)}
+}
+
 func UnfollowedNextLinkNotice(count int, err error) data.Notice {
 	return data.Notice{Severity: data.NoticeSeverityWarning,
 		Text: fmt.Sprintf("Only the first %d rows were loaded, because %s.", count, err)}
